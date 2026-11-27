@@ -910,7 +910,7 @@ const R={};for(const k in M)R[M[k]]=k;
 let S={tone:700,auto:true,ch:'mix',dev:'',my:{},ps:[],cur:'',mode:'cq',gr:'',rs:'599',tt:'CQ CQ DE HS0ABC K'};
 try{Object.assign(S,JSON.parse(localStorage.getItem('cwc')||'{}'))}catch(e){}
 if(S.my&&S.my.wx==='RAIN')S.my.wx='RAINY';
-const VER='1.7.6 DEMO · 2026-11-27';
+const VER='1.7.7 DEMO · 2026-11-27';
 const save=()=>{try{localStorage.setItem('cwc',JSON.stringify(S))}catch(e){}};
 // ---- editions (รุ่น): Standard=VOICE · Plus=+CW · Pro=+DIGITAL · Ultimate=+SATELLITE ; unlocked by a signed key bound to the callsign ----
 const ED_PUB={"kty":"EC","x":"hkg1ObxqZdpiZk-OK94gIz_Dpkas1auP51b0hriWZDI","y":"uPCAm2i8pWxZ1l1G1659VyDVwU3OmZixiiDqeWo5VqU","crv":"P-256"};
@@ -1145,14 +1145,16 @@ function msetMac(ms,me,dx){const D=dx||'DXCALL',st=(S.pst||'').toUpperCase(),pk=
  if(ms==='pota'){if(S.prole==='hunt')return[['ตอบ Activator',`${me}`],['ส่งรายงานกลับ',`BK TU ${r5} ${r5}${st?' '+st+' '+st:''} BK`],['ปิด',`TU 73`],['ขอซ้ำ','AGN?'],['ถามเลขอุทยาน','PARK?'],['Callsign เรา',`${me}`]];
   return[['เรียก CQ POTA',`CQ POTA CQ POTA DE ${me} ${me}${pk?' '+pk:''} K`],['ส่งรายงาน',`${D} TU ${r5} ${r5}${st?' '+st+' '+st:''} BK`],['ปิด แล้วเรียกต่อ',`BK TU 73 ${me} POTA`],['ขอซ้ำ','AGN?'],['ถามใครเรียก','QRZ?'],['Callsign เรา',`${me}`]]}
  const ex=cExch();
- return[['เรียก CQ TEST',`CQ TEST ${me} ${me}`],['ส่ง Exchange',`${D} ${r5} ${ex}`],['TU แล้วเรียกต่อ',`TU ${me} TEST`],['ขอซ้ำ','AGN?'],['ขอเลข / Exchange','NR?'],['S&P ตอบกลับ',`TU ${r5} ${ex}`]]}
+ if(S.crole==='sp'){const L=[['ตอบ CQ',`${me}`],['ส่ง Exchange กลับ',`TU ${r5} ${ex}`],['ส่ง Callsign ซ้ำ',`${me} ${me}`],['ขอซ้ำ','AGN?'],['ขอเลข / Exchange','NR?'],['ส่ง Exchange ซ้ำ',`${r5} ${ex} ${ex}`]];L.last=1;return L}
+ return[['เรียก CQ TEST',`CQ TEST ${me} ${me}`],['ส่ง Exchange',`${D} ${r5} ${ex}`],['TU แล้วเรียกต่อ',`TU ${me} TEST`],['ขอซ้ำ','AGN?'],['ขอเลข / Exchange','NR?'],['ส่ง Exchange ซ้ำ',`${D} ${r5} ${ex} ${ex}`]]}
 function msetBar(ms){const el=$('#msx');if(!el)return;if(ms==='qso'){if(el.innerHTML)el.innerHTML='';return}
- const ae=document.activeElement;if(ae&&el.contains(ae))return;const ip=(id,v,w,ph)=>`<input id="${id}" value="${String(v||'').replace(/"/g,'&quot;')}" placeholder="${ph||''}" style="width:${w}px" spellcheck="false" autocomplete="off">`;
+ const ae=document.activeElement;if(ae&&el.contains(ae)&&/INPUT|SELECT/.test(ae.tagName))return;const ip=(id,v,w,ph)=>`<input id="${id}" value="${String(v||'').replace(/"/g,'&quot;')}" placeholder="${ph||''}" style="width:${w}px" spellcheck="false" autocomplete="off">`;
  if(ms==='pota'){const n=potaToday();el.innerHTML=`<b class="msp">POTA</b><span class="seg" id="prole"><button data-r="act" class="${S.prole!=='hunt'?'pri':''}">Activator</button><button data-r="hunt" class="${S.prole==='hunt'?'pri':''}">Hunter</button></span><label class="inl">Park ${ip('mpk',S.park,110,'TH-0012')}</label><label class="inl">จังหวัด/รัฐ ${ip('mps',S.pst,60,'CB')}</label>`+(S.prole!=='hunt'?`<span class="msn">QSO วันนี้ <b class="${n>=10?'ok':''}">${n} / 10</b></span>`:'')}
- else{const k=S.cnt||'CQWW',ty=(CTS[k]||CTS.CQWW)[1];el.innerHTML=`<b class="mst">Contest</b><label class="inl">รายการ <select id="mct">${Object.entries(CTS).map(([a,[l]])=>`<option value="${a}"${a===k?' selected':''}>${l}</option>`).join('')}</select></label>`+
+ else{const k=S.cnt||'CQWW',ty=(CTS[k]||CTS.CQWW)[1];el.innerHTML=`<b class="mst">Contest</b><span class="seg" id="crole"><button data-r="run" class="${S.crole!=='sp'?'pri':''}" title="เราเรียก CQ TEST">Run (เรียก CQ)</button><button data-r="sp" class="${S.crole==='sp'?'pri':''}" title="เราหมุนหาแล้วตอบ CQ">S&amp;P (ตอบ CQ)</button></span><label class="inl">รายการ <select id="mct">${Object.entries(CTS).map(([a,[l]])=>`<option value="${a}"${a===k?' selected':''}>${l}</option>`).join('')}</select></label>`+
   (ty==='zone'?`<label class="inl">CQ Zone ${ip('mcz',S.czone||'26',50)}</label>`:ty==='itu'?`<label class="inl">ITU Zone ${ip('mci',S.citu||'49',50)}</label>`:ty==='pwr'?`<label class="inl">กำลังส่ง ${ip('mcp',S.cpwr||'100',60)}</label>`:ty==='cust'?`<label class="inl">Exchange ${ip('mcx',S.cx,110,'เช่น 26 หรือ CB')}</label>`:'')+
   `<label class="inl">Serial ถัดไป ${ip('mcs',serial(),60)}</label><label class="inl"><input id="mcc" type="checkbox"${S.ccut===false?'':' checked'}> ตัวย่อตัวเลข (0→T 9→N)</label><label class="inl">รับ Exchange ${ip('mcr',S.crx,90,'ที่คู่สถานีส่งมา')}</label><span class="msn">Rate <b>${testRate()}/ชม.</b></span>`}
  const on=(id,f)=>{const e=$('#'+id);if(e)e.onchange=()=>{f(e);save();upd()}};
+ el.querySelectorAll('#crole button').forEach(b=>b.onclick=()=>{S.crole=b.dataset.r;save();upd()});
  el.querySelectorAll('#prole button').forEach(b=>b.onclick=()=>{S.prole=b.dataset.r;save();upd()});
  on('mpk',e=>S.park=e.value.toUpperCase().trim());on('mps',e=>S.pst=e.value.toUpperCase().trim());on('mct',e=>S.cnt=e.value);on('mcz',e=>S.czone=e.value.trim());on('mci',e=>S.citu=e.value.trim());on('mcp',e=>S.cpwr=e.value.toUpperCase().trim());on('mcx',e=>S.cx=e.value.toUpperCase().trim());
  on('mcs',e=>S.cser=Math.max(1,parseInt(e.value,10)||1));on('mcc',e=>S.ccut=e.checked);on('mcr',e=>S.crx=e.value.toUpperCase().trim())}
@@ -1197,7 +1199,7 @@ function upd(){
  const ms=S.mset==='pota'||S.mset==='test'?S.mset:'qso';document.querySelectorAll('#mset button').forEach(b=>b.classList.toggle('pri',b.dataset.s===ms));
  for(const el of[$('#mode'),$('#lvl')])if(el)el.style.display=ms==='qso'?'':'none';
  let ans=S.mode==='ans',FL=ans?B:A,LL=FL.map((x,i)=>[x[0],x[1],i]).filter(x=>lv==='pro'||x[2]!==(ans?2:3)),LASTI=FL.length-1; // beginner / semi-pro skip the rig & weather part
- if(ms!=='qso'){const X=msetMac(ms,me,p.c||'');ans=ms;FL=X;LL=X.map((x,i)=>[x[0],x[1],i]);LASTI=2}
+ if(ms!=='qso'){const X=msetMac(ms,me,p.c||'');ans=ms;FL=X;LL=X.map((x,i)=>[x[0],x[1],i]);LASTI=X.last!=null?X.last:2}
  msetBar(ms);
  const ae=document.activeElement;
  if(!(ae&&ae.closest&&ae.closest('#mac code'))&&!tx.on)$('#mac').replaceChildren(...LL.map(([n,t,i])=>{const d=E('div',{className:'mc'}),hd=E('div',{className:'mh'}),rt=E('span',{className:'mr'}),b=E('button',{className:'sm pri',textContent:'ส่ง'}),
