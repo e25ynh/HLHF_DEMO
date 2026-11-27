@@ -344,6 +344,10 @@ header{border-image:linear-gradient(90deg,transparent,color-mix(in srgb,var(--ac
 .hfk{display:grid;grid-template-columns:repeat(4,1fr);gap:6px}.hfk div{display:grid;background:var(--pn);border:1px solid var(--ln);border-radius:8px;padding:4px 6px;text-align:center;min-width:0}.hfk span{font-size:11px;color:var(--mu)}.hfk b{font:600 14px "IBM Plex Mono",monospace;overflow-wrap:anywhere}
 .hft{width:100%;border-collapse:collapse;font-size:13px}.hft th{font-weight:500;color:var(--mu);text-align:left;padding:3px 4px;border-bottom:1px solid var(--ln)}.hft td{padding:4px}.hft i{display:inline-block;width:9px;height:9px;border-radius:50%;margin-right:6px;vertical-align:middle}
 .txbar .txbr{flex-basis:100%;height:0}.txbar .mhr{gap:6px;margin-left:auto}.txbar .mhr .seg{padding:2px}.txbar .mhr .seg button{padding:4px 9px;font-size:13px}.txbar #dxin{width:120px!important}
+
+.msx{display:flex;flex-wrap:wrap;gap:8px 14px;align-items:center;background:var(--rs);border:1px solid var(--ln);border-radius:10px;padding:8px 12px}.msx:empty{display:none}
+.msx .msp{color:#22c55e}.msx .mst{color:#f59e0b}.msx .msn{margin-left:auto;color:var(--mu)}.msx .msn b{color:var(--tx)}.msx .msn b.ok{color:#22c55e}
+#mset button.pri[data-s=pota]{background:#15803d;border-color:#15803d;color:#fff}#mset button.pri[data-s=test]{background:#b45309;border-color:#b45309;color:#fff}
 </style>
 <style id="cwscss">#cwscr{grid-column:1/-1;margin-bottom:4px}#cwscr .rscr{margin:0}
 #cwscr .rsp2{grid-template-columns:1fr!important}#cwscr .rsc1:has(#rsa){display:none!important}#cwscr .rsh{display:none}
@@ -436,6 +440,7 @@ header{border-image:linear-gradient(90deg,transparent,color-mix(in srgb,var(--ac
    <div class="macros">
     <div class="row mh2"><h2>ข้อความมาโคร</h2><div class="mht"><button id="rec" class="sm" title="บันทึกเสียงเข้าย้อนหลัง 30 วินาที เป็นไฟล์ .wav ไว้ตรวจสอบเวลาถอดรหัสผิด">บันทึกเสียง 30 วิ (.wav)</button><input id="tt" aria-label="ข้อความทดสอบโดยไม่ต้องมีวิทยุ" title="ข้อความสำหรับทดสอบโดยไม่ต้องมีวิทยุ" spellcheck="false"><button id="tst" class="sm" title="เล่นโทนจำลองจากข้อความนี้ผ่านตัวถอดรหัส ไม่ต้องมีวิทยุ">เล่นโทนจำลอง</button></div></div>
     <div class="row txbar">
+     <div id="mset" class="seg" title="ชุดข้อความมาโคร"><button data-s="qso">QSO</button><button data-s="pota">POTA</button><button data-s="test">Contest</button></div>
      <label class="inl">คู่สถานี <input id="dxin" placeholder="พิมพ์ Callsign" autocomplete="off" spellcheck="false" aria-label="Callsign คู่สถานี" style="width:150px"></label>
      <label class="inl">ทักทาย <select id="gr"><option value="">อัตโนมัติ (ตามเวลา)</option><option value="GM">GM (ตอนเช้า)</option><option value="GA">GA (ตอนบ่าย)</option><option value="GE">GE (ตอนเย็น)</option><option value="GN">GN (ตอนดึก)</option></select></label>
      <label class="inl" title="RST ที่ให้คู่สถานี">RST <select id="rs"><option>599</option><option>5NN</option></select></label>
@@ -446,6 +451,7 @@ header{border-image:linear-gradient(90deg,transparent,color-mix(in srgb,var(--ac
      <button id="txstop" class="sm" hidden>หยุดส่ง <kbd>Esc</kbd></button>
      <span id="txst" class="mu"></span>
     </div>
+    <div id="msx" class="msx"></div>
     <div id="mac" style="display:grid;gap:12px;grid-template-columns:repeat(auto-fit,minmax(min(100%,360px),1fr))"></div>
    </div>
   </div>
@@ -904,7 +910,7 @@ const R={};for(const k in M)R[M[k]]=k;
 let S={tone:700,auto:true,ch:'mix',dev:'',my:{},ps:[],cur:'',mode:'cq',gr:'',rs:'599',tt:'CQ CQ DE HS0ABC K'};
 try{Object.assign(S,JSON.parse(localStorage.getItem('cwc')||'{}'))}catch(e){}
 if(S.my&&S.my.wx==='RAIN')S.my.wx='RAINY';
-const VER='1.7.5 DEMO · 2026-11-15';
+const VER='1.7.6 DEMO · 2026-11-27';
 const save=()=>{try{localStorage.setItem('cwc',JSON.stringify(S))}catch(e){}};
 // ---- editions (รุ่น): Standard=VOICE · Plus=+CW · Pro=+DIGITAL · Ultimate=+SATELLITE ; unlocked by a signed key bound to the callsign ----
 const ED_PUB={"kty":"EC","x":"hkg1ObxqZdpiZk-OK94gIz_Dpkas1auP51b0hriWZDI","y":"uPCAm2i8pWxZ1l1G1659VyDVwU3OmZixiiDqeWo5VqU","crv":"P-256"};
@@ -1128,6 +1134,32 @@ function partner(){
  c=S.cur||(sk.full?sk.cand:'')||(sk.D.length?'':all[all.length-1]||''),
  g=r=>{const a=[...qso.matchAll(r)];return a.length?a[a.length-1][1]:''};
  return{c,all,pend:!c&&sk.cand&&!sk.full?sk.cand:'',n:g(/\bNAME\s+([A-Z]{2,})/g),q:g(/\bQTH\s+([A-Z0-9]{2,})/g),r:g(/\bRST\s+([0-9][0-9N][0-9N])\b/g)||g(/\bUR\s+([0-9][0-9N][0-9N])\b/g)}}
+// ---- POTA / Contest macro sets ----
+const CTS={CQWW:['CQ WW','zone'],IARU:['IARU HF','itu'],WPX:['CQ WPX','nr'],ARRLDX:['ARRL DX','pwr'],CUST:['กำหนดเอง','cust']};
+const cutN=t=>S.ccut===false?t:String(t).replace(/9/g,'N').replace(/0/g,'T'),
+ serial=()=>String(S.cser||1).padStart(3,'0'),
+ cExch=()=>{const k=S.cnt||'CQWW',ty=(CTS[k]||CTS.CQWW)[1];return ty==='zone'?(S.czone||'26'):ty==='itu'?(S.citu||'49'):ty==='nr'?cutN(serial()):ty==='pwr'?(S.cpwr||'100'):(S.cx||'')},
+ potaToday=()=>{const d=utcNow().slice(0,10),pk=(S.park||'').toUpperCase();return LOG.filter(r=>r.d===d&&/\bPOTA ACTIVATOR\b/.test(r.cm||'')&&(!pk||(r.cm||'').includes(pk))).length},
+ testRate=()=>{const t=Date.now()-36e5;return LOG.filter(r=>/\bCONTEST\b/.test(r.cm||'')&&Date.parse(r.d+'T'+(r.t||'00:00:00')+'Z')>t).length};
+function msetMac(ms,me,dx){const D=dx||'DXCALL',st=(S.pst||'').toUpperCase(),pk=(S.park||'').toUpperCase(),r5='5NN';
+ if(ms==='pota'){if(S.prole==='hunt')return[['ตอบ Activator',`${me}`],['ส่งรายงานกลับ',`BK TU ${r5} ${r5}${st?' '+st+' '+st:''} BK`],['ปิด',`TU 73`],['ขอซ้ำ','AGN?'],['ถามเลขอุทยาน','PARK?'],['Callsign เรา',`${me}`]];
+  return[['เรียก CQ POTA',`CQ POTA CQ POTA DE ${me} ${me}${pk?' '+pk:''} K`],['ส่งรายงาน',`${D} TU ${r5} ${r5}${st?' '+st+' '+st:''} BK`],['ปิด แล้วเรียกต่อ',`BK TU 73 ${me} POTA`],['ขอซ้ำ','AGN?'],['ถามใครเรียก','QRZ?'],['Callsign เรา',`${me}`]]}
+ const ex=cExch();
+ return[['เรียก CQ TEST',`CQ TEST ${me} ${me}`],['ส่ง Exchange',`${D} ${r5} ${ex}`],['TU แล้วเรียกต่อ',`TU ${me} TEST`],['ขอซ้ำ','AGN?'],['ขอเลข / Exchange','NR?'],['S&P ตอบกลับ',`TU ${r5} ${ex}`]]}
+function msetBar(ms){const el=$('#msx');if(!el)return;if(ms==='qso'){if(el.innerHTML)el.innerHTML='';return}
+ const ae=document.activeElement;if(ae&&el.contains(ae))return;const ip=(id,v,w,ph)=>`<input id="${id}" value="${String(v||'').replace(/"/g,'&quot;')}" placeholder="${ph||''}" style="width:${w}px" spellcheck="false" autocomplete="off">`;
+ if(ms==='pota'){const n=potaToday();el.innerHTML=`<b class="msp">POTA</b><span class="seg" id="prole"><button data-r="act" class="${S.prole!=='hunt'?'pri':''}">Activator</button><button data-r="hunt" class="${S.prole==='hunt'?'pri':''}">Hunter</button></span><label class="inl">Park ${ip('mpk',S.park,110,'TH-0012')}</label><label class="inl">จังหวัด/รัฐ ${ip('mps',S.pst,60,'CB')}</label>`+(S.prole!=='hunt'?`<span class="msn">QSO วันนี้ <b class="${n>=10?'ok':''}">${n} / 10</b></span>`:'')}
+ else{const k=S.cnt||'CQWW',ty=(CTS[k]||CTS.CQWW)[1];el.innerHTML=`<b class="mst">Contest</b><label class="inl">รายการ <select id="mct">${Object.entries(CTS).map(([a,[l]])=>`<option value="${a}"${a===k?' selected':''}>${l}</option>`).join('')}</select></label>`+
+  (ty==='zone'?`<label class="inl">CQ Zone ${ip('mcz',S.czone||'26',50)}</label>`:ty==='itu'?`<label class="inl">ITU Zone ${ip('mci',S.citu||'49',50)}</label>`:ty==='pwr'?`<label class="inl">กำลังส่ง ${ip('mcp',S.cpwr||'100',60)}</label>`:ty==='cust'?`<label class="inl">Exchange ${ip('mcx',S.cx,110,'เช่น 26 หรือ CB')}</label>`:'')+
+  `<label class="inl">Serial ถัดไป ${ip('mcs',serial(),60)}</label><label class="inl"><input id="mcc" type="checkbox"${S.ccut===false?'':' checked'}> ตัวย่อตัวเลข (0→T 9→N)</label><label class="inl">รับ Exchange ${ip('mcr',S.crx,90,'ที่คู่สถานีส่งมา')}</label><span class="msn">Rate <b>${testRate()}/ชม.</b></span>`}
+ const on=(id,f)=>{const e=$('#'+id);if(e)e.onchange=()=>{f(e);save();upd()}};
+ el.querySelectorAll('#prole button').forEach(b=>b.onclick=()=>{S.prole=b.dataset.r;save();upd()});
+ on('mpk',e=>S.park=e.value.toUpperCase().trim());on('mps',e=>S.pst=e.value.toUpperCase().trim());on('mct',e=>S.cnt=e.value);on('mcz',e=>S.czone=e.value.trim());on('mci',e=>S.citu=e.value.trim());on('mcp',e=>S.cpwr=e.value.toUpperCase().trim());on('mcx',e=>S.cx=e.value.toUpperCase().trim());
+ on('mcs',e=>S.cser=Math.max(1,parseInt(e.value,10)||1));on('mcc',e=>S.ccut=e.checked);on('mcr',e=>S.crx=e.value.toUpperCase().trim())}
+function msetLogged(){const ms=S.mset,r=LOG[LOG.length-1];if(!r||(ms!=='pota'&&ms!=='test'))return;
+ if(ms==='pota'){const pk=(S.park||'').toUpperCase();r.cm=[r.cm,'POTA '+(S.prole==='hunt'?'HUNTER':'ACTIVATOR')+(pk?' '+pk:'')].filter(Boolean).join(' · ')}
+ else{const k=S.cnt||'CQWW';r.cm=[r.cm,'CONTEST '+((CTS[k]||CTS.CQWW)[0])+' S:'+cExch().replace(/T/g,'0').replace(/N/g,'9')+(S.crx?' R:'+S.crx:'')].filter(Boolean).join(' · ');S.cser=(S.cser||1)+1;S.crx='';save()}
+ saveLog();renderLog();upd()}
 const MED={}; // macro texts edited by hand (kept until the generated text changes)
 function upd(){
  const p=partner();if(p.c)lastP=null;pendCall=p.pend;
@@ -1162,10 +1194,14 @@ function upd(){
  document.querySelectorAll('#mode button').forEach(b=>b.classList.toggle('pri',b.dataset.m===(S.mode==='ans'?'ans':'cq')));
  const lv=S.lvl==='beg'||S.lvl==='semi'?S.lvl:'pro';
  document.querySelectorAll('#lvl button').forEach(b=>b.classList.toggle('pri',b.dataset.v===lv));
- const ans=S.mode==='ans',FL=ans?B:A,LL=FL.map((x,i)=>[x[0],x[1],i]).filter(x=>lv==='pro'||x[2]!==(ans?2:3)); // beginner / semi-pro skip the rig & weather part
+ const ms=S.mset==='pota'||S.mset==='test'?S.mset:'qso';document.querySelectorAll('#mset button').forEach(b=>b.classList.toggle('pri',b.dataset.s===ms));
+ for(const el of[$('#mode'),$('#lvl')])if(el)el.style.display=ms==='qso'?'':'none';
+ let ans=S.mode==='ans',FL=ans?B:A,LL=FL.map((x,i)=>[x[0],x[1],i]).filter(x=>lv==='pro'||x[2]!==(ans?2:3)),LASTI=FL.length-1; // beginner / semi-pro skip the rig & weather part
+ if(ms!=='qso'){const X=msetMac(ms,me,p.c||'');ans=ms;FL=X;LL=X.map((x,i)=>[x[0],x[1],i]);LASTI=2}
+ msetBar(ms);
  const ae=document.activeElement;
  if(!(ae&&ae.closest&&ae.closest('#mac code'))&&!tx.on)$('#mac').replaceChildren(...LL.map(([n,t,i])=>{const d=E('div',{className:'mc'}),hd=E('div',{className:'mh'}),rt=E('span',{className:'mr'}),b=E('button',{className:'sm pri',textContent:'ส่ง'}),
-   k=(ans?'a':'c')+i,me=MED[k]&&MED[k].b===t?MED[k]:null,cd=E('code',{textContent:me?me.x:t,spellcheck:false,title:'คลิกเพื่อพิมพ์แก้ข้อความก่อนส่ง · Enter = ส่ง · Esc = เลิกแก้'}),
+   k=(ans===true?'a':ans===false?'c':ans)+i,me=MED[k]&&MED[k].b===t?MED[k]:null,cd=E('code',{textContent:me?me.x:t,spellcheck:false,title:'คลิกเพื่อพิมพ์แก้ข้อความก่อนส่ง · Enter = ส่ง · Esc = เลิกแก้'}),
    rs=E('button',{className:'sm mrs',textContent:'↺',title:'คืนข้อความเดิม',hidden:!me});
   if(!me)delete MED[k];
   try{cd.contentEditable='plaintext-only'}catch(_){cd.contentEditable='true'}if(cd.contentEditable!=='plaintext-only')cd.contentEditable='true';
@@ -1174,9 +1210,9 @@ function upd(){
   cd.onkeydown=e=>{if(e.key==='Enter'&&!e.shiftKey){e.preventDefault();cd.blur();b.click()}else if(e.key==='Escape'){e.preventDefault();e.stopPropagation();cd.blur()}};
   cd.onblur=()=>setTimeout(()=>{if(!tx.on)upd()},0);
   rs.onclick=()=>{delete MED[k];upd()};
-  b.dataset.n=i+1;b.onclick=()=>{const x=cd.textContent.replace(/\s+/g,' ').trim().toUpperCase();if(x)sendCW(x,i,i===FL.length-1,cd)};
+  b.dataset.n=i+1;b.onclick=()=>{const x=cd.textContent.replace(/\s+/g,' ').trim().toUpperCase();if(x)sendCW(x,i,i===LASTI,cd)};
   rt.append(rs,E('kbd',{textContent:(MAC?'⌥':'Num ')+(i+1),title:'Alt/Option+'+(i+1)+(MAC?'':' หรือ Numpad '+(i+1))}),b);
-  hd.append(E('span',{textContent:'M'+(i+1)+'  '+n}),rt);d.append(hd,cd);return d}));
+  hd.append(E('span',{textContent:(ms==='qso'?'M':'F')+(i+1)+'  '+n+(ms!=='qso'&&i===LASTI?'  + บันทึก':'')}),rt);d.append(hd,cd);return d}));
  if(!tx.on&&!txMsg)$('#txst').textContent=txInfo()}
 function copyText(t){try{if(navigator.clipboard&&window.isSecureContext){navigator.clipboard.writeText(t);return}}catch(e){}
  const a=E('textarea',{value:t});a.style.cssText='position:fixed;opacity:0';document.body.append(a);a.select();try{document.execCommand('copy')}catch(e){}a.remove()}
@@ -1248,7 +1284,7 @@ async function sendCW(text,i,last,cd){
   if(txG){txG.gain.cancelScheduledValues(txac.currentTime);txG.gain.setTargetAtTime(0,txac.currentTime,.003);o.stop(txac.currentTime+.05)}
   cd.textContent=text;if(txCur){txlog+=txCur+'\n';txPaint();txCur='';txE=null}tx.on=false;document.body.classList.remove('sending');$('#txstop').hidden=true;
   setTimeout(()=>{txOn=false},250);
-  if(tx.abort)tmsg('หยุดส่งแล้ว');else{$('#txst').textContent=txMsg||txInfo();if(last){if(S.alog!==false&&(partner().c||(lastP&&lastP.c)))addLog().catch(()=>{}).finally(endQso);else endQso()}}}}
+  if(tx.abort)tmsg('หยุดส่งแล้ว');else{$('#txst').textContent=txMsg||txInfo();if(last){if(S.alog!==false&&(partner().c||(lastP&&lastP.c)))addLog().then(msetLogged).catch(()=>{}).finally(endQso);else endQso()}}}}
 async function devs(ask){
  const sel=$('#dev');
  try{if(ask){const s=await navigator.mediaDevices.getUserMedia({audio:true});s.getTracks().forEach(t=>t.stop())}
@@ -2383,6 +2419,7 @@ $('#gr').value=S.gr;$('#rs').value=S.rs;
 $('#gr').onchange=e=>{S.gr=e.target.value;save();upd()};
 $('#rs').onchange=e=>{S.rs=e.target.value;save();upd()};
 document.querySelectorAll('#mode button').forEach(b=>b.onclick=()=>{S.mode=b.dataset.m;save();upd()});
+document.querySelectorAll('#mset button').forEach(b=>b.onclick=()=>{S.mset=b.dataset.s;save();upd()});
 document.querySelectorAll('#lvl button').forEach(b=>b.onclick=()=>{S.lvl=b.dataset.v;save();upd()});
 $('#txs').value=S.txs||'DTR';$('#txw').value=S.txw||'';
 $('#txw').onchange=e=>{S.txw=e.target.value;save();if(!tx.on)$('#txst').textContent=txInfo()};$('#side').checked=S.side!==false;
