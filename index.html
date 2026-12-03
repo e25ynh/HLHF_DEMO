@@ -354,6 +354,8 @@ header{border-image:linear-gradient(90deg,transparent,color-mix(in srgb,var(--ac
 .mstn .g{display:flex!important;flex-direction:row!important;align-items:baseline;gap:6px;font-family:ui-monospace,Menlo,Consolas,monospace;font-weight:700}.mstn .g small{display:inline;font-family:inherit;font-weight:400;color:var(--mu);margin-right:6px;font-size:12px}
 .mstn .q{flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.mstn .q small{color:var(--mu);font-size:12px;margin-right:6px}
 .mstn.none{border-style:dashed;background:none;color:var(--mu);font-size:13px}
+
+:has(> * > .wxq){flex-wrap:wrap;row-gap:4px}.wxq{display:inline-flex;gap:6px;margin-right:6px}.wxq select{padding:2px 6px;font-size:12.5px;width:auto;min-width:0;height:auto}
 </style>
 <style id="cwscss">#cwscr{grid-column:1/-1;margin-bottom:4px}#cwscr .rscr{margin:0}
 #cwscr .rsp2{grid-template-columns:1fr!important}#cwscr .rsc1:has(#rsa){display:none!important}#cwscr .rsh{display:none}
@@ -916,7 +918,7 @@ const R={};for(const k in M)R[M[k]]=k;
 let S={tone:700,auto:true,ch:'mix',dev:'',my:{},ps:[],cur:'',mode:'cq',gr:'',rs:'599',tt:'CQ CQ DE HS0ABC K'};
 try{Object.assign(S,JSON.parse(localStorage.getItem('cwc')||'{}'))}catch(e){}
 if(S.my&&S.my.wx==='RAIN')S.my.wx='RAINY';
-const VER='1.7.9 DEMO · 2026-12-03';
+const VER='1.8.0 DEMO · 2026-12-03';
 const save=()=>{try{localStorage.setItem('cwc',JSON.stringify(S))}catch(e){}};
 // ---- editions (รุ่น): Standard=VOICE · Plus=+CW · Pro=+DIGITAL · Ultimate=+SATELLITE ; unlocked by a signed key bound to the callsign ----
 const ED_PUB={"kty":"EC","x":"hkg1ObxqZdpiZk-OK94gIz_Dpkas1auP51b0hriWZDI","y":"uPCAm2i8pWxZ1l1G1659VyDVwU3OmZixiiDqeWo5VqU","crv":"P-256"};
@@ -1175,6 +1177,13 @@ function mstnPaint(c){const el=$('#mstn');if(!el)return;const esc=t=>String(t==n
  const dd=t=>{t=String(t||'').trim();const w=t.split(/\s+/),h=w.length/2;if(w.length%2===0&&h&&w.slice(0,h).join(' ').toLowerCase()===w.slice(h).join(' ').toLowerCase())return w.slice(h).join(' ');return t};
  const qth=z&&!z.nf?[...new Set([z.q,z.st,z.co].map(x=>String(x||'').trim()).filter(Boolean))].join(', '):'';
  el.className='mstn';el.innerHTML='<b>'+esc(c)+'</b><span class="n">'+(nm?esc(dd(nm)):'<i>'+esc(st||'—')+'</i>')+'</span><span class="q" title="'+esc(qth)+'"><small>QTH</small>'+esc(qth||'—')+'</span><span class="g"><small>Grid</small>'+esc(gr||'—')+'</span>'}
+function tmpSel(){const sl=E('select',{className:'tmps',title:'อุณหภูมิ (°C)'});sl.append(E('option',{value:'',textContent:'TMP —'}));
+ for(let c=5;c<=45;c++)sl.append(E('option',{value:String(c),textContent:c+'°C'}));
+ const v=String(S.my.tmp||'').replace(/\s*C$/i,'').trim();if(v&&![...sl.options].some(o=>o.value===v))sl.append(E('option',{value:v,textContent:v+'°C'}));sl.value=v;return sl}
+function wxCtl(){const w=E('span',{className:'wxq'}),ws=E('select',{title:'สภาพอากาศ (WX)'});
+ ws.append(E('option',{value:'',textContent:'WX —'}),...WX.map(([v,t])=>E('option',{value:v,textContent:v,title:t})));ws.value=S.my.wx||'';
+ const ts=tmpSel();ws.onchange=()=>{S.my.wx=ws.value;save();rS();upd()};ts.onchange=()=>{S.my.tmp=ts.value;save();rS();upd()};
+ w.append(ws,ts);return w}
 const MED={}; // macro texts edited by hand (kept until the generated text changes)
 function upd(){
  const p=partner();if(p.c)lastP=null;pendCall=p.pend;
@@ -1226,6 +1235,7 @@ function upd(){
   cd.onblur=()=>setTimeout(()=>{if(!tx.on)upd()},0);
   rs.onclick=()=>{delete MED[k];upd()};
   b.dataset.n=i+1;b.onclick=()=>{const x=cd.textContent.replace(/\s+/g,' ').trim().toUpperCase();if(x)sendCW(x,i,i===LASTI,cd)};
+  if(ms==='qso'&&/\bWX\b/.test(t))rt.append(wxCtl());
   rt.append(rs,E('kbd',{textContent:(MAC?'⌥':'Num ')+(i+1),title:'Alt/Option+'+(i+1)+(MAC?'':' หรือ Numpad '+(i+1))}),b);
   hd.append(E('span',{textContent:(ms==='qso'?'M':'F')+(i+1)+'  '+n+(ms!=='qso'&&i===LASTI?'  + บันทึก':'')}),rt);d.append(hd,cd);return d}));
  if(!tx.on&&!txMsg)$('#txst').textContent=txInfo()}
@@ -1313,7 +1323,8 @@ const WX=[['HOT','ร้อน'],['RAINY','ฝนตก'],['COLD','หนาว'
 function rS(){
  $('#sf').replaceChildren(...F.map(([f,n])=>{
   const l=E('label',{textContent:n});let i;
-  if(f==='wx'){i=E('select');i.append(E('option',{value:'',textContent:'ไม่ระบุ'}),...WX.map(([v,t])=>E('option',{value:v,textContent:v,title:t})));i.value=S.my.wx||'';
+  if(f==='tmp'){i=tmpSel();i.onchange=()=>{S.my.tmp=i.value;save();upd()}}
+  else if(f==='wx'){i=E('select');i.append(E('option',{value:'',textContent:'ไม่ระบุ'}),...WX.map(([v,t])=>E('option',{value:v,textContent:v,title:t})));i.value=S.my.wx||'';
    i.onchange=()=>{S.my.wx=i.value;save();upd()}}
   else{i=E('input',{value:S.my[f]||''});i.oninput=()=>{S.my[f]=i.value.toUpperCase();save();upd();avQ();if(f==='call')edSoon()}}
   l.appendChild(i);return l}));}
