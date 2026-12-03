@@ -355,7 +355,7 @@ header{border-image:linear-gradient(90deg,transparent,color-mix(in srgb,var(--ac
 .mstn .q{flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.mstn .q small{color:var(--mu);font-size:12px;margin-right:6px}
 .mstn.none{border-style:dashed;background:none;color:var(--mu);font-size:13px}
 
-:has(> * > .wxq){flex-wrap:wrap;row-gap:4px}.wxq{display:inline-flex;gap:6px;margin-right:6px}.wxq select{padding:2px 6px;font-size:12.5px;width:auto;min-width:0;height:auto}
+:has(> * > .wxq){flex-wrap:wrap;row-gap:4px}:has(> * > .wxq) > span:first-child{order:2;flex-basis:100%}:has(> * > .wxq) > :last-child{order:1;margin-left:auto}.wxq{display:inline-flex;gap:6px;margin-right:6px}.wxq select{padding:2px 6px;font-size:12.5px;width:auto;min-width:0;height:auto}
 </style>
 <style id="cwscss">#cwscr{grid-column:1/-1;margin-bottom:4px}#cwscr .rscr{margin:0}
 #cwscr .rsp2{grid-template-columns:1fr!important}#cwscr .rsc1:has(#rsa){display:none!important}#cwscr .rsh{display:none}
@@ -918,7 +918,7 @@ const R={};for(const k in M)R[M[k]]=k;
 let S={tone:700,auto:true,ch:'mix',dev:'',my:{},ps:[],cur:'',mode:'cq',gr:'',rs:'599',tt:'CQ CQ DE HS0ABC K'};
 try{Object.assign(S,JSON.parse(localStorage.getItem('cwc')||'{}'))}catch(e){}
 if(S.my&&S.my.wx==='RAIN')S.my.wx='RAINY';
-const VER='1.8.0 DEMO · 2026-12-03';
+const VER='1.8.1 DEMO · 2026-12-03';
 const save=()=>{try{localStorage.setItem('cwc',JSON.stringify(S))}catch(e){}};
 // ---- editions (รุ่น): Standard=VOICE · Plus=+CW · Pro=+DIGITAL · Ultimate=+SATELLITE ; unlocked by a signed key bound to the callsign ----
 const ED_PUB={"kty":"EC","x":"hkg1ObxqZdpiZk-OK94gIz_Dpkas1auP51b0hriWZDI","y":"uPCAm2i8pWxZ1l1G1659VyDVwU3OmZixiiDqeWo5VqU","crv":"P-256"};
