@@ -1,11 +1,12 @@
-# HLHf = HAM LOG HF — V1.7.7 DEMO
+# HLHf = HAM LOG HF — V1.7.8 DEMO
 
 โปรแกรมบันทึก Log และช่วยปฏิบัติการวิทยุสมัครเล่น สำหรับนักวิทยุขั้นกลาง-สูง (HF · CW · VOICE · SATELLITE) ทำงานบนเบราว์เซอร์ (Chrome / Edge) ติดตั้งเป็นแอปบน Windows และ Mac ได้ ไม่ต้องติดตั้งโปรแกรมอื่นเพิ่ม ข้อมูลทั้งหมดเก็บในเครื่องของผู้ใช้เอง ไม่ได้อยู่บน GitHub หรือเซิร์ฟเวอร์ใด ๆ
 
 **เปิดใช้งาน:** https://e25ynh.github.io/HAM-LOG-HF/ · รุ่นเสียง VHF/UHF: [HLVhf = HAM LOG VHF](https://e25ynh.github.io/HAM-LOG-Vhf/)
 
-## มีอะไรใหม่ใน V1.7.7 DEMO
-- หน้า CW: ชุดข้อความมาโคร 3 แบบ **QSO · POTA · Contest**
+## มีอะไรใหม่ใน V1.7.8 DEMO
+- หน้า CW: แถบข้อมูลคู่สถานีข้างหัวข้อ "ข้อความมาโคร" (Callsign · ชื่อ-นามสกุล · Grid จาก QRZ)
+- ชุดข้อความมาโคร 3 แบบ **QSO · POTA · Contest**
 - POTA: Activator / Hunter, เลข Park, จังหวัด, ตัวนับ QSO วันนี้ (10 QSO = Activate สำเร็จ)
 - Contest: Run (เรียก CQ) / S&P (ตอบ CQ), CQ WW / IARU / WPX / ARRL DX / กำหนดเอง, Serial นับอัตโนมัติ, ตัวย่อตัวเลข (5NN · TT1), Rate ต่อชั่วโมง
 - ส่งมาโครปิดแล้วบันทึก QSO ทันที พร้อมใส่ POTA / CONTEST ในช่อง Comment

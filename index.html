@@ -348,6 +348,11 @@ header{border-image:linear-gradient(90deg,transparent,color-mix(in srgb,var(--ac
 .msx{display:flex;flex-wrap:wrap;gap:8px 14px;align-items:center;background:var(--rs);border:1px solid var(--ln);border-radius:10px;padding:8px 12px}.msx:empty{display:none}
 .msx .msp{color:#22c55e}.msx .mst{color:#f59e0b}.msx .msn{margin-left:auto;color:var(--mu)}.msx .msn b{color:var(--tx)}.msx .msn b.ok{color:#22c55e}
 #mset button.pri[data-s=pota]{background:#15803d;border-color:#15803d;color:#fff}#mset button.pri[data-s=test]{background:#b45309;border-color:#b45309;color:#fff}
+
+.mh2{flex-wrap:wrap}.mstn{flex:1 1 420px;min-width:0;display:flex;align-items:center;gap:18px;border:1px solid var(--ln);background:var(--rs);border-radius:10px;padding:6px 14px;font-size:15px;margin:0 12px}
+.mstn b{font-family:ui-monospace,Menlo,Consolas,monospace;font-size:19px;color:var(--ac);font-weight:700}.mstn .n{flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font-weight:500}.mstn .n i{font-style:normal;color:var(--mu);font-weight:400}
+.mstn .g{display:flex!important;flex-direction:row!important;align-items:baseline;gap:6px;font-family:ui-monospace,Menlo,Consolas,monospace;font-weight:700}.mstn .g small{display:inline;font-family:inherit;font-weight:400;color:var(--mu);margin-right:6px;font-size:12px}
+.mstn.none{border-style:dashed;background:none;color:var(--mu);font-size:13px}
 </style>
 <style id="cwscss">#cwscr{grid-column:1/-1;margin-bottom:4px}#cwscr .rscr{margin:0}
 #cwscr .rsp2{grid-template-columns:1fr!important}#cwscr .rsc1:has(#rsa){display:none!important}#cwscr .rsh{display:none}
@@ -438,7 +443,7 @@ header{border-image:linear-gradient(90deg,transparent,color-mix(in srgb,var(--ac
     <div id="hfc" class="hfc"></div>
    </div>
    <div class="macros">
-    <div class="row mh2"><h2>ข้อความมาโคร</h2><div class="mht"><button id="rec" class="sm" title="บันทึกเสียงเข้าย้อนหลัง 30 วินาที เป็นไฟล์ .wav ไว้ตรวจสอบเวลาถอดรหัสผิด">บันทึกเสียง 30 วิ (.wav)</button><input id="tt" aria-label="ข้อความทดสอบโดยไม่ต้องมีวิทยุ" title="ข้อความสำหรับทดสอบโดยไม่ต้องมีวิทยุ" spellcheck="false"><button id="tst" class="sm" title="เล่นโทนจำลองจากข้อความนี้ผ่านตัวถอดรหัส ไม่ต้องมีวิทยุ">เล่นโทนจำลอง</button></div></div>
+    <div class="row mh2"><h2>ข้อความมาโคร</h2><div id="mstn" class="mstn"></div><div class="mht"><button id="rec" class="sm" title="บันทึกเสียงเข้าย้อนหลัง 30 วินาที เป็นไฟล์ .wav ไว้ตรวจสอบเวลาถอดรหัสผิด">บันทึกเสียง 30 วิ (.wav)</button><input id="tt" aria-label="ข้อความทดสอบโดยไม่ต้องมีวิทยุ" title="ข้อความสำหรับทดสอบโดยไม่ต้องมีวิทยุ" spellcheck="false"><button id="tst" class="sm" title="เล่นโทนจำลองจากข้อความนี้ผ่านตัวถอดรหัส ไม่ต้องมีวิทยุ">เล่นโทนจำลอง</button></div></div>
     <div class="row txbar">
      <div id="mset" class="seg" title="ชุดข้อความมาโคร"><button data-s="qso">QSO</button><button data-s="pota">POTA</button><button data-s="test">Contest</button></div>
      <label class="inl">คู่สถานี <input id="dxin" placeholder="พิมพ์ Callsign" autocomplete="off" spellcheck="false" aria-label="Callsign คู่สถานี" style="width:150px"></label>
@@ -910,7 +915,7 @@ const R={};for(const k in M)R[M[k]]=k;
 let S={tone:700,auto:true,ch:'mix',dev:'',my:{},ps:[],cur:'',mode:'cq',gr:'',rs:'599',tt:'CQ CQ DE HS0ABC K'};
 try{Object.assign(S,JSON.parse(localStorage.getItem('cwc')||'{}'))}catch(e){}
 if(S.my&&S.my.wx==='RAIN')S.my.wx='RAINY';
-const VER='1.7.7 DEMO · 2026-11-27';
+const VER='1.7.8 DEMO · 2026-12-03';
 const save=()=>{try{localStorage.setItem('cwc',JSON.stringify(S))}catch(e){}};
 // ---- editions (รุ่น): Standard=VOICE · Plus=+CW · Pro=+DIGITAL · Ultimate=+SATELLITE ; unlocked by a signed key bound to the callsign ----
 const ED_PUB={"kty":"EC","x":"hkg1ObxqZdpiZk-OK94gIz_Dpkas1auP51b0hriWZDI","y":"uPCAm2i8pWxZ1l1G1659VyDVwU3OmZixiiDqeWo5VqU","crv":"P-256"};
@@ -1162,6 +1167,11 @@ function msetLogged(){const ms=S.mset,r=LOG[LOG.length-1];if(!r||(ms!=='pota'&&m
  if(ms==='pota'){const pk=(S.park||'').toUpperCase();r.cm=[r.cm,'POTA '+(S.prole==='hunt'?'HUNTER':'ACTIVATOR')+(pk?' '+pk:'')].filter(Boolean).join(' · ')}
  else{const k=S.cnt||'CQWW';r.cm=[r.cm,'CONTEST '+((CTS[k]||CTS.CQWW)[0])+' S:'+cExch().replace(/T/g,'0').replace(/N/g,'9')+(S.crx?' R:'+S.crx:'')].filter(Boolean).join(' · ');S.cser=(S.cser||1)+1;S.crx='';save()}
  saveLog();renderLog();upd()}
+function mstnPaint(c){const el=$('#mstn');if(!el)return;const esc=t=>String(t==null?'':t).replace(/[&<>"]/g,x=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[x]));
+ if(!c){el.className='mstn none';el.innerHTML='<span>ยังไม่มีสถานีที่เลือก · กดสถานีจาก Scope · CQ หรือพิมพ์ Callsign ในช่องคู่สถานี</span>';return}
+ const z=QZ[c],nm=z&&!z.nf?(z.n||''):'',gr=z&&!z.nf?gOf(z,c):'';
+ const st=z===undefined?(qzOn()||hqOn()?'กำลังค้น QRZ…':'ยังไม่ได้เข้าระบบ QRZ'):z&&z.nf?'ไม่พบใน QRZ':'';
+ el.className='mstn';el.innerHTML='<b>'+esc(c)+'</b><span class="n">'+(nm?esc(nm):'<i>'+esc(st||'—')+'</i>')+'</span><span class="g"><small>Grid</small>'+esc(gr||'—')+'</span>'}
 const MED={}; // macro texts edited by hand (kept until the generated text changes)
 function upd(){
  const p=partner();if(p.c)lastP=null;pendCall=p.pend;
@@ -1200,7 +1210,7 @@ function upd(){
  for(const el of[$('#mode'),$('#lvl')])if(el)el.style.display=ms==='qso'?'':'none';
  let ans=S.mode==='ans',FL=ans?B:A,LL=FL.map((x,i)=>[x[0],x[1],i]).filter(x=>lv==='pro'||x[2]!==(ans?2:3)),LASTI=FL.length-1; // beginner / semi-pro skip the rig & weather part
  if(ms!=='qso'){const X=msetMac(ms,me,p.c||'');ans=ms;FL=X;LL=X.map((x,i)=>[x[0],x[1],i]);LASTI=X.last!=null?X.last:2}
- msetBar(ms);
+ msetBar(ms);mstnPaint(p.c||'');
  const ae=document.activeElement;
  if(!(ae&&ae.closest&&ae.closest('#mac code'))&&!tx.on)$('#mac').replaceChildren(...LL.map(([n,t,i])=>{const d=E('div',{className:'mc'}),hd=E('div',{className:'mh'}),rt=E('span',{className:'mr'}),b=E('button',{className:'sm pri',textContent:'ส่ง'}),
    k=(ans===true?'a':ans===false?'c':ans)+i,me=MED[k]&&MED[k].b===t?MED[k]:null,cd=E('code',{textContent:me?me.x:t,spellcheck:false,title:'คลิกเพื่อพิมพ์แก้ข้อความก่อนส่ง · Enter = ส่ง · Esc = เลิกแก้'}),
