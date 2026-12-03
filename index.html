@@ -350,8 +350,9 @@ header{border-image:linear-gradient(90deg,transparent,color-mix(in srgb,var(--ac
 #mset button.pri[data-s=pota]{background:#15803d;border-color:#15803d;color:#fff}#mset button.pri[data-s=test]{background:#b45309;border-color:#b45309;color:#fff}
 
 .mh2{flex-wrap:wrap}.mstn{flex:1 1 420px;min-width:0;display:flex;align-items:center;gap:18px;border:1px solid var(--ln);background:var(--rs);border-radius:10px;padding:6px 14px;font-size:15px;margin:0 12px}
-.mstn b{font-family:ui-monospace,Menlo,Consolas,monospace;font-size:19px;color:var(--ac);font-weight:700}.mstn .n{flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font-weight:500}.mstn .n i{font-style:normal;color:var(--mu);font-weight:400}
+.mstn b{font-family:ui-monospace,Menlo,Consolas,monospace;font-size:19px;color:var(--ac);font-weight:700}.mstn .n{flex:0 1 auto;max-width:40%;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font-weight:500}.mstn .n i{font-style:normal;color:var(--mu);font-weight:400}
 .mstn .g{display:flex!important;flex-direction:row!important;align-items:baseline;gap:6px;font-family:ui-monospace,Menlo,Consolas,monospace;font-weight:700}.mstn .g small{display:inline;font-family:inherit;font-weight:400;color:var(--mu);margin-right:6px;font-size:12px}
+.mstn .q{flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.mstn .q small{color:var(--mu);font-size:12px;margin-right:6px}
 .mstn.none{border-style:dashed;background:none;color:var(--mu);font-size:13px}
 </style>
 <style id="cwscss">#cwscr{grid-column:1/-1;margin-bottom:4px}#cwscr .rscr{margin:0}
@@ -915,7 +916,7 @@ const R={};for(const k in M)R[M[k]]=k;
 let S={tone:700,auto:true,ch:'mix',dev:'',my:{},ps:[],cur:'',mode:'cq',gr:'',rs:'599',tt:'CQ CQ DE HS0ABC K'};
 try{Object.assign(S,JSON.parse(localStorage.getItem('cwc')||'{}'))}catch(e){}
 if(S.my&&S.my.wx==='RAIN')S.my.wx='RAINY';
-const VER='1.7.8 DEMO · 2026-12-03';
+const VER='1.7.9 DEMO · 2026-12-03';
 const save=()=>{try{localStorage.setItem('cwc',JSON.stringify(S))}catch(e){}};
 // ---- editions (รุ่น): Standard=VOICE · Plus=+CW · Pro=+DIGITAL · Ultimate=+SATELLITE ; unlocked by a signed key bound to the callsign ----
 const ED_PUB={"kty":"EC","x":"hkg1ObxqZdpiZk-OK94gIz_Dpkas1auP51b0hriWZDI","y":"uPCAm2i8pWxZ1l1G1659VyDVwU3OmZixiiDqeWo5VqU","crv":"P-256"};
@@ -1171,7 +1172,9 @@ function mstnPaint(c){const el=$('#mstn');if(!el)return;const esc=t=>String(t==n
  if(!c){el.className='mstn none';el.innerHTML='<span>ยังไม่มีสถานีที่เลือก · กดสถานีจาก Scope · CQ หรือพิมพ์ Callsign ในช่องคู่สถานี</span>';return}
  const z=QZ[c],nm=z&&!z.nf?(z.n||''):'',gr=z&&!z.nf?gOf(z,c):'';
  const st=z===undefined?(qzOn()||hqOn()?'กำลังค้น QRZ…':'ยังไม่ได้เข้าระบบ QRZ'):z&&z.nf?'ไม่พบใน QRZ':'';
- el.className='mstn';el.innerHTML='<b>'+esc(c)+'</b><span class="n">'+(nm?esc(nm):'<i>'+esc(st||'—')+'</i>')+'</span><span class="g"><small>Grid</small>'+esc(gr||'—')+'</span>'}
+ const dd=t=>{t=String(t||'').trim();const w=t.split(/\s+/),h=w.length/2;if(w.length%2===0&&h&&w.slice(0,h).join(' ').toLowerCase()===w.slice(h).join(' ').toLowerCase())return w.slice(h).join(' ');return t};
+ const qth=z&&!z.nf?[...new Set([z.q,z.st,z.co].map(x=>String(x||'').trim()).filter(Boolean))].join(', '):'';
+ el.className='mstn';el.innerHTML='<b>'+esc(c)+'</b><span class="n">'+(nm?esc(dd(nm)):'<i>'+esc(st||'—')+'</i>')+'</span><span class="q" title="'+esc(qth)+'"><small>QTH</small>'+esc(qth||'—')+'</span><span class="g"><small>Grid</small>'+esc(gr||'—')+'</span>'}
 const MED={}; // macro texts edited by hand (kept until the generated text changes)
 function upd(){
  const p=partner();if(p.c)lastP=null;pendCall=p.pend;
