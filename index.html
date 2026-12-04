@@ -918,7 +918,7 @@ const R={};for(const k in M)R[M[k]]=k;
 let S={tone:700,auto:true,ch:'mix',dev:'',my:{},ps:[],cur:'',mode:'cq',gr:'',rs:'599',tt:'CQ CQ DE HS0ABC K'};
 try{Object.assign(S,JSON.parse(localStorage.getItem('cwc')||'{}'))}catch(e){}
 if(S.my&&S.my.wx==='RAIN')S.my.wx='RAINY';
-const VER='1.8.1 DEMO · 2026-12-03';
+const VER='1.8.2 DEMO · 2026-12-04';
 const save=()=>{try{localStorage.setItem('cwc',JSON.stringify(S))}catch(e){}};
 // ---- editions (รุ่น): Standard=VOICE · Plus=+CW · Pro=+DIGITAL · Ultimate=+SATELLITE ; unlocked by a signed key bound to the callsign ----
 const ED_PUB={"kty":"EC","x":"hkg1ObxqZdpiZk-OK94gIz_Dpkas1auP51b0hriWZDI","y":"uPCAm2i8pWxZ1l1G1659VyDVwU3OmZixiiDqeWo5VqU","crv":"P-256"};
@@ -995,7 +995,7 @@ function test(w=15){
 function est(){const old=dot,r=est0();return MK.length<10?r:Math.min(old*1.25,Math.max(old*.8,r))} // once settled, the speed moves at most 25% per element: noise bursts can no longer collapse it (all T / M / O)
 function est0(){
  if(MK.length<4)return dot;
- let a=[...MK].sort((x,y)=>x-y);const av=r=>r.reduce((x,y)=>x+y,0)/r.length,q1=a[a.length>>2];a=a.filter(v=>v<=q1*4.5);
+ let a=[...MK].sort((x,y)=>x-y);const av=r=>r.reduce((x,y)=>x+y,0)/r.length,md=a[a.length>>1];a=a.filter(v=>v<=md*4&&v>=md/4);if(a.length<4)return dot;
  const old=dot,firm=MK.length>=10;let c1=a[0],c2=a[a.length-1],single=c2<c1*1.8,r;
  if(!single){for(let i=0;i<6;i++){const L=a.filter(v=>Math.abs(v-c1)<=Math.abs(v-c2)),U=a.filter(v=>Math.abs(v-c1)>Math.abs(v-c2));if(!L.length||!U.length)break;c1=av(L);c2=av(U)}
   if(firm&&c1>=old*1.7)single=true}   // the "dot" cluster is really dashes: no dots in the window
@@ -1005,12 +1005,13 @@ function est0(){
   else if(m<=old*1.5)r=.85*old+.15*m;   // only dots
   else r=old}
  else r=c1*.35+c2/3*.65;
- return Math.min(240,Math.max(24,r))}
+ return Math.min(240,Math.max(30,r))}
 function flush(){dot=est();let q='';
  symD.forEach((d,i)=>{if(i&&symG[i]>=dot*1.9){put(M[q]||'*');q=''}q+=d>=dot*1.7?'-':'.'});
  put(M[q]||'*');symD=[];symG=[];spaced=false}
-function put(c){txt=(txt+c).slice(-1500);qso=(qso+c).slice(-3000);paint();upd()}
-const HN=400,MINSEP=11;
+function put(c){if(c!==' '){WD=(WD+c).slice(-14);if(WD.length>=14&&(WD.match(/[TEI*]/g)||[]).length>=12){MK=[];dot=1200/20;WD='';const w=$('#wr');if(w)w.textContent='เรียนรู้ความเร็วใหม่…'}}
+ txt=(txt+c).slice(-1500);qso=(qso+c).slice(-3000);paint();upd()}
+const HN=400,MINSEP=11;let WD='',QUIET=false;
 let lastNow=0,LB=[],lvT=0,thr=-60,cLo=-120,cHi=-120,sig=false,pend=false,mS=0,tFall=0,FD=null,HOLD=null,cand=0,candF=0,tvT=0;
 // 2-means on the recent envelope (dB): finds the "noise" level and the "signal" level, so the threshold follows QSB and different stations
 function levels(){
@@ -1021,7 +1022,7 @@ function levels(){
  const pH=cHi;cLo=lo;cHi=hi;thr=20*Math.log10((Math.pow(10,lo/20)+Math.pow(10,hi/20))/2);const kk=sig?-1.5:0;sig=top-med>=20+kk&&hi-lo>=MINSEP+kk;peak=Math.pow(10,hi/20)} // keep the learned speed when the level jumps (QSB / next over)
 function commit(){
  pend=false;const d=tFall-mS;
-if(d>=Math.max(12,Math.min(dot*.45,40))){symG.push(symD.length?mS-tOff:0);symD.push(d);MK.push(d);if(MK.length>24)MK.shift();dot=est();tOff=tFall}}
+if(d>=Math.max(20,Math.min(dot*.45,40))&&!(MK.length>=10&&d<dot*.4)){symG.push(symD.length?mS-tOff:0);symD.push(d);MK.push(d);if(MK.length>24)MK.shift();dot=est();tOff=tFall}}
 function step(m,now){
  lastNow=now;
  const L=20*Math.log10(m+1e-4);LB.push(L);if(LB.length>1000)LB.shift();
@@ -1033,7 +1034,8 @@ function step(m,now){
   if(pend&&now-tFall>=gapMin)commit();
   if(!pend){const g=now-tOff;
    if(symD.length&&g>dot*2.5)flush();
-   if(!spaced&&!symD.length&&g>dot*4.6){put(' ');spaced=true}}}
+   if(!spaced&&!symD.length&&g>dot*4.6){put(' ');spaced=true}
+   if(g>3000&&!QUIET){QUIET=true;if(MK.length>4)MK=MK.slice(-4);WD=''}else if(g<3000)QUIET=false}}
  H.push([m,Math.pow(10,thr/20)]);if(H.length>HN)H.shift()}
 // follow the strongest steady tone in 400-1000 Hz (peak-hold of the FFT), so a station that is off-pitch is still decoded
 function autoTone(){
@@ -1063,6 +1065,7 @@ function tick(){
   step(Math.sqrt(Math.max(a*a+b*b-c*a*b,0))*2/(e-f),(lastT+j*B/sr)*1000)}
  lastT+=nb*B/sr;
  if(++k%4)return;
+ {const w=$('#wr');if(w&&!w.onclick){w.style.cursor='pointer';w.title='กดเพื่อให้เรียนรู้ความเร็วใหม่';w.onclick=()=>{MK=[];dot=1200/20;WD='';w.textContent='เรียนรู้ความเร็วใหม่…'}}}
  $('#led').classList.toggle('on',on);$('#wr').textContent=MK.length>=6?'ความเร็วจริง '+Math.round(1200/dot)+' WPM':'';
  if(!FD||FD.length!==an.frequencyBinCount)FD=new Float32Array(an.frequencyBinCount);
  an.getFloatFrequencyData(FD);autoTone();
