@@ -928,7 +928,7 @@ const R={};for(const k in M)R[M[k]]=k;
 let S={tone:700,auto:true,ch:'mix',dev:'',my:{},ps:[],cur:'',mode:'cq',gr:'',rs:'599',tt:'CQ CQ DE HS0ABC K'};
 try{Object.assign(S,JSON.parse(localStorage.getItem('cwc')||'{}'))}catch(e){}
 if(S.my&&S.my.wx==='RAIN')S.my.wx='RAINY';
-const VER='1.8.6 DEMO · 2026-12-05';
+const VER='1.8.7 DEMO · 2026-12-05';
 const save=()=>{try{localStorage.setItem('cwc',JSON.stringify(S))}catch(e){}};
 // ---- editions (รุ่น): Standard=VOICE · Plus=+CW · Pro=+DIGITAL · Ultimate=+SATELLITE ; unlocked by a signed key bound to the callsign ----
 const ED_PUB={"kty":"EC","x":"hkg1ObxqZdpiZk-OK94gIz_Dpkas1auP51b0hriWZDI","y":"uPCAm2i8pWxZ1l1G1659VyDVwU3OmZixiiDqeWo5VqU","crv":"P-256"};
@@ -3087,6 +3087,11 @@ const cwPrac=()=>true; // practice mode belongs to the Standard edition (admin k
 function prGate(){const pr=$('#p1').classList.contains('prm'),show=cwPrac(),row=document.querySelector('.cmrow');
  $('#p1').classList.toggle('nocm',!show);if(row)row.style.display=show?'':'none';
  if(!cwReal()&&!pr)prMode('prac');else if(!show&&pr)prMode('real');else prHint()}
+function infoPop(ic,title,sub,steps,note){let o=$('#edpop');if(o)o.remove();
+ o=E('div',{id:'edpop',className:'edpop'});
+ o.innerHTML='<div class="edpc" role="dialog" aria-modal="true" aria-labelledby="edpt"><div class="edph"><span class="edpi">'+ic+'</span><div><b id="edpt">'+title+'</b><div>'+sub+'</div></div></div><ol class="edps">'+steps.map(x=>'<li>'+x+'</li>').join('')+'</ol>'+(note?'<div class="edpn">'+note+'</div>':'')+'<div class="edpb"><button class="pri" id="edpx">เข้าใจแล้ว</button></div></div>';
+ document.body.append(o);const x=()=>o.remove();$('#edpx').onclick=x;o.onclick=e=>{if(e.target===o)x()};
+ const esc=e=>{if(e.key==='Escape'){x();document.removeEventListener('keydown',esc,true)}};document.addEventListener('keydown',esc,true);setTimeout(()=>{const g=$('#edpx');if(g)g.focus()},0)}
 function edPop(m){if(ED.adm)return;let o=$('#edpop');if(o)o.remove();
  const need=EDS[edNeed(m)-1],cur=EDS[ED.t-1],nm=m==='CW'?'CW ใช้งานจริง (หน้าสื่อสารจริง)':EDLB[m]||m,who=(DONATE&&DONATE.who)||'E25YNH';
  o=E('div',{id:'edpop',className:'edpop'});
@@ -3150,8 +3155,8 @@ function prLeave(){if(PR.run)prEnd(true);prKeyReset();prAudStop();prStopSnd();PR
  inp.oninput=()=>{const c=PS().cfg;if(PR.run&&PR.await&&(c.ex==='chr'||c.ex==='les')&&(+c.grp||1)===1&&inp.value.trim().length>=1)prSubmit(false)};
  const ctl=$('#pctl'),lock=()=>{if(PR.run){$('#pst').textContent='กด “จบรอบนี้” ก่อน จึงจะเปลี่ยนแบบฝึกได้';return true}return false};
  ctl.onclick=e=>{if(e.target.closest('#prrset')){prReset();return}if(e.target.closest('#prdr')){prDevFill();return}if(e.target.closest('#prnw')){const c=PS().cfg,lv=Math.min(Math.max(+c.lv||1,1),LESN);if(!PR.run)prPlay(lv===1?'K M':KOCH[lv]+' '+KOCH[lv]+' '+KOCH[lv]);return}const b=e.target.closest('.seg button');if(!b)return;const g=b.parentNode.dataset.g,v=b.dataset.v,c=PS().cfg;if(lock())return;
-  if(g==='dir'&&v==='tx'&&!prTxOk()){$('#pst').textContent='🛠 ฝึกส่งปิดชั่วคราว กำลังแก้ปัญหารับสัญญาณเสียงไม่เข้า จะเปิดให้ในรุ่นถัดไป';return}
-  if(g==='ex'&&v!=='les'&&!prLesDone()){$('#pst').textContent='🔒 ต้องเรียนบทเรียนให้จบ '+LESN+' บทก่อน (ตอนนี้ปลดล็อกแล้ว '+Math.min(PS().lm||1,LESN)+'/'+LESN+' บท)';return}
+  if(g==='dir'&&v==='tx'&&!prTxOk()){$('#pst').textContent='🛠 ฝึกส่งปิดชั่วคราว กำลังแก้ปัญหารับสัญญาณเสียงไม่เข้า จะเปิดให้ในรุ่นถัดไป';infoPop('🛠','ฝึกส่ง (Paddle) ปิดชั่วคราว','กำลังปรับปรุง',['ตอนนี้ระบบยังรับสัญญาณจากคีย์ / Paddle ได้ไม่เสถียร จึงปิดไว้ก่อน','ฝึก <b>รับ (ฟัง)</b> ได้ตามปกติทุกบทเรียน','จะเปิดให้ใช้ในรุ่นถัดไป · ไม่ต้องทำอะไรเพิ่ม เมื่ออัปเดตแอปจะใช้ได้เอง'],'ระหว่างนี้กด <b>รับ</b> ด้านซ้ายเพื่อฝึกฟังต่อได้เลย');return}
+  if(g==='ex'&&v!=='les'&&!prLesDone()){$('#pst').textContent='🔒 ต้องเรียนบทเรียนให้จบ '+LESN+' บทก่อน (ตอนนี้ปลดล็อกแล้ว '+Math.min(PS().lm||1,LESN)+'/'+LESN+' บท)';infoPop('🔒','แบบฝึกนี้ยังล็อกอยู่','ต้องเรียนบทเรียนให้จบก่อน',['เรียน <b>บทเรียน</b> ให้ครบ '+LESN+' บท (ตอนนี้ผ่านแล้ว '+Math.min(PS().lm||1,LESN)+'/'+LESN+' บท)','แต่ละบทผ่านเมื่อแม่นยำ ≥ 90% อย่างน้อย 20 ตัวในรอบเดียว','เมื่อจบทุกบท แบบฝึก ตัวอักษร / Callsign / การสนทนา จะปลดล็อกเอง'],'');return}
   if(g==='sets'){const i=c.sets.indexOf(v);if(i>=0){if(c.sets.length>1)c.sets.splice(i,1)}else c.sets.push(v)}
   else c[g]=g==='grp'?+v:v;
   save();prCtl();prStat();prBtns();prKpi();if(!PR.run)prIdle()};
