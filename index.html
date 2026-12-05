@@ -366,6 +366,14 @@ header{border-image:linear-gradient(90deg,transparent,color-mix(in srgb,var(--ac
 .edph{display:flex;gap:14px;align-items:flex-start}.edph b#edpt{font-size:18px}.edpi{font-size:30px;line-height:1}
 .edps{margin:0;padding-left:22px;display:grid;gap:8px;line-height:1.55}.edpn{background:var(--rs);border-radius:10px;padding:10px 12px;font-size:14px}
 .edpb{display:flex;gap:8px;justify-content:flex-end}
+
+.ptx{color:var(--ac)!important;opacity:1!important;font-size:20px!important;font-weight:800!important;letter-spacing:.06em}
+.pnc{font-family:ui-monospace,Menlo,Consolas,monospace;font-size:17px;font-weight:700;color:var(--tx);letter-spacing:.08em;background:var(--rs);border:1px solid var(--ln);border-radius:6px;padding:0 8px}
+
+.obc{background:var(--pn);border:1px solid var(--ln);border-radius:14px;padding:12px 16px;margin-bottom:12px;display:grid;gap:8px}.obh{display:flex;justify-content:space-between;align-items:center;gap:10px}.obh b{font-size:16px}.obh span{display:flex;gap:6px}
+.obl{display:grid;gap:6px}.obi{display:flex;align-items:center;gap:10px}.obi.ok .obt{text-decoration:line-through;color:var(--mu)}.obk{width:22px;height:22px;border-radius:50%;border:2px solid var(--ac);display:grid;place-items:center;font-size:13px;flex:none}.obi.ok .obk{background:#16a34a;border-color:#16a34a;color:#fff}.obi button{margin-left:auto}
+.obwc{max-width:600px}.obbar{display:flex;gap:6px}.obbar i{flex:1;height:5px;border-radius:3px;background:var(--ln)}.obbar i.on{background:var(--ac)}.obst{font-size:17px;font-weight:600}
+.obg{display:grid;grid-template-columns:1fr 1fr;gap:10px}.obf{display:grid;gap:4px;font-size:13px;color:var(--mu)}.obf input{font-size:15px;color:var(--tx)}.obr{display:flex;gap:10px;align-items:center}.obok{color:#16a34a}
 </style>
 <style id="cwscss">#cwscr{grid-column:1/-1;margin-bottom:4px}#cwscr .rscr{margin:0}
 #cwscr .rsp2{grid-template-columns:1fr!important}#cwscr .rsc1:has(#rsa){display:none!important}#cwscr .rsh{display:none}
@@ -928,7 +936,7 @@ const R={};for(const k in M)R[M[k]]=k;
 let S={tone:700,auto:true,ch:'mix',dev:'',my:{},ps:[],cur:'',mode:'cq',gr:'',rs:'599',tt:'CQ CQ DE HS0ABC K'};
 try{Object.assign(S,JSON.parse(localStorage.getItem('cwc')||'{}'))}catch(e){}
 if(S.my&&S.my.wx==='RAIN')S.my.wx='RAINY';
-const VER='1.8.8 DEMO · 2026-12-05';
+const VER='1.9.0 DEMO · 2026-12-05';
 const save=()=>{try{localStorage.setItem('cwc',JSON.stringify(S))}catch(e){}};
 // ---- editions (รุ่น): Standard=VOICE · Plus=+CW · Pro=+DIGITAL · Ultimate=+SATELLITE ; unlocked by a signed key bound to the callsign ----
 const ED_PUB={"kty":"EC","x":"hkg1ObxqZdpiZk-OK94gIz_Dpkas1auP51b0hriWZDI","y":"uPCAm2i8pWxZ1l1G1659VyDVwU3OmZixiiDqeWo5VqU","crv":"P-256"};
@@ -2833,7 +2841,7 @@ function prGen(){
 const PK={dn:false,t0:0,code:'',u:66,u0:66,n:0,tm:null,tm2:null,o:null,g:null};
 const PINV=(()=>{const m={};for(const k in PRX)if(k.length===1&&!m[PRX[k]])m[PRX[k]]=k;for(const k in PRX)if(!m[PRX[k]])m[PRX[k]]=k;return m})();
 function prKeySnd(on){
- try{if(on){pac=pac||new(window.AudioContext||window.webkitAudioContext)();if(pac.state==='suspended')pac.resume();const c=PS().cfg,o=pac.createOscillator(),g=pac.createGain();o.frequency.value=+c.tone||+S.tone||700;g.gain.value=0;o.connect(g);g.connect(pac.destination);o.start();g.gain.setTargetAtTime(c.vol==null?.5:+c.vol,pac.currentTime,.004);PK.o=o;PK.g=g}
+ try{if(on){pac=pac||new(window.AudioContext||window.webkitAudioContext)();if(pac.state==='suspended')pac.resume();const c=PS().cfg,o=pac.createOscillator(),g=pac.createGain();o.frequency.value=+c.tone||+S.tone||700;g.gain.value=0;o.connect(g);g.connect(prOut());o.start();g.gain.setTargetAtTime(1,pac.currentTime,.004);PK.o=o;PK.g=g}
  else if(PK.g&&pac){const o=PK.o,g=PK.g;g.gain.cancelScheduledValues(pac.currentTime);g.gain.setTargetAtTime(0,pac.currentTime,.004);o.stop(pac.currentTime+.05);PK.o=PK.g=null}}catch(e){}}
 // ---- USB key adapter (Arduino Pro Micro / Vail / VBand style): paddle dit = Left Ctrl, dah = Right Ctrl (also [ and ]) ----
 const KY={dit:false,dah:false,run:false,last:'',mem:'',cur:'',t1:0,t2:0};
@@ -2887,12 +2895,13 @@ function prSeq(txt,wpm,fw){
 let pac=null,pO=null,pG=null;
 function prStopSnd(){PR.pid++;const n=performance.now();PR.ev=PR.ev.filter(e=>e[0]<n).map(e=>[e[0],Math.min(e[1],n)]);PR.playing=false;
  if(pG&&pac){try{pG.gain.cancelScheduledValues(pac.currentTime);pG.gain.setTargetAtTime(0,pac.currentTime,.003);pO.stop(pac.currentTime+.05)}catch(e){}}pO=pG=null}
+let prM=null;function prOut(){const c=PS().cfg,v=c.vol==null?.5:+c.vol;if(!prM||prM.context!==pac){prM=pac.createGain();prM.connect(pac.destination)}prM.gain.value=v;return prM}
 function prPlay(txt){
  prStopSnd();const id=PR.pid,c=PS().cfg,seq=prSeq(txt,+c.wpm||18,+c.fw||0);
  return new Promise(res=>{
   try{pac=pac||new(window.AudioContext||window.webkitAudioContext)();if(pac.state==='suspended')pac.resume()}catch(e){res();return}
-  const o=pac.createOscillator(),g=pac.createGain();o.frequency.value=+c.tone||+S.tone||700;g.gain.value=0;o.connect(g);g.connect(pac.destination);o.start();
-  const v=c.vol==null?.5:+c.vol;let a=pac.currentTime+.15,t=performance.now()+150;
+  const o=pac.createOscillator(),g=pac.createGain();o.frequency.value=+c.tone||+S.tone||700;g.gain.value=0;o.connect(g);g.connect(prOut());o.start();
+  const v=1;let a=pac.currentTime+.15,t=performance.now()+150;
   for(const[on,ms]of seq){const d=ms/1000;if(on){g.gain.setValueAtTime(0,a);g.gain.linearRampToValueAtTime(v,a+.005);g.gain.setValueAtTime(v,a+d-.005);g.gain.linearRampToValueAtTime(0,a+d);PR.ev.push([t,t+ms])}a+=d;t+=ms}
   pO=o;pG=g;try{o.stop(a+.1)}catch(e){}PR.playing=true;
   setTimeout(()=>{if(PR.pid===id){pO=pG=null;PR.playing=false}res()},Math.max(0,t-performance.now())+60)})}
@@ -2974,24 +2983,26 @@ const pSel=(id,opts,val,lab)=>'<label class="inl">'+lab+' <select id="'+id+'">'+
 const pSeg=(g,items,val)=>'<div class="seg" data-g="'+g+'">'+items.map(([v,t])=>'<button data-v="'+v+'" class="'+(String(v)===String(val)?'on':'')+'">'+t+'</button>').join('')+'</div>';
 const PRTXOFF=true; // sending practice closed for users while the audio keying input is being fixed · admin (development) can use it
 const prTxOk=()=>prLesDone(); // send practice opens once every receive lesson is passed (admin: always, via prLesDone)
+function prScopeOn(){const c=PS().cfg;return c.scope!=null?!!c.scope:c.dir==='tx'}
 function prCtl(){
  if(PS().cfg.dir==='tx'&&!prTxOk()){PS().cfg.dir='rx';save()}
  const c=PS().cfg,tx=c.dir==='tx';if(c.ex!=='les'&&!prLesDone()){c.ex='les';save()}
  let h='<div class="prx">'+pSeg('dir',[['rx','รับ'],['tx','ส่ง']],c.dir)+pSeg('ex',[['les','บทเรียน'],['chr','ตัวอักษร / เลข / สัญลักษณ์'],['call','Callsign'],['conv','การสนทนา']],c.ex);
  if(tx)h+='<b>สัญญาณคีย์</b>'+pSeg('src',[['hid','อะแดปเตอร์คีย์ USB'],['aud','เสียงจากช่อง 3.5 มม.']],c.src)+(c.src==='hid'?pSeg('kt',[['ia','พายเดิล Iambic'],['st','คีย์ตรง']],c.kt)+(c.kt!=='st'?'<label class="inl"><input id="prsw" type="checkbox"'+(c.swp?' checked':'')+'> สลับ จุด/ขีด</label>':'')+'<span class="mu" style="flex-basis:100%">อะแดปเตอร์ (เช่น Arduino Pro Micro) ส่งปุ่ม Ctrl ซ้าย = จุด · Ctrl ขวา = ขีด · ระบบสร้างจังหวะตาม WPM ที่ตั้งและมีเสียงโทนจากลำโพงเครื่อง ไม่ต้องใช้วิทยุ</span>':'')+'<label class="inl"><input id="prh" type="checkbox"'+(c.hint?' checked':'')+'> แสดงรหัสมอร์สช่วย</label>';
+ h+='<label class="inl" title="ปิดไว้เพื่อฝึกฟังจากเสียงอย่างเดียว ไม่ดูจุด/ขีด"><input id="prsc" type="checkbox"'+(prScopeOn()?' checked':'')+'> แสดงจังหวะสัญญาณ (จุด/ขีด)</label>';
  h+='</div><div class="prx">';
  if(c.ex==='chr')h+='<b>ชุด</b><div class="seg" data-g="sets">'+[['L','A–Z'],['N','0–9'],['Y','สัญลักษณ์']].map(([k,t])=>'<button data-v="'+k+'" class="'+(c.sets.includes(k)?'on':'')+'">'+t+'</button>').join('')+'</div><b>ครั้งละ</b>'+pSeg('grp',[[1,'1 ตัว'],[2,'2 ตัว'],[3,'3 ตัว'],[5,'5 ตัว']],c.grp)+'<span class="mu" title="= BT · + AR · * SK · ( KN">สัญลักษณ์: . , ? / - = + * (</span>';
  if(c.ex==='les'){const lv=Math.min(Math.max(+c.lv||1,1),LESN),lm=Math.min(PS().lm||1,LESN),nw=KOCH[lv],cd=ch=>(PRX[ch]||'').replace(/\./g,'·').replace(/-/g,'−');
   h+='<label class="inl"><b>บทที่</b> <select id="prlv">'+Array.from({length:LESN},(_,i)=>i+1).map(i=>'<option value="'+i+'"'+(i===lv?' selected':'')+(i>lm?' disabled':'')+'>'+(i>lm?'🔒 ':'')+i+' · '+(i===1?'K M':'+ '+(KOCH[i]==='.'?'.':KOCH[i]))+'</option>').join('')+'</select></label>'
-   +'<span class="inl">ตัวใหม่ <b class="ptx">'+pEsc(lv===1?'K M':nw)+'</b> <span class="mu">'+pEsc(lv===1?cd('K')+'  '+cd('M'):cd(nw))+'</span> <button id="prnw" class="sm" title="ฟังเสียงตัวใหม่ของบทนี้">ฟัง</button></span>'
+   +'<span class="inl">ตัวใหม่ <b class="ptx">'+pEsc(lv===1?'K M':nw)+'</b> <span class="pnc">'+pEsc(lv===1?cd('K')+'  '+cd('M'):cd(nw))+'</span> <button id="prnw" class="sm" title="ฟังเสียงตัวใหม่ของบทนี้">ฟัง</button></span>'
    +'<b>ครั้งละ</b>'+pSeg('grp',[[1,'1 ตัว'],[2,'2 ตัว'],[3,'3 ตัว'],[5,'5 ตัว']],c.grp)
    +'<div class="mu" style="flex-basis:100%">ฝึก '+(lv+1)+' ตัว: '+pEsc(KOCH.slice(0,lv+1).split('').join(' '))+' · ผ่านบทเมื่อแม่นยำ ≥ '+LESP+'% อย่างน้อย '+LESC+' ตัวในรอบเดียว แล้วปลดล็อกบทถัดไปให้อัตโนมัติ (ปลดแล้ว '+lm+'/'+LESN+' บท)</div>'}
  if(c.ex==='call')h+='<b>Callsign</b>'+pSeg('cty',[['rnd','สุ่มทั่วโลก'],['pick','ระบุประเทศ']],c.cty)+(c.cty==='pick'?pSel('prcc',PC.map(x=>[x[0],x[0]+' ('+x[1].split(',').slice(0,3).join(',')+')']),c.cc,'ประเทศ'):'');
  if(c.ex==='conv')h+='<b>การสนทนา</b>'+pSeg('cv',[['std','มาตรฐาน (ครบ QSO)'],['rnd','สุ่ม']],c.cv);
  h+='<label class="inl"><input id="pradp" type="checkbox"'+(c.adp!==false?' checked':'')+'> เน้นตัวที่เคยผิดบ่อย</label>';
  if(tx&&c.src==='aud')h+='<span class="inl" title="ใช้อุปกรณ์เสียงและช่องเสียง (ซ้าย/ขวา/รวม) เดียวกับโหมดจริงจัง เปลี่ยนได้ที่ ตั้งค่า > ข้อมูลวิทยุ > แท็บ CW">อุปกรณ์เสียง (เดียวกับโหมดจริงจัง): <b id="prdvn">…</b></span><span class="inl"><button id="prdr" class="sm" title="อ่านรายชื่ออุปกรณ์เสียงใหม่ (ใช้หลังเสียบสายเข้าช่อง 3.5 มม. หรือ USB)">รีเฟรช</button></span><span class="inl">ระดับ <span class="prlv"><i id="prlvi"></i></span> <span id="prdt" class="mu">เงียบ</span></span><label class="inl" title="สูง = ต้องดังกว่าเสียงรบกวนมากขึ้นจึงนับเป็นการคีย์ (กันเสียงพูด/เสียงรอบข้าง) · ต่ำ = ไวขึ้น">เกณฑ์ <input id="prsq" type="range" min="8" max="30" step="1" value="'+(+c.sq||16)+'" style="width:80px"> <b id="prsqv">'+(+c.sq||16)+'</b> dB</label><div id="prdn" class="mu" style="flex-basis:100%"></div>';
- h+='</div><div class="prx">'+pSel('prw',[5,8,10,12,15,18,20,22,25,28,30,35].map(x=>[x,x+' WPM']),c.wpm,'ความเร็ว')
-  +pSel('prf',[[0,'เท่ากัน']].concat([5,8,10,12,15,18,20,25].map(x=>[x,x+' WPM'])),c.fw||0,'Farnsworth')
+ h+='</div><div class="prx">'+'<label class="inl">ความเร็ว <input id="prw" type="number" min="5" max="40" step="1" style="width:64px" value="'+(+c.wpm||18)+'"> WPM</label>'
+  +'<label class="inl" title="ความเร็วช่องว่างระหว่างตัว · 0 = เท่ากับความเร็วตัวอักษร">Farnsworth <input id="prf" type="number" min="0" max="40" step="1" style="width:64px" value="'+(+c.fw||0)+'"> WPM <span class="mu">(0 = เท่ากัน)</span></label>'
   +'<label class="inl">โทน <input id="prt" type="number" min="300" max="1200" step="10" style="width:76px" placeholder="'+(S.tone||700)+'" value="'+(c.tone||'')+'"> Hz</label>'
   +'<label class="inl">เสียง <input id="prv" type="range" min="0.05" max="1" step="0.05" value="'+(c.vol==null?.5:c.vol)+'" style="width:90px"></label>'
   +pSel('prn',[[10,'10 ข้อ'],[20,'20 ข้อ'],[30,'30 ข้อ'],[50,'50 ข้อ'],[0,'ไม่จำกัด']],c.n,'จำนวน')
@@ -3067,6 +3078,7 @@ function prDraw(){
  const cv=$('#pcv');if(!cv||$('#prc').hidden)return;
  const r=cv.getBoundingClientRect(),d=Math.min(2,window.devicePixelRatio||1),w=Math.round(r.width*d),h=Math.round(r.height*d);if(!w||!h)return;
  if(cv.width!==w||cv.height!==h){cv.width=w;cv.height=h}
+ if(!prScopeOn()){const q=cv.getContext('2d');q.fillStyle='#050d18';q.fillRect(0,0,w,h);q.fillStyle='#6b86a8';q.font=Math.round(14*d)+'px sans-serif';q.textAlign='center';q.fillText('ซ่อนจังหวะสัญญาณไว้ · ฝึกฟังจากเสียง',w/2,h/2-6*d);q.font=Math.round(12*d)+'px sans-serif';q.fillText('ติ๊ก "แสดงจังหวะสัญญาณ" ด้านบนเพื่อเปิดดู',w/2,h/2+14*d);return}
  const x=cv.getContext('2d'),now=performance.now(),win=7000,mid=h*.5,amp=h*.3;
  x.fillStyle='#050d18';x.fillRect(0,0,w,h);
  x.strokeStyle='#10304f';x.lineWidth=1;x.beginPath();for(let i=1;i<7;i++){const px=Math.round(i*w/7)+.5;x.moveTo(px,0);x.lineTo(px,h)}x.moveTo(0,mid);x.lineTo(w,mid);x.stroke();
@@ -3162,10 +3174,10 @@ function prLeave(){if(PR.run)prEnd(true);prKeyReset();prAudStop();prStopSnd();PR
   save();prCtl();prStat();prBtns();prKpi();if(!PR.run)prIdle()};
  ctl.onchange=e=>{const t=e.target,c=PS().cfg;
   if(t.id==='prlv'){if(lock()){prCtl();return}c.lv=+t.value;save();prCtl();prStat();prKpi();prBtns();if(!PR.run)prIdle();return}
-  if(t.id==='prcc'){if(lock()){prCtl();return}c.cc=t.value}else if(t.id==='prw')c.wpm=+t.value;else if(t.id==='prf')c.fw=+t.value;else if(t.id==='prn')c.n=+t.value;
-  else if(t.id==='prt'){const v=+t.value;c.tone=v>=300&&v<=1200?v:0}else if(t.id==='pradp')c.adp=t.checked;else if(t.id==='prh')c.hint=t.checked;else if(t.id==='prsw')c.swp=t.checked;else if(t.id==='prsq'){c.sq=+t.value;const v=$('#prsqv');if(v)v.textContent=t.value}else if(t.id==='prdv'){c.adev=t.value;if(PA.on){prAudStop();if(PR.run&&PR.await)prAudStart()}}
+  if(t.id==='prcc'){if(lock()){prCtl();return}c.cc=t.value}else if(t.id==='prw'){const v=Math.round(+t.value);c.wpm=Math.min(40,Math.max(5,v||18));t.value=c.wpm}else if(t.id==='prf'){const v=Math.round(+t.value)||0;c.fw=v<=0?0:Math.min(40,Math.max(3,v));t.value=c.fw}else if(t.id==='prn')c.n=+t.value;
+  else if(t.id==='prt'){const v=+t.value;c.tone=v>=300&&v<=1200?v:0}else if(t.id==='prsc')c.scope=t.checked;else if(t.id==='pradp')c.adp=t.checked;else if(t.id==='prh')c.hint=t.checked;else if(t.id==='prsw')c.swp=t.checked;else if(t.id==='prsq'){c.sq=+t.value;const v=$('#prsqv');if(v)v.textContent=t.value}else if(t.id==='prdv'){c.adev=t.value;if(PA.on){prAudStop();if(PR.run&&PR.await)prAudStart()}}
   save();prBtns();prKpi()};
- ctl.oninput=e=>{if(e.target.id==='prv'){PS().cfg.vol=+e.target.value;save()}if(e.target.id==='prsq'){PS().cfg.sq=+e.target.value;const v=$('#prsqv');if(v)v.textContent=e.target.value;save()}};
+ ctl.oninput=e=>{if(e.target.id==='prv'){PS().cfg.vol=+e.target.value;if(prM&&pac)prM.gain.setTargetAtTime(+e.target.value,pac.currentTime,.02);save()}if(e.target.id==='prsq'){PS().cfg.sq=+e.target.value;const v=$('#prsqv');if(v)v.textContent=e.target.value;save()}};
  setInterval(()=>{if(PR.run&&!$('#prc').hidden)prKpi();if(PA.on&&PR.await&&!PA.seen&&Date.now()-PA.t0>6000)$('#pst').textContent='ยังไม่ได้รับโทนจากช่องเสียง — คีย์/แพดเดิลเป็นสวิตช์ ไม่มีเสียงในตัว ต้องต่อผ่านออสซิลเลเตอร์ฝึกหรือใช้เสียง Sidetone ของวิทยุ และเลือกอุปกรณ์เสียงเข้าให้ถูก'},1000);
  // type / key from anywhere on the page while a round is waiting for an answer
  const free=t=>!(t.tagName==='SELECT'||t.tagName==='TEXTAREA'||(t.tagName==='INPUT'&&t.id!=='pin'));
@@ -6914,7 +6926,48 @@ const b=document.createElement('button');b.id='cwfold';b.className='sm';b.textCo
 let fo=false;try{fo=localStorage.getItem('cwfold')==='1'}catch(_){}
 const set=v=>{fo=v;p1.classList.toggle('foc',v);try{localStorage.setItem('cwfold',v?'1':'0')}catch(_){}};
 b.onclick=()=>set(true);f.querySelector('#fbt').onclick=()=>set(false);set(fo);
-setInterval(()=>{if(!fo)return;try{const live=rigOK(),hz=live?rig.hz:parseFloat(curFreq())*1e6;f.querySelector('#fbf').textContent=hz?(hz/1e6).toFixed(5)+' MHz':'--';f.querySelector('#fbm').textContent=['CW',hz?bandOf(hz/1e6):'',live?(rig.ptt?'TX':'RX'):'ไม่ได้ต่อวิทยุ'].filter(Boolean).join(' · ')}catch(_){}},500)})();</script><script id="vqljs">setInterval(()=>{try{const w=document.querySelector('.qlw');if(w){const p4=document.querySelector('#p4'),inV=p4&&p4.contains(w)&&!p4.hidden&&p4.offsetParent;w.style.display=inV&&QG==='VOICE'?'none':''}}catch(_){}},300)</script><script>
+setInterval(()=>{if(!fo)return;try{const live=rigOK(),hz=live?rig.hz:parseFloat(curFreq())*1e6;f.querySelector('#fbf').textContent=hz?(hz/1e6).toFixed(5)+' MHz':'--';f.querySelector('#fbm').textContent=['CW',hz?bandOf(hz/1e6):'',live?(rig.ptt?'TX':'RX'):'ไม่ได้ต่อวิทยุ'].filter(Boolean).join(' · ')}catch(_){}},500)})();</script><script id="vqljs">setInterval(()=>{try{const w=document.querySelector('.qlw');if(w){const p4=document.querySelector('#p4'),inV=p4&&p4.contains(w)&&!p4.hidden&&p4.offsetParent;w.style.display=inV&&QG==='VOICE'?'none':''}}catch(_){}},300)</script><script id="objs">
+(()=>{ // ---- first-run welcome (once per browser) + getting-started checklist on the Dashboard ----
+ const K='hlobd',esc=t=>String(t==null?'':t).replace(/[&<>"]/g,x=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[x]));
+ const seen=()=>{try{return localStorage.getItem(K)==='1'}catch(e){return true}},mark=()=>{try{localStorage.setItem(K,'1')}catch(e){}};
+ S.obd=S.obd||{};
+ const chk=()=>{const o=S.obd;let ch=false;const set=k=>{if(!o[k]){o[k]=1;ch=true}};
+  if((S.my.call||'').trim())set('call');if((RC.CW&&RC.CW.port)||(RC.VOICE&&RC.VOICE.port))set('rig');if(audDev('CW')||audDev('VOICE'))set('aud');
+  if((typeof qzOn==='function'&&qzOn())||(typeof hqOn==='function'&&hqOn()))set('qrz');if(LOG.length)set('qso');if(ch)save();return o};
+ const goSet=id=>{tab('p2');setTimeout(()=>{const e=$('#'+id);if(e){e.scrollIntoView({block:'center'});try{e.focus()}catch(x){}}},150)};
+ const ITEMS=[['call','ใส่ Callsign และข้อมูลสถานี','ตั้งค่า',()=>openWiz(0)],['rig','เชื่อมต่อวิทยุ (CAT)','เชื่อมต่อ',()=>{tab('p1');setTimeout(()=>{const b=$('#txc');if(b)b.scrollIntoView({block:'center'})},150)}],
+  ['aud','เลือกช่องเสียงเข้าสำหรับถอดรหัส CW','ตั้งค่า',()=>goSet('dev')],['qrz','เข้าระบบ QRZ เพื่อดึงชื่อ / QTH / Grid อัตโนมัติ','ตั้งค่า',()=>goSet('qzu')],['qso','บันทึก QSO แรก','ไปหน้า VOICE',()=>tab('g:VOICE')]];
+ function card(){const p=$('#p0');if(!p||p.hidden)return;let c=$('#obc');const o=chk(),n=ITEMS.filter(x=>o[x[0]]).length;
+  if(S.obdHide||n===ITEMS.length){if(c)c.remove();return}
+  if(!c){c=E('div',{id:'obc',className:'obc'});p.prepend(c)}else if(p.firstChild!==c)p.prepend(c);
+  c.innerHTML='<div class="obh"><b>เริ่มต้นใช้งาน · เสร็จแล้ว '+n+' / '+ITEMS.length+'</b><span><button class="sm" id="obw">เปิดหน้าต้อนรับ</button><button class="sm" id="obx">ซ่อน</button></span></div><div class="obl">'+
+   ITEMS.map(([k,t,a],i)=>'<div class="obi'+(o[k]?' ok':'')+'"><span class="obk">'+(o[k]?'✓':'')+'</span><span class="obt">'+t+'</span>'+(o[k]?'':'<button class="sm" data-i="'+i+'">'+a+' →</button>')+'</div>').join('')+'</div>';
+  c.querySelectorAll('[data-i]').forEach(b=>b.onclick=()=>ITEMS[+b.dataset.i][3]());$('#obx').onclick=()=>{S.obdHide=1;save();card()};$('#obw').onclick=()=>openWiz(0)}
+ const STEPS=['ข้อมูลสถานีของคุณ','เชื่อมต่อวิทยุ','เสียงเข้าสำหรับถอดรหัส CW','QRZ.com (ไม่บังคับ)'];
+ function openWiz(st){let w=$('#obwz');if(w)w.remove();w=E('div',{id:'obwz',className:'edpop'});document.body.append(w);
+  const close=()=>{mark();w.remove();document.removeEventListener('keydown',ek,true);card()},ek=e=>{if(e.key==='Escape')close()};document.addEventListener('keydown',ek,true);
+  const draw=()=>{const my=S.my,f=(id,l,v,ph)=>'<label class="obf">'+l+'<input id="'+id+'" value="'+esc(v||'')+'" placeholder="'+ph+'" autocomplete="off" spellcheck="false"></label>';
+   let body='';
+   if(st===0)body='<p class="mu">ข้อมูลนี้ใช้เติมในข้อความมาโคร CW และบันทึก QSO · แก้ภายหลังได้ที่ ตั้งค่า</p><div class="obg">'+f('obcall','Callsign',my.call,'E2XXXX')+f('obname','ชื่อ (ใช้ในมาโคร)',my.name,'TON')+f('obqth','QTH',my.qth,'SATTAHIP')+f('obrig','RIG',my.rig,'IC-7300')+f('obant','ANT',my.ant,'DIPOLE')+f('obpwr','PWR (W)',my.pwr,'100')+'</div>';
+   if(st===1)body='<ol class="edps"><li>เสียบสาย USB จากวิทยุ (IC-7300 / IC-9700) เข้าคอมพิวเตอร์</li><li>ใช้เบราว์เซอร์ <b>Chrome</b> หรือ <b>Edge</b> (รองรับพอร์ต USB)</li><li>กด <b>เชื่อมต่อวิทยุ</b> แล้วเลือกพอร์ตของวิทยุ · ความถี่และโหมดจะขึ้นที่แถบบน</li></ol><div class="edpn">ยังไม่ได้ต่อสายก็ข้ามไปก่อนได้ · ใช้บันทึก QSO และโหมดฝึก CW ได้เลยโดยไม่ต้องต่อวิทยุ</div><div class="obr"><button class="pri" id="obcon">เชื่อมต่อวิทยุตอนนี้</button>'+(((RC.CW&&RC.CW.port)||(RC.VOICE&&RC.VOICE.port))?'<b class="obok">✓ เชื่อมต่อแล้ว</b>':'')+'</div>';
+   if(st===2)body='<ol class="edps"><li>ต่อสายเสียงจากวิทยุเข้าคอม (USB ของวิทยุ หรือช่องไมค์)</li><li>ไปที่ <b>ตั้งค่า › ข้อมูลวิทยุ › แท็บ CW</b> เลือก <b>อุปกรณ์เสียงเข้า</b> และช่องเสียง (ซ้าย / ขวา)</li><li>หน้า CW กด <b>เริ่มฟัง</b> หรือ <b>เล่นโทนจำลอง</b> เพื่อทดสอบตัวถอดรหัส</li></ol><div class="obr"><button id="obaud">ไปตั้งค่าเสียง</button>'+((audDev('CW')||audDev('VOICE'))?'<b class="obok">✓ เลือกอุปกรณ์แล้ว</b>':'')+'</div>';
+   if(st===3)body='<ol class="edps"><li>ใส่ Username / Password ของบัญชี <b>QRZ.com</b> ที่หน้า ตั้งค่า</li><li>เมื่อพิมพ์ Callsign คู่สถานี ระบบจะดึง <b>ชื่อ · QTH · Grid</b> ให้อัตโนมัติ</li></ol><div class="edpn">ไม่มีบัญชี QRZ ก็ใช้งานได้ปกติ · พิมพ์ข้อมูลคู่สถานีเองได้</div><div class="obr"><button id="obqz">ไปตั้งค่า QRZ</button>'+(((typeof qzOn==='function'&&qzOn())||(typeof hqOn==='function'&&hqOn()))?'<b class="obok">✓ เข้าระบบแล้ว</b>':'')+'</div>';
+   w.innerHTML='<div class="edpc obwc" role="dialog" aria-modal="true" aria-labelledby="obtt"><div class="obh"><b id="obtt">ยินดีต้อนรับสู่ HLHf</b><span class="mu">ขั้นที่ '+(st+1)+' / '+STEPS.length+'</span></div><div class="obbar">'+STEPS.map((x,i)=>'<i class="'+(i<=st?'on':'')+'"></i>').join('')+'</div><div class="obst">'+STEPS[st]+'</div>'+body+
+    '<div class="edpb" style="justify-content:space-between"><button id="obskip">ข้ามไปก่อน</button><span>'+(st?'<button id="obbk">ย้อนกลับ</button> ':'')+'<button class="pri" id="obnx">'+(st===STEPS.length-1?'เริ่มใช้งาน':'ถัดไป')+'</button></span></div></div>';
+   const keep=()=>{if(st!==0)return;const g=id=>($('#'+id).value||'').trim().toUpperCase(),m=S.my;m.call=g('obcall');m.name=g('obname');m.qth=g('obqth');m.rig=g('obrig');m.ant=g('obant');m.pwr=g('obpwr').replace(/\s*W$/,'');save();try{rS();upd()}catch(e){}};
+   $('#obskip').onclick=()=>{keep();close()};$('#obnx').onclick=()=>{keep();if(st===STEPS.length-1){close();return}st++;draw()};const bk=$('#obbk');if(bk)bk.onclick=()=>{keep();st--;draw()};
+   const cn=$('#obcon');if(cn)cn.onclick=async()=>{try{const b=$('#txc');if(b)await b.onclick()}catch(e){}draw()};
+   const au=$('#obaud');if(au)au.onclick=()=>{close();goSet('dev')};const qz=$('#obqz');if(qz)qz.onclick=()=>{close();goSet('qzu')};
+   w.querySelectorAll('input').forEach(i=>i.oninput=()=>{const p=i.selectionStart;i.value=i.value.toUpperCase();try{i.setSelectionRange(p,p)}catch(e){}});
+   setTimeout(()=>{const i=w.querySelector('input')||$('#obnx');if(i)i.focus()},0)};
+  draw()}
+ window.obWelcome=()=>openWiz(0);
+ const _dash=dash;dash=function(){const r=_dash.apply(this,arguments);try{card()}catch(e){}return r};
+ setInterval(()=>{try{const o=JSON.stringify(S.obd);chk();if(JSON.stringify(S.obd)!==o)card()}catch(e){}},3000);
+ setTimeout(()=>{try{card();if(!seen()&&!ED.adm)openWiz(0)}catch(e){}},900);
+})();
+</script>
+<script>
 /* PWA: register service worker (http/https only) + update toast */
 (function(){
 if(!('serviceWorker' in navigator)||!/^https?:$/.test(location.protocol))return;
