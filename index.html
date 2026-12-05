@@ -922,7 +922,7 @@ const R={};for(const k in M)R[M[k]]=k;
 let S={tone:700,auto:true,ch:'mix',dev:'',my:{},ps:[],cur:'',mode:'cq',gr:'',rs:'599',tt:'CQ CQ DE HS0ABC K'};
 try{Object.assign(S,JSON.parse(localStorage.getItem('cwc')||'{}'))}catch(e){}
 if(S.my&&S.my.wx==='RAIN')S.my.wx='RAINY';
-const VER='1.8.4 DEMO · 2026-12-05';
+const VER='1.8.5 DEMO · 2026-12-05';
 const save=()=>{try{localStorage.setItem('cwc',JSON.stringify(S))}catch(e){}};
 // ---- editions (รุ่น): Standard=VOICE · Plus=+CW · Pro=+DIGITAL · Ultimate=+SATELLITE ; unlocked by a signed key bound to the callsign ----
 const ED_PUB={"kty":"EC","x":"hkg1ObxqZdpiZk-OK94gIz_Dpkas1auP51b0hriWZDI","y":"uPCAm2i8pWxZ1l1G1659VyDVwU3OmZixiiDqeWo5VqU","crv":"P-256"};
@@ -1189,7 +1189,7 @@ function tmpSel(){const sl=E('select',{className:'tmps',title:'อุณหภ�
  const v=String(S.my.tmp||'').replace(/\s*C$/i,'').trim();if(v&&![...sl.options].some(o=>o.value===v))sl.append(E('option',{value:v,textContent:v+'°C'}));sl.value=v;return sl}
 function wxCtl(){const w=E('span',{className:'wxq'}),ws=E('select',{title:'สภาพอากาศ (WX)'});
  ws.append(E('option',{value:'',textContent:'WX —'}),...WX.map(([v,t])=>E('option',{value:v,textContent:v,title:t})));ws.value=S.my.wx||'';
- const ts=tmpSel();ws.onchange=()=>{S.my.wx=ws.value;save();rS();upd()};ts.onchange=()=>{S.my.tmp=ts.value;save();rS();upd()};
+ const ts=tmpSel();ws.onchange=()=>{S.my.wx=ws.value;ws.blur();save();rS();upd()};ts.onchange=()=>{S.my.tmp=ts.value;ts.blur();save();rS();upd()};
  w.append(ws,ts);return w}
 const MED={}; // macro texts edited by hand (kept until the generated text changes)
 function upd(){
@@ -1243,7 +1243,7 @@ function upd(){
   rs.onclick=()=>{delete MED[k];upd()};
   b.dataset.n=i+1;b.onclick=()=>{const x=cd.textContent.replace(/\s+/g,' ').trim().toUpperCase();if(x)sendCW(x,i,i===LASTI,cd)};
   if(ms==='qso'&&/\bWX\b/.test(t))rt.append(wxCtl());
-  rt.append(rs,E('kbd',{textContent:(MAC?'⌥':'Num ')+(i+1),title:'Alt/Option+'+(i+1)+(MAC?'':' หรือ Numpad '+(i+1))}),b);
+  rt.append(rs,E('kbd',{textContent:'F'+(i+1)+(MAC?' · ⌥'+(i+1):' · Num'+(i+1)),title:'กด F'+(i+1)+' หรือ '+(MAC?'Option':'Alt')+'+'+(i+1)+(MAC?'':' หรือ Numpad '+(i+1))+(MAC?' (บน Mac ถ้า F'+(i+1)+' ไม่ทำงาน ให้กด fn+F'+(i+1)+')':'')}),b);
   hd.append(E('span',{textContent:(ms==='qso'?'M':'F')+(i+1)+'  '+n+(ms!=='qso'&&i===LASTI?'  + บันทึก':'')}),rt);d.append(hd,cd);return d}));
  if(!tx.on&&!txMsg)$('#txst').textContent=txInfo()}
 function copyText(t){try{if(navigator.clipboard&&window.isSecureContext){navigator.clipboard.writeText(t);return}}catch(e){}
@@ -2437,6 +2437,8 @@ document.addEventListener('keydown',e=>{
  // works everywhere (also while typing, and on laptops without a numpad): Alt/Option+1..6 = macro, Ctrl/Cmd+Enter = log QSO
  if(!$('#p4').hidden&&e.key==='Enter'&&(e.ctrlKey||e.metaKey)&&!e.altKey){e.preventDefault();addQso();return}
  if(!$('#p1').hidden&&!e.repeat){
+  const fk=/^F([1-6])$/.exec(e.key);if(fk&&!e.ctrlKey&&!e.metaKey&&!e.altKey&&!e.shiftKey){const b=document.querySelector('#mac .mc button[data-n="'+fk[1]+'"]');if(b){e.preventDefault();b.click()}return}
+  const np=/^Numpad([1-6])$/.exec(e.code),tg=e.target;if(np&&!e.ctrlKey&&!e.metaKey&&!e.altKey&&(tg.tagName==='SELECT'||tg.tagName==='BUTTON'||tg===document.body||(tg.tagName==='INPUT'&&tg.id!=='dxin'&&!['text','search','number','tel','email','password'].includes(tg.type)))){const b=document.querySelector('#mac .mc button[data-n="'+np[1]+'"]');if(b){e.preventDefault();b.click()}return}
   const d=/^Digit([1-6])$/.exec(e.code);
   if(d&&e.altKey&&!e.ctrlKey&&!e.metaKey){const b=document.querySelector('#mac .mc button[data-n="'+d[1]+'"]');if(b){e.preventDefault();b.click()}return}
   if(e.key==='Enter'&&(e.ctrlKey||e.metaKey)&&!e.altKey){e.preventDefault();$('#lgadd').click();return}}
