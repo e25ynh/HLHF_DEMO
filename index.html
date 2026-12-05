@@ -918,7 +918,7 @@ const R={};for(const k in M)R[M[k]]=k;
 let S={tone:700,auto:true,ch:'mix',dev:'',my:{},ps:[],cur:'',mode:'cq',gr:'',rs:'599',tt:'CQ CQ DE HS0ABC K'};
 try{Object.assign(S,JSON.parse(localStorage.getItem('cwc')||'{}'))}catch(e){}
 if(S.my&&S.my.wx==='RAIN')S.my.wx='RAINY';
-const VER='1.8.2 DEMO · 2026-12-04';
+const VER='1.8.3 DEMO · 2026-12-05';
 const save=()=>{try{localStorage.setItem('cwc',JSON.stringify(S))}catch(e){}};
 // ---- editions (รุ่น): Standard=VOICE · Plus=+CW · Pro=+DIGITAL · Ultimate=+SATELLITE ; unlocked by a signed key bound to the callsign ----
 const ED_PUB={"kty":"EC","x":"hkg1ObxqZdpiZk-OK94gIz_Dpkas1auP51b0hriWZDI","y":"uPCAm2i8pWxZ1l1G1659VyDVwU3OmZixiiDqeWo5VqU","crv":"P-256"};
@@ -3071,7 +3071,7 @@ function prPassChk(){return false;const p=PS();if(p.pass||edHas('CW'))return fal
 function prHint(){const pr=$('#p1').classList.contains('prm'),g=prProg();
  $('#cmh').textContent=!pr?'โหมดจริงจัง · เปิดสวิตช์เพื่อกลับไปฝึก':cwReal()?'เปิดอยู่ · ปิดสวิตช์เพื่อไปโหมดจริงจัง':'🔒 โหมดจริงจังใช้ได้ในรุ่น Plus ขึ้นไป · รุ่น Standard ใช้ได้เฉพาะโหมดฝึกหัด';
  const w=$('#cmsw');w.classList.toggle('lk',!cwReal());w.setAttribute('aria-disabled',cwReal()?'false':'true')}
-const cwPrac=()=>!edHas('CW')||!!ED.adm; // practice mode belongs to the Standard edition (admin keeps it for testing); Plus and above open straight into the serious mode
+const cwPrac=()=>true; // practice mode belongs to the Standard edition (admin keeps it for testing); Plus and above open straight into the serious mode
 function prGate(){const pr=$('#p1').classList.contains('prm'),show=cwPrac(),row=document.querySelector('.cmrow');
  $('#p1').classList.toggle('nocm',!show);if(row)row.style.display=show?'':'none';
  if(!cwReal()&&!pr)prMode('prac');else if(!show&&pr)prMode('real');else prHint()}
