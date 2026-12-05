@@ -356,6 +356,10 @@ header{border-image:linear-gradient(90deg,transparent,color-mix(in srgb,var(--ac
 .mstn.none{border-style:dashed;background:none;color:var(--mu);font-size:13px}
 
 :has(> * > .wxq){flex-wrap:wrap;row-gap:4px}:has(> * > .wxq) > span:first-child{order:2;flex-basis:100%}:has(> * > .wxq) > :last-child{order:1;margin-left:auto}.wxq{display:inline-flex;gap:6px;margin-right:6px}.wxq select{padding:2px 6px;font-size:12.5px;width:auto;min-width:0;height:auto}
+
+#cmsw,#cml{display:none!important}.cmrow{min-height:44px!important;height:auto!important;overflow:visible!important}.cmseg{display:inline-flex;border:2px solid var(--ln);border-radius:12px;overflow:hidden}
+.cmb{border:0;background:var(--rs);color:var(--mu);font:inherit;font-size:15px;font-weight:600;padding:8px 18px;cursor:pointer}.cmb+.cmb{border-left:2px solid var(--ln)}
+.cmb.p.on{background:#f59e0b;color:#2a1800}.cmb.r.on{background:#16a34a;color:#fff}.cmb:not(.on):hover{color:var(--tx)}.cmb.lk{opacity:.55}.cmb.lk::after{content:' 🔒'}
 </style>
 <style id="cwscss">#cwscr{grid-column:1/-1;margin-bottom:4px}#cwscr .rscr{margin:0}
 #cwscr .rsp2{grid-template-columns:1fr!important}#cwscr .rsc1:has(#rsa){display:none!important}#cwscr .rsh{display:none}
@@ -412,7 +416,7 @@ header{border-image:linear-gradient(90deg,transparent,color-mix(in srgb,var(--ac
 
  </div>
  <div class="pn rt">
-  <div class="cmrow"><button id="cmsw" class="swt" role="switch" aria-checked="false" aria-labelledby="cml" title="เปิด = โหมดฝึกหัด (ฝึกรับ/ส่งพร้อมคะแนนและสถิติ) · ปิด = โหมดจริงจัง (หน้าสื่อสารจริง)"><i></i></button><label id="cml" for="cmsw">โหมดฝึกหัด</label><span id="cmh" class="mu"></span></div>
+  <div class="cmrow"><button id="cmsw" class="swt" role="switch" aria-checked="false" aria-labelledby="cml" title="เปิด = โหมดฝึกหัด (ฝึกรับ/ส่งพร้อมคะแนนและสถิติ) · ปิด = โหมดจริงจัง (หน้าสื่อสารจริง)"><i></i></button><label id="cml" for="cmsw">โหมดฝึกหัด</label><span class="cmseg" role="group" aria-label="เลือกโหมดหน้า CW"><button type="button" id="cmbP" class="cmb p">🎓 โหมดฝึกหัด</button><button type="button" id="cmbR" class="cmb r">📡 ใช้งานจริง</button></span><span id="cmh" class="mu"></span></div>
   <div id="prc" class="prc" hidden>
    <div id="pctl" class="pctl"></div>
    <div class="pbody">
@@ -918,7 +922,7 @@ const R={};for(const k in M)R[M[k]]=k;
 let S={tone:700,auto:true,ch:'mix',dev:'',my:{},ps:[],cur:'',mode:'cq',gr:'',rs:'599',tt:'CQ CQ DE HS0ABC K'};
 try{Object.assign(S,JSON.parse(localStorage.getItem('cwc')||'{}'))}catch(e){}
 if(S.my&&S.my.wx==='RAIN')S.my.wx='RAINY';
-const VER='1.8.3 DEMO · 2026-12-05';
+const VER='1.8.4 DEMO · 2026-12-05';
 const save=()=>{try{localStorage.setItem('cwc',JSON.stringify(S))}catch(e){}};
 // ---- editions (รุ่น): Standard=VOICE · Plus=+CW · Pro=+DIGITAL · Ultimate=+SATELLITE ; unlocked by a signed key bound to the callsign ----
 const ED_PUB={"kty":"EC","x":"hkg1ObxqZdpiZk-OK94gIz_Dpkas1auP51b0hriWZDI","y":"uPCAm2i8pWxZ1l1G1659VyDVwU3OmZixiiDqeWo5VqU","crv":"P-256"};
@@ -2570,7 +2574,7 @@ th:{t:'คู่มือการใช้งาน HLHf = HAM LOG HF',s:[
  '<b>กดป้ายย่านสี ๆ</b> บนหน้า CWเพื่อตั้งความถี่เป็นจุดเริ่มช่วง CW ของย่านนั้น ถ้าต่อวิทยุและเปิดตัวเลือกไว้ แอปจะสั่งวิทยุเปลี่ยนความถี่ให้ด้วย (ไม่ได้ส่งสัญญาณออกอากาศ และไม่ได้เปลี่ยนโหมด)',
  'ตารางย่านความถี่สมัครเล่นในไทยอยู่ที่หน้าตั้งค่า เป็นข้อมูลอ้างอิงเท่านั้น (RAST 2014 / IARU R3) เครื่องหมาย * คือยังไม่ยืนยัน ให้ตรวจกับประกาศ กสทช. ล่าสุด']],
 ['โหมดฝึกหัด CW',[
- '<b>โหมดฝึกหัดเป็นของรุ่น Standard</b>: รุ่น Standard เมื่อเข้าหน้า <b>โหมด CW</b> จะเปิดที่ <b>โหมดฝึกหัด</b> ก่อนเสมอ และไม่มีโหมดจริงจัง ส่วน <b>รุ่น Plus ขึ้นไป</b> เปิดหน้า CW ที่ <b>โหมดจริงจัง</b> ทันที และไม่มีโหมดฝึกหัด (แอดมินยังมีสวิตช์ไว้ทดสอบ) ปุ่ม <b>รีเซ็ตหน้า</b> ล้างหน้าแบบฝึก หยุดรอบที่ทำอยู่ (ไม่บันทึก) และคืนค่าตั้งเป็นค่าเริ่มต้น สถิติสะสมยังอยู่ (ล้างสถิติได้ที่ปุ่ม รีเซ็ตสถิติ) <b>รุ่น Standard</b> ใช้หน้านี้ได้เฉพาะโหมดฝึกหัด สวิตช์โหมดจริงจังล็อกไว้ตลอด (โหมดจริงจังต้องใช้รุ่น Plus ขึ้นไป)',
+ '<b>โหมดฝึกหัดเป็นของรุ่น Standard</b>: รุ่น Standard เมื่อเข้าหน้า <b>โหมด CW</b> จะเปิดที่ <b>โหมดฝึกหัด</b> ก่อนเสมอ และไม่มีโหมดจริงจัง ส่วน <b>รุ่น Plus ขึ้นไป</b> เปิดหน้า CW ที่ <b>โหมดจริงจัง</b> ทันที และกดปุ่ม 🎓 โหมดฝึกหัด เพื่อสลับไปฝึกได้ ปุ่ม <b>รีเซ็ตหน้า</b> ล้างหน้าแบบฝึก หยุดรอบที่ทำอยู่ (ไม่บันทึก) และคืนค่าตั้งเป็นค่าเริ่มต้น สถิติสะสมยังอยู่ (ล้างสถิติได้ที่ปุ่ม รีเซ็ตสถิติ) <b>รุ่น Standard</b> ใช้หน้านี้ได้เฉพาะโหมดฝึกหัด ปุ่มใช้งานจริงล็อกไว้ตลอด (โหมดจริงจังต้องใช้รุ่น Plus ขึ้นไป)',
  'แบบฝึก <b>บทเรียน</b> สอนตามวิธี Koch: บทที่ 1 เริ่มจาก K M แล้วเพิ่มทีละตัว (R S U A P T L O W I . N J E F 0 Y , V G 5 / Q 9 Z H 3 8 B ? 4 2 7 C 1 D 6 X) รวม 39 บท ตัวใหม่ของแต่ละบทจะออกบ่อยกว่าตัวอื่น กดปุ่ม <b>ฟัง</b> เพื่อฟังเสียงตัวใหม่ก่อนเริ่ม ผ่านบทเมื่อแม่นยำ ≥ 90% อย่างน้อย 20 ตัวในรอบเดียว แล้วบทถัดไปจะปลดล็อกและถูกเลือกให้อัตโนมัติ <b>ต้องเรียนจบครบ 39 บทก่อน</b> จึงจะฝึกแบบ ตัวอักษร / Callsign / การสนทนา ได้',
  'แถบบนสุดคือการตั้งค่าทั้งหมด (ทิศทางรับ/ส่ง แบบฝึก ความเร็ว จำนวนข้อ) ถัดลงมาเป็นจอแสดงผล: <b>Scope</b> แสดงจังหวะสัญญาณที่ระบบส่ง, <b>คะแนน</b> ของรอบนี้ (ความแม่นยำ ถูกติดต่อกัน เวลา) และ <b>ผลการฝึก</b> ที่ไล่ดูย้อนหลังได้ (ตัวสีเขียว = ถูก สีแดง = ผิดหรือขาด สีเหลือง = พิมพ์เกิน)',
  'แบบฝึกมี: <b>1 ตัวอักษร / เลข / สัญลักษณ์</b> (เลือกชุด A–Z, 0–9, สัญลักษณ์ และพิมพ์ครั้งละ 1/2/3/5 ตัว), <b>2 Callsign</b> (สุ่มทั่วโลก หรือระบุประเทศ), <b>3 การสนทนา</b> (มาตรฐาน = ครบ QSO ตามลำดับ CQ ตอบ เรปอร์ต ข้อมูลสถานี ลา 73 / สุ่ม = ประโยคสลับกันและมี Q-code)',
@@ -2948,7 +2952,7 @@ function prEnd(quiet){
   if(acc>=LESP&&PR.ct>=LESC&&lv===LESN&&!p.lfin){p.lfin=Date.now();save();prCtl();if(!quiet)$('#plcd').insertAdjacentHTML('beforeend',(fireworks(6000),'')+'<div class="psum"><b>🏆 เรียนจบครบ '+LESN+' บทแล้ว!</b> เปิดแบบฝึก ตัวอักษร / Callsign / การสนทนา ให้ใช้ได้แล้ว</div>')}
   else if(acc>=LESP&&PR.ct>=LESC&&lv<LESN&&(p.lm||1)<=lv){p.lm=lv+1;c.lv=lv+1;save();prCtl();if(!quiet)fireworks(3200);$('#plcd').insertAdjacentHTML('beforeend','<div class="psum"><b>🎉 ผ่านบทที่ '+lv+'!</b> ปลดล็อกบทที่ '+(lv+1)+' (ตัวใหม่ <b>'+pEsc(KOCH[lv+1])+'</b>) และตั้งเป็นบทถัดไปให้แล้ว กด “เริ่มฝึก” เพื่อเรียนต่อ</div>')}
   else if(!quiet&&lv>=(p.lm||1)&&lv<LESN)$('#plcd').insertAdjacentHTML('beforeend','<div class="mu" style="padding:4px 0">ยังไม่ผ่านบทที่ '+lv+' · ต้องแม่นยำ ≥ '+LESP+'% อย่างน้อย '+LESC+' ตัวในรอบเดียว (รอบนี้ '+Math.round(acc)+'% จาก '+PR.ct+' ตัว)</div>')}
- if(prPassChk()&&!quiet)$('#plcd').insertAdjacentHTML('beforeend','<div class="psum"><b>🎉 ผ่านเกณฑ์แล้ว!</b> ความแม่นยำสะสมเกิน '+PASSP+'% · ปลดล็อก “โหมดจริงจัง” ให้อัตโนมัติ (ปิดสวิตช์ด้านบนซ้ายเพื่อเข้าใช้)</div>');
+ if(prPassChk()&&!quiet)$('#plcd').insertAdjacentHTML('beforeend','<div class="psum"><b>🎉 ผ่านเกณฑ์แล้ว!</b> ความแม่นยำสะสมเกิน '+PASSP+'% · ปลดล็อก “โหมดจริงจัง” ให้อัตโนมัติ (กดปุ่ม 📡 ใช้งานจริง ด้านบนซ้ายเพื่อเข้าใช้)</div>');
  $('#pin').value='';$('#pin').disabled=true;prBtns();prStat();prKpi();prHint();setTimeout(prMon,0)}
 function prBtns(){
  $('#prgo').hidden=PR.run;$('#prend').hidden=!PR.run;{const tx=PS().cfg.dir==='tx';$('#prrep').innerHTML=tx?'ฟังตัวอย่าง <kbd>Tab</kbd>':'ฟังซ้ำ <kbd>Tab</kbd>';$('#pkey').hidden=true;$('#pkey').disabled=!(PR.run&&PR.await);$('#pin').placeholder=tx?'ตัวที่คีย์จะขึ้นที่นี่ (คีย์จากคีย์จริงที่ต่อเข้าช่อง 3.5 มม.)':'พิมพ์สิ่งที่ได้ยิน แล้วกด Enter'}$('#prrep').disabled=!(PR.run&&PR.await);$('#prskip').disabled=!(PR.run&&PR.await);$('#pin').disabled=!(PR.run&&PR.await);
@@ -3069,16 +3073,17 @@ function prProg(){const ex=PS().ex;let ct=0,co=0;for(const k in ex){ct+=ex[k].ct
 const cwReal=()=>edHas('CW'); // Standard edition never gets the serious CW mode (practice only)
 function prPassChk(){return false;const p=PS();if(p.pass||edHas('CW'))return false;const g=prProg();if(g.ct>=PASSN&&g.co*100>g.ct*PASSP){p.pass=Date.now();save();return true}return false}
 function prHint(){const pr=$('#p1').classList.contains('prm'),g=prProg();
- $('#cmh').textContent=!pr?'โหมดจริงจัง · เปิดสวิตช์เพื่อกลับไปฝึก':cwReal()?'เปิดอยู่ · ปิดสวิตช์เพื่อไปโหมดจริงจัง':'🔒 โหมดจริงจังใช้ได้ในรุ่น Plus ขึ้นไป · รุ่น Standard ใช้ได้เฉพาะโหมดฝึกหัด';
+ $('#cmh').textContent=!pr?'กดปุ่ม 🎓 โหมดฝึกหัด เพื่อกลับไปฝึก':cwReal()?'กดปุ่ม 📡 ใช้งานจริง เพื่อไปหน้าสื่อสารจริง':'🔒 โหมดจริงจังใช้ได้ในรุ่น Plus ขึ้นไป · รุ่น Standard ใช้ได้เฉพาะโหมดฝึกหัด';
  const w=$('#cmsw');w.classList.toggle('lk',!cwReal());w.setAttribute('aria-disabled',cwReal()?'false':'true')}
 const cwPrac=()=>true; // practice mode belongs to the Standard edition (admin keeps it for testing); Plus and above open straight into the serious mode
 function prGate(){const pr=$('#p1').classList.contains('prm'),show=cwPrac(),row=document.querySelector('.cmrow');
  $('#p1').classList.toggle('nocm',!show);if(row)row.style.display=show?'':'none';
  if(!cwReal()&&!pr)prMode('prac');else if(!show&&pr)prMode('real');else prHint()}
-function prMode(m){
+function cmBind(){const a=$('#cmbP'),b=$('#cmbR');if(!a||a.onclick)return;a.onclick=()=>prMode('prac');b.onclick=()=>{if(!cwReal()){prHint();return}prMode('real')}}
+function prMode(m){cmBind();
  if(m==='real'&&!cwReal())m='prac';else if(m==='prac'&&!cwPrac())m='real';
  const pr=m==='prac';$('#p1').classList.toggle('prm',pr);$('#prc').hidden=!pr;
- $('#cmsw').setAttribute('aria-checked',pr?'true':'false');prHint();
+ $('#cmsw').setAttribute('aria-checked',pr?'true':'false');{const a=$('#cmbP'),b=$('#cmbR');if(a){a.classList.toggle('on',pr);b.classList.toggle('on',!pr);b.classList.toggle('lk',!cwReal());b.title=cwReal()?'หน้าสื่อสารจริง':'ยังล็อกอยู่ · ฝึกให้ผ่านก่อน'}}prHint();
  if(pr){prCtl();prStat();prKpi();prBtns();setTimeout(prFit,0);if(!PR.on){PR.on=true;requestAnimationFrame(prDraw)}if(!PR.run&&!$('#plcd').innerHTML)prIdle()}
  else{prEnd(true);prStopSnd();PR.on=false}}
 const prIdle=()=>{const c=PS().cfg,tx=c.dir==='tx',ex=c.ex,lv=Math.min(Math.max(+c.lv||1,1),LESN),li=a=>'<li>'+a.join('</li><li>')+'</li>';
