@@ -424,6 +424,7 @@ body.dgon #p4 .qfp{display:none!important}body.dgon .dgl{max-height:min(62vh,600
 .dstop{display:flex;align-items:center;gap:12px;flex:1;justify-content:space-between;min-width:0;margin:0 12px}.dstop .mds{display:flex;gap:6px;margin:0 auto}.dstop .mdb{padding:4px 14px;font-size:13px;font-weight:600}.dstop .mdb i{display:inline;font-style:normal}.dstop .sys{display:flex;gap:12px;font-size:12.5px;border:1px solid #1f3a5f;border-radius:8px;padding:5px 10px;white-space:nowrap}.dstop .sys .k1{color:#facc15}.dstop .sys .cpu{color:#7f97b2}
 #pm.ipfull #pmp>.row{flex-wrap:nowrap!important}
 .dsd .oa{overflow:hidden}.dsd .oagw{grid-template-rows:minmax(0,1fr)!important;overflow:hidden}.dsd .oagt{height:100%;min-height:0;overflow:hidden}.dsd .oaside{min-height:0;overflow:auto}.dsd .oagt .oaw{min-height:0!important}
+.dsd .oagt .oaw{overflow:hidden!important}.dsd .oa .dst{font-size:15px}.dsd .oa .dst th{font-size:13px}.dsd .oa .dst td{padding:6px 10px}.dsd .dst td.qn{color:#f1f5f9;font-family:var(--font-sans,system-ui);max-width:220px;overflow:hidden;text-overflow:ellipsis}.dsd .dst td.qq{color:#93a8bf;font-family:var(--font-sans,system-ui);max-width:260px;overflow:hidden;text-overflow:ellipsis}
 </style>
 <style id="cwscss">#cwscr{grid-column:1/-1;margin-bottom:4px}#cwscr .rscr{margin:0}
 #cwscr .rsp2{grid-template-columns:1fr!important}#cwscr .rsc1:has(#rsa){display:none!important}#cwscr .rsh{display:none}
@@ -1002,7 +1003,7 @@ const R={};for(const k in M)R[M[k]]=k;
 let S={tone:700,auto:true,ch:'mix',dev:'',my:{},ps:[],cur:'',mode:'cq',gr:'',rs:'599',tt:'CQ CQ DE HS0ABC K'};
 try{Object.assign(S,JSON.parse(localStorage.getItem('cwc')||'{}'))}catch(e){}
 if(S.my&&S.my.wx==='RAIN')S.my.wx='RAINY';
-const VER='2.8.2 DEMO · 2026-12-07';
+const VER='2.9 DEMO · 2026-12-07';
 const save=()=>{try{localStorage.setItem('cwc',JSON.stringify(S))}catch(e){}};
 // ---- editions (รุ่น): Standard=VOICE · Plus=+CW · Pro=+DIGITAL · Ultimate=+SATELLITE ; unlocked by a signed key bound to the callsign ----
 const ED_PUB={"kty":"EC","x":"hkg1ObxqZdpiZk-OK94gIz_Dpkas1auP51b0hriWZDI","y":"uPCAm2i8pWxZ1l1G1659VyDVwU3OmZixiiDqeWo5VqU","crv":"P-256"};
@@ -7135,7 +7136,7 @@ function dsDash(host,el){const PX='http://127.0.0.1:7380/__hlhf_go?t='+encodeURI
   '<div class="oa3"><div class="oab oak"><span>RSSI</span><b class="rs">—</b></div><div class="oab oak"><span>BER</span><b class="be">—</b></div><div class="oab oak"><span>Loss</span><b class="lo">—</b></div></div>'+
   '<div class="oagw"><div class="oab oagt"><div class="oah">Gateway Activity<span class="up"></span></div><div class="lh oaw"><div class="oasm">กำลังดึงข้อมูล …</div></div></div>'+
   '<div class="oaside"><div class="oab"><div class="oah">ลิงก์ Reflector<span class="lkst"></span></div>'+
-  '<input class="lkr" list="dslkl" placeholder="ค้นหา เช่น XLX818" style="width:100%"><div style="display:flex;gap:6px;margin-top:6px"><select class="lkm" style="width:60px"></select><button class="pri lkgo sm" style="flex:1">ต่อ</button><button class="lkun sm" style="flex:1">ตัด</button></div><datalist id="dslkl"></datalist>'+
+  '<select class="lkr" style="width:100%"><option value="">— เลือก Reflector —</option></select><div style="display:flex;gap:6px;margin-top:6px"><select class="lkm" style="width:60px"></select><button class="pri lkgo sm" style="flex:1">ต่อ</button><button class="lkun sm" style="flex:1">ตัด</button></div><datalist id="dslkl"></datalist>'+
   '<div class="lkpw" hidden style="display:grid;gap:6px;margin-top:6px"><div class="mu" style="font-size:12px">รหัส Admin ของ Pi-Star</div><input class="lku" value="pi-star"><div style="display:flex;gap:6px"><input class="lkp" type="password" placeholder="รหัสผ่าน" style="flex:1;min-width:0"><button class="lkok sm">ตกลง</button></div></div>'+
   '<div class="mu lkmsg" style="font-size:12px;margin-top:4px"></div></div>'+
   '<div class="oab"><div class="oah">Local TX</div><div class="ltx oasm">—</div></div></div></div>'+
@@ -7145,6 +7146,8 @@ function dsDash(host,el){const PX='http://127.0.0.1:7380/__hlhf_go?t='+encodeURI
  const setBar=dbm=>{const n=dbm==null?0:Math.max(0,Math.min(30,Math.round((dbm+120)/(120-50)*30)));[...bar.children].forEach((x,i)=>x.style.background=i<n?(i<14?'#22c55e':i<20?'#84cc16':i<25?'#eab308':'#f59e0b'):'#1f2937');q('.sv').textContent=dbm==null?'—':dbm+' dBm'};setBar(null);
  const flag=c=>/^(HS|E2)/.test(c)?'<img src="https://flagcdn.com/20x15/th.png" alt="TH" style="width:18px;height:13px;vertical-align:-1px;margin-right:5px;border-radius:2px">':'',ctry=c=>{const p=(typeof PFX!=='undefined')&&PFX.find(x=>x[0].test(c));return p?p[1]:''};
  const get=async p=>{const r=await fetch(PX+encodeURIComponent(p),{cache:'no-store'});if(!r.ok)throw r.status;return r.text()};
+ const QW=[],qz=c=>{const z=typeof QZ!=='undefined'?QZ[c]:undefined;if(z&&!z.nf)return{n:z.n||'',q:z.q||z.co||''};if(z===undefined&&!QW.includes(c)&&typeof qrzLookup==='function'&&((typeof qzOn==='function'&&qzOn())||(typeof hqOn==='function'&&hqOn())))QW.push(c);return{n:'',q:''}};
+ setInterval(async()=>{if(!el.isConnected||!QW.length)return;const c=QW.shift();try{await qrzLookup(c)}catch(_){}},1500);
  const tm=t=>{const m=/(\d{1,2}:\d{2}:\d{2})\s*([AP]M)?/i.exec(t||'');if(!m)return t;let[h,mi,se]=m[1].split(':').map(Number);if(m[2]){if(/pm/i.test(m[2])&&h<12)h+=12;if(/am/i.test(m[2])&&h===12)h=0}return String(h).padStart(2,'0')+':'+String(mi).padStart(2,'0')+':'+String(se).padStart(2,'0')};
  setInterval(()=>{if(!el.isConnected)return;const d=new Date();q('.lt').textContent=d.toTimeString().slice(0,8);q('.utc').textContent='UTC '+d.toISOString().slice(11,19);if(LIVE){const s=Math.round((Date.now()-T0)/1000);q('.tm').textContent=String(Math.floor(s/60)).padStart(2,'0')+':'+String(s%60).padStart(2,'0')}},1000);
  q('.hs').textContent=(S.my&&S.my.call?S.my.call+' ':'')+'hotspot';
@@ -7152,16 +7155,18 @@ function dsDash(host,el){const PX='http://127.0.0.1:7380/__hlhf_go?t='+encodeURI
  const Q=c=>el.querySelector(c)||(el.parentNode&&el.parentNode.querySelector('.dstop '+c));
  // ---- Reflector link manager: read the Pi-Star admin form (reflector list + its field names), then post it ----
  const BASE='http://127.0.0.1:7380',auth=()=>S.psAuth?{Authorization:'Basic '+S.psAuth}:{},lmsg=t=>{q('.lkmsg').textContent=t};
- const aget=async p=>{const r=await fetch(BASE+p,{cache:'no-store',headers:Object.assign({'X-HLHf-T':host},auth())});if(r.status===401){q('.lkpw').hidden=false;throw 'ต้องใส่รหัส Admin'}if(!r.ok)throw 'HTTP '+r.status;return r.text()};
+ const aget=async p=>{let r=await fetch(BASE+p,{cache:'no-store',headers:Object.assign({'X-HLHf-T':host},auth())});
+  if(r.status===401&&!S.psAuthMine){for(const up of ['pi-star:raspberry','admin:raspberry']){const a=btoa(up);if(S.psAuth===a)continue;r=await fetch(BASE+p,{cache:'no-store',headers:{'X-HLHf-T':host,Authorization:'Basic '+a}});if(r.status!==401){S.psAuth=a;save();break}}}
+  if(r.status===401){q('.lkpw').hidden=false;throw 'รหัสเริ่มต้น (pi-star / admin · raspberry) ใช้ไม่ได้ · ใส่รหัส Admin'}if(!r.ok)throw 'HTTP '+r.status;return r.text()};
  let LF=null;
  const lkLoad=async()=>{lmsg('กำลังอ่านรายชื่อลิงก์ …');try{const d=new DOMParser().parseFromString(await aget('/admin/'),'text/html');
    const sels=[...d.querySelectorAll('select')],rs=sels.find(x=>[...x.options].filter(o=>/^(REF|XRF|DCS|XLX)\s*\d{3}/i.test(o.value||o.text)).length>3);
    if(!rs){lmsg('ไม่พบตัวจัดการลิงก์ D-Star ในหน้า Admin (โหมด D-Star เปิดอยู่ไหม?)');return}
    const f=rs.closest('form')||d,ls=[...f.querySelectorAll('select')].find(x=>x!==rs&&[...x.options].every(o=>/^[A-Z]$/i.test((o.value||o.text).trim())));
    LF={f,rs,ls,act:(f.getAttribute&&f.getAttribute('action'))||'/admin/index.php'};
-   const opts=[...rs.options].map(o=>(o.value||o.text).trim()).filter(Boolean);q('#dslkl').replaceChildren(...opts.map(v=>E('option',{value:v})));
+   const opts=[...rs.options].map(o=>(o.value||o.text).trim()).filter(Boolean);{const cur=q('.lkr').value;q('.lkr').replaceChildren(E('option',{value:'',textContent:'— เลือก Reflector ('+opts.length+') —'}),...opts.map(v=>E('option',{value:v,textContent:v})));if(cur)q('.lkr').value=cur}
    const L=ls?[...ls.options].map(o=>(o.value||o.text).trim()):'ABCDEFGHIJKLMNOPQRSTUVWXYZ'.split('');q('.lkm').replaceChildren(...L.map(v=>E('option',{value:v,textContent:v})));q('.lkm').value='C';
-   q('.lkpw').hidden=true;lmsg('มี '+opts.length+' ลิงก์ให้เลือก · พิมพ์ค้นหาได้')}catch(e){lmsg(String(e))}};
+   q('.lkpw').hidden=true;lmsg('')}catch(e){lmsg(String(e))}};
  const lkSend=async link=>{if(!LF){await lkLoad();if(!LF)return}const ref=q('.lkr').value.trim().toUpperCase().replace(/\s+/g,''),mod=q('.lkm').value;
   if(link&&!ref){lmsg('เลือกหรือพิมพ์ชื่อ Reflector ก่อน');return}
   const P=new URLSearchParams(),f=LF.f;let sub=null;
@@ -7176,8 +7181,8 @@ function dsDash(host,el){const PX='http://127.0.0.1:7380/__hlhf_go?t='+encodeURI
   lmsg(link?'กำลังสั่งต่อ '+ref+' '+mod+' …':'กำลังสั่งตัดลิงก์ …');
   try{const r=await fetch(BASE+act,{method:'POST',headers:Object.assign({'X-HLHf-T':host,'Content-Type':'application/x-www-form-urlencoded'},auth()),body:P.toString()});
    if(r.status===401){q('.lkpw').hidden=false;lmsg('ต้องใส่รหัส Admin');return}lmsg(r.ok||r.status===302?(link?'ส่งคำสั่งต่อ '+ref+' '+mod+' แล้ว · รอ Pi-Star เปลี่ยนสักครู่':'ส่งคำสั่งตัดลิงก์แล้ว'):'Pi-Star ตอบ HTTP '+r.status);tick.ri=0}catch(e){lmsg('ส่งคำสั่งไม่ได้ ('+e+')')}};
- setTimeout(()=>{q('.lkgo').onclick=()=>lkSend(true);q('.lkun').onclick=()=>lkSend(false);q('.lkr').onfocus=()=>{if(!LF)lkLoad()};
-  q('.lkok').onclick=()=>{S.psAuth=btoa(q('.lku').value.trim()+':'+q('.lkp').value);save();q('.lkp').value='';lkLoad()};lkLoad()},0);
+ setTimeout(()=>{q('.lkgo').onclick=()=>lkSend(true);q('.lkun').onclick=()=>lkSend(false);q('.lkr').onmousedown=()=>{if(!LF)lkLoad()};
+  q('.lkok').onclick=()=>{S.psAuth=btoa(q('.lku').value.trim()+':'+q('.lkp').value);S.psAuthMine=1;save();q('.lkp').value='';lkLoad()};lkLoad()},0);
  const rows=html=>{const d=new DOMParser().parseFromString(html,'text/html'),out=[];for(const t of d.querySelectorAll('table')){let hd=[...t.querySelectorAll('th')].map(x=>x.textContent.trim().toLowerCase());for(const tr of t.querySelectorAll('tr')){const td=[...tr.querySelectorAll('td')];if(td.length<3)continue;const o={_:td.map(x=>x.textContent.replace(/\s+/g,' ').trim()),bg:td.map(x=>(x.getAttribute('style')||'')+' '+(x.className||'')).join(' ')};hd.forEach((h,i)=>{if(td[i])o[h]=o._[i]});out.push(o)}}return out};
  const col=(o,re)=>{for(const k in o)if(k!=='_'&&k!=='bg'&&re.test(k))return o[k];return''};
  const call=o=>(col(o,/callsign/)||o._[2]||'').split(/[\s\/]/)[0].toUpperCase();
@@ -7195,8 +7200,9 @@ function dsDash(host,el){const PX='http://127.0.0.1:7380/__hlhf_go?t='+encodeURI
  const tick=async()=>{if(!el.isConnected){clearInterval(DST);DST=0;return}
   try{const [lh,lt]=await Promise.all([get('/mmdvmhost/lh.php'),get('/mmdvmhost/localtx.php').catch(()=>'')]);
    const L=rows(lh).filter(o=>call(o));
-   q('.lh').innerHTML=L.length?'<table class="dst"><tr><th>เวลา</th><th>Callsign</th><th>โหมด</th><th>Target</th><th>Src</th><th>นาน</th><th>BER</th><th></th></tr>'+L.slice(0,30).map(o=>{const sr=col(o,/src|source/);return '<tr><td>'+esc(tm(col(o,/time/)||o._[0]))+'</td><td class="cs">'+flag(call(o))+esc((col(o,/callsign/)||call(o)).split(' ')[0])+'</td><td>'+esc(col(o,/mode/))+'</td><td>'+esc(col(o,/target|dest/))+'</td><td class="'+(/rf/i.test(sr)?'rf':'nt')+'">'+esc(sr)+'</td><td>'+esc(col(o,/dur/))+'</td><td>'+esc(col(o,/ber/))+'</td><td class="lg" title="บันทึกลง Log">＋</td></tr>'}).join('')+'</table>':'<div class="oasm">ยังไม่มีรายการ</div>';
-   q('.lh').querySelectorAll('tr').forEach((tr,i)=>{if(!i)return;const o=L[i-1];tr.querySelector('.lg').onclick=()=>logIt(call(o),col(o,/target|dest/));tr.querySelector('.cs').onclick=()=>{try{window.open('https://www.qrz.com/db/'+call(o),'_blank','noopener')}catch(_){}}});
+   q('.lh').innerHTML=L.length?'<table class="dst"><tr><th>เวลา</th><th>Callsign</th><th>ชื่อ</th><th>QTH</th><th>Target</th><th>Src</th><th>นาน</th><th>BER</th><th></th></tr>'+L.slice(0,30).map(o=>{const sr=col(o,/src|source/),z=qz(call(o));return '<tr><td>'+esc(tm(col(o,/time/)||o._[0]))+'</td><td class="cs">'+flag(call(o))+esc((col(o,/callsign/)||call(o)).split(' ')[0])+'</td><td class="qn">'+esc(z.n)+'</td><td class="qq">'+esc(z.q)+'</td><td>'+esc(col(o,/target|dest/))+'</td><td class="'+(/rf/i.test(sr)?'rf':'nt')+'">'+esc(sr)+'</td><td>'+esc(col(o,/dur/))+'</td><td>'+esc(col(o,/ber/))+'</td><td class="lg" title="บันทึกลง Log">＋</td></tr>'}).join('')+'</table>':'<div class="oasm">ยังไม่มีรายการ</div>';
+   {const w=q('.lh'),tb=w.querySelector('table');if(tb){let n=0;while(tb.rows.length>2&&w.scrollHeight>w.clientHeight+1&&n++<60)tb.deleteRow(-1)}}
+   q('.lh').querySelectorAll('tr').forEach((tr,i)=>{if(!i||!tr.querySelector('.lg'))return;const o=L[i-1];tr.querySelector('.lg').onclick=()=>logIt(call(o),col(o,/target|dest/));tr.querySelector('.cs').onclick=()=>{try{window.open('https://www.qrz.com/db/'+call(o),'_blank','noopener')}catch(_){}}});
    const top=L[0],dur=top?col(top,/dur/):'',live=top&&(/tx/i.test(dur)||(!/^\s*[\d.]+\s*$/.test(dur)&&/(0b0|0f0|00ff00|green|f00|ff0000|red)/i.test(top.bg)));show(top,live);
    const T=rows(lt).filter(o=>call(o));q('.ltx').innerHTML=T.length?T.slice(0,5).map(o=>esc(tm(col(o,/time/)||o._[0]))+' · '+esc(col(o,/target|dest/))+' · '+esc(col(o,/dur/))+'s').join('<br>'):'ยังไม่มีการส่ง';
    Q('.k4').textContent='● Pi-Star';Q('.k4').style.color='#4ade80';q('.up').textContent=new Date().toTimeString().slice(0,8)}
