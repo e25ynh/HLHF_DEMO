@@ -420,9 +420,10 @@ body.dgon #p4 .qfp{display:none!important}body.dgon .dgl{max-height:min(62vh,600
 .oaw{max-height:calc(100vh - 640px);min-height:120px;overflow:auto}.oa .dst td.rf{color:#f87171}.oa .dst td.nt{color:#93c5fd}
 .oasg{display:flex;align-items:center;gap:12px}.oasg span{color:#7f97b2;font-size:13px}.oasg .bar{flex:1;display:grid;grid-template-columns:repeat(30,1fr);gap:2px}.oasg .bar i{height:14px;border-radius:1px}.oasg b{font:600 18px ui-monospace,monospace}.oasg em{color:#7dd3fc;font-size:13px}
 @media(max-width:1000px){.oa3,.oa2{grid-template-columns:1fr}.oaon{grid-template-columns:1fr}.mds{grid-template-columns:repeat(3,1fr)}}
-#pm.ipfull .dsd{height:calc(100vh - 66px);margin-top:6px}.dsd .oa{height:100%;display:flex;flex-direction:column;gap:8px}.dsd .oa>*{flex:none}.dsd .oagw{flex:1 1 auto;min-height:0;display:grid;grid-template-columns:minmax(0,1fr) 260px;gap:8px}.oagt{display:flex;flex-direction:column;min-height:0}.oagt .oaw{flex:1;max-height:none;min-height:0;overflow:auto}.oaside{display:grid;gap:8px;align-content:start}
+#pm.ipfull .dsd{height:calc(100vh - 74px);margin-top:6px}.dsd .oa{height:100%;display:flex;flex-direction:column;gap:8px}.dsd .oa>*{flex:none}.dsd .oagw{flex:1 1 auto;min-height:0;display:grid;grid-template-columns:minmax(0,1fr) 260px;gap:8px}.oagt{display:flex;flex-direction:column;min-height:0}.oagt .oaw{flex:1;max-height:none;min-height:0;overflow:auto}.oaside{display:grid;gap:8px;align-content:start}
 .dstop{display:flex;align-items:center;gap:12px;flex:1;justify-content:space-between;min-width:0;margin:0 12px}.dstop .mds{display:flex;gap:6px;margin:0 auto}.dstop .mdb{padding:4px 14px;font-size:13px;font-weight:600}.dstop .mdb i{display:inline;font-style:normal}.dstop .sys{display:flex;gap:12px;font-size:12.5px;border:1px solid #1f3a5f;border-radius:8px;padding:5px 10px;white-space:nowrap}.dstop .sys .k1{color:#facc15}.dstop .sys .cpu{color:#7f97b2}
 #pm.ipfull #pmp>.row{flex-wrap:nowrap!important}
+.dsd .oa{overflow:hidden}.dsd .oagw{grid-template-rows:minmax(0,1fr)!important;overflow:hidden}.dsd .oagt{height:100%;min-height:0;overflow:hidden}.dsd .oaside{min-height:0;overflow:auto}.dsd .oagt .oaw{min-height:0!important}
 </style>
 <style id="cwscss">#cwscr{grid-column:1/-1;margin-bottom:4px}#cwscr .rscr{margin:0}
 #cwscr .rsp2{grid-template-columns:1fr!important}#cwscr .rsc1:has(#rsa){display:none!important}#cwscr .rsh{display:none}
@@ -1001,7 +1002,7 @@ const R={};for(const k in M)R[M[k]]=k;
 let S={tone:700,auto:true,ch:'mix',dev:'',my:{},ps:[],cur:'',mode:'cq',gr:'',rs:'599',tt:'CQ CQ DE HS0ABC K'};
 try{Object.assign(S,JSON.parse(localStorage.getItem('cwc')||'{}'))}catch(e){}
 if(S.my&&S.my.wx==='RAIN')S.my.wx='RAINY';
-const VER='2.8.1 DEMO · 2026-12-07';
+const VER='2.8.2 DEMO · 2026-12-07';
 const save=()=>{try{localStorage.setItem('cwc',JSON.stringify(S))}catch(e){}};
 // ---- editions (รุ่น): Standard=VOICE · Plus=+CW · Pro=+DIGITAL · Ultimate=+SATELLITE ; unlocked by a signed key bound to the callsign ----
 const ED_PUB={"kty":"EC","x":"hkg1ObxqZdpiZk-OK94gIz_Dpkas1auP51b0hriWZDI","y":"uPCAm2i8pWxZ1l1G1659VyDVwU3OmZixiiDqeWo5VqU","crv":"P-256"};

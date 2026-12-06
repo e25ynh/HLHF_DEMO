@@ -1,10 +1,11 @@
-# HLHf = HAM LOG HF — V2.8.1 DEMO
+# HLHf = HAM LOG HF — V2.8.2 DEMO
 
 โปรแกรมบันทึก Log และช่วยปฏิบัติการวิทยุสมัครเล่น สำหรับนักวิทยุขั้นกลาง-สูง (HF · CW · VOICE · SATELLITE) ทำงานบนเบราว์เซอร์ (Chrome / Edge) ติดตั้งเป็นแอปบน Windows และ Mac ได้ ไม่ต้องติดตั้งโปรแกรมอื่นเพิ่ม ข้อมูลทั้งหมดเก็บในเครื่องของผู้ใช้เอง ไม่ได้อยู่บน GitHub หรือเซิร์ฟเวอร์ใด ๆ
 
 **เปิดใช้งาน:** https://e25ynh.github.io/HAM-LOG-HF/ · รุ่นเสียง VHF/UHF: [HLVhf = HAM LOG VHF](https://e25ynh.github.io/HAM-LOG-Vhf/)
 
-## มีอะไรใหม่ใน V2.8.1 DEMO
+## มีอะไรใหม่ใน V2.8.2 DEMO
+- D-STAR: Gateway Activity ไม่ดันหน้าล้นจอเมื่อมีรายการเยอะ (เลื่อนดูในตาราง) · แถบสัญญาณชิดขอบล่างเสมอ
 - D-STAR: โหมดที่เปิด + สถานะระบบอยู่แถบบน · Gateway Activity สูงพอดีจอ · แถบสัญญาณชิดขอบล่าง · เวลาแสดงเป็น ชม:นาที:วินาที · ธงชาติเป็นรูป
 - D-STAR: แดชบอร์ดแบบ ON AIR (ผู้พูดตัวใหญ่ + จับเวลา, แถบ TX/RX, RPT1/RPT2, RSSI/BER/Loss, โหมดดิจิตอล, สถานะระบบ, Gateway Activity แยก RF/Net, แถบสัญญาณ)
 - D-STAR: ตาราง Gateway Activity · ลิงก์ Reflector ค้นหาจากรายชื่อใน Pi-Star แล้วกดต่อ / ตัดลิงก์ได้จาก HLHf (ใช้รหัส Admin ของ Pi-Star) · ต้องติดตั้งตัวเชื่อม v2.1 ใหม่
