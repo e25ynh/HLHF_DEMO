@@ -401,6 +401,7 @@ header{border-image:linear-gradient(90deg,transparent,color-mix(in srgb,var(--ac
 @media(max-width:900px){.dgb{grid-template-columns:1fr}}
 #ccoml[hidden]{display:none!important}
 body.dgon #p4 .qfp{display:none!important}body.dgon .dgl{max-height:min(62vh,600px);min-height:min(48vh,440px)}
+#nav button[data-t="g:DIGITAL"]{display:none!important}
 </style>
 <style id="cwscss">#cwscr{grid-column:1/-1;margin-bottom:4px}#cwscr .rscr{margin:0}
 #cwscr .rsp2{grid-template-columns:1fr!important}#cwscr .rsc1:has(#rsa){display:none!important}#cwscr .rsh{display:none}
@@ -979,7 +980,7 @@ const R={};for(const k in M)R[M[k]]=k;
 let S={tone:700,auto:true,ch:'mix',dev:'',my:{},ps:[],cur:'',mode:'cq',gr:'',rs:'599',tt:'CQ CQ DE HS0ABC K'};
 try{Object.assign(S,JSON.parse(localStorage.getItem('cwc')||'{}'))}catch(e){}
 if(S.my&&S.my.wx==='RAIN')S.my.wx='RAINY';
-const VER='2.3.1 DEMO · 2026-12-06';
+const VER='2.4 DEMO · 2026-12-06';
 const save=()=>{try{localStorage.setItem('cwc',JSON.stringify(S))}catch(e){}};
 // ---- editions (รุ่น): Standard=VOICE · Plus=+CW · Pro=+DIGITAL · Ultimate=+SATELLITE ; unlocked by a signed key bound to the callsign ----
 const ED_PUB={"kty":"EC","x":"hkg1ObxqZdpiZk-OK94gIz_Dpkas1auP51b0hriWZDI","y":"uPCAm2i8pWxZ1l1G1659VyDVwU3OmZixiiDqeWo5VqU","crv":"P-256"};
@@ -3240,7 +3241,7 @@ function prLeave(){if(PR.run)prEnd(true);prKeyReset();prAudStop();prStopSnd();PR
   else if(e.key==='Tab'){e.preventDefault();prReplay()}},true);
  document.addEventListener('keyup',e=>{if(e.code==='Space'&&PK.dn&&!PK.ext&&e.target!==inp&&PS().cfg.dir==='tx'&&!$('#prc').hidden){e.preventDefault();prKeyUp()}},true)})();
 
-function tab(id){try{if(!String(id).startsWith('g:VOICE'))decBack()}catch(e){}setTimeout(()=>{try{vsAp();lcdFit()}catch(e){}},60);let pg=id;const prevTab=CURTAB;CURTAB=id;const em=edMode(id);$('#pmb').hidden=true;$('#pmp').textContent=PMP0;$('#pm .pmi').textContent=em&&em!=='CW'&&!edHas(em)?'🔒':'🛠';
+function tab(id){if(id==='g:DIGITAL')id='p0';try{if(!String(id).startsWith('g:VOICE'))decBack()}catch(e){}setTimeout(()=>{try{vsAp();lcdFit()}catch(e){}},60);let pg=id;const prevTab=CURTAB;CURTAB=id;const em=edMode(id);$('#pmb').hidden=true;$('#pmp').textContent=PMP0;$('#pm .pmi').textContent=em&&em!=='CW'&&!edHas(em)?'🔒':'🛠';
  if(em&&em!=='CW'&&!edHas(em)){pg='pm';setTimeout(()=>edPop(em),0);const n=EDS[edNeed(em)-1];$('#pmh').textContent='🔒 '+EDLB[em]+' · ต้องใช้รุ่น '+n.n+' ขึ้นไป';
   $('#pmp').textContent='รุ่นของคุณตอนนี้คือ '+EDS[ED.t-1].n+' ('+EDS[ED.t-1].d+') · ใส่รหัสปลดล็อกที่ ตั้งค่า > รุ่นของโปรแกรม เพื่อใช้โหมดนี้';$('#pmb').hidden=false}
  else if(id.startsWith('soon:')){pg='pm';setTimeout(()=>ipPage(id.slice(5)),0)}
@@ -6403,7 +6404,7 @@ window.HLCC={"win": "@echo off\r\nsetlocal\r\ntitle HLHf bridge installer (WSJT-
   '<div class="sxrow2"><div class="sxpad"><button data-mv="L" aria-label="ซ้าย" title="หมุนซ้าย (กดค้าง)">◀</button><button data-mv="U" aria-label="ขึ้น" title="เงยขึ้น (กดค้าง)">▲</button><button data-mv="S" class="st">STOP</button><button data-mv="D" aria-label="ลง" title="ก้มลง (กดค้าง)">▼</button><button data-mv="R" aria-label="ขวา" title="หมุนขวา (กดค้าง)">▶</button></div>'+
   '<div class="sxcol"><button id="sxpark" class="sm" title="จอด (Park) ที่ 0° / 0°">จอด 0°/0°</button><button id="sxstop" class="sm sxred">หยุด!</button><button id="sxnorth" class="sm">ตั้งเหนือ</button></div></div></div></div>'+
   '<div class="pn sxmap"><div class="sxh"><h2>แผนที่ <span class="mu" style="font-weight:400">เส้นทางดาว ±45 นาที · พื้นที่ครอบคลุม (footprint)</span></h2><span class="mu"><i class="sxd s"></i>ดาวเทียม <i class="sxd me"></i>สถานีเรา</span></div><svg id="sxmapv" viewBox="-180 -90 360 180" preserveAspectRatio="xMidYMid slice" role="img" aria-label="แผนที่โลก ตำแหน่งดาวเทียม"><rect x="-540" y="-90" width="1080" height="180" class="sea"/><defs><clipPath id="sxclip"><rect x="-180" y="-90" width="360" height="180"/></clipPath></defs><g id="sxw" clip-path="url(#sxclip)"><path id="sxland" class="sxl"/><g id="sxgrid"></g><g id="sxmg"></g></g><use href="#sxw" x="360"/><use href="#sxw" x="-360"/></svg><div class="sxzm"><button data-z="1" title="ขยาย">+</button><button data-z="-1" title="ย่อ">−</button><button data-z="0" title="กลับค่าเดิม (สถานีเราอยู่กลาง)">⟲</button></div><div id="sxsub" class="mu"></div></div>'+
-  '<div class="pn"><div class="sxh"><h2>รอบผ่านถัดไป <span class="mu" style="font-weight:400">24 ชม. · มุมเงยขั้นต่ำ <select id="sxmin"><option>0</option><option>10</option><option>20</option><option>30</option></select>°</span></h2><span class="mu">เวลาเครื่อง</span></div><div class="sxtw"><table class="sxt"><thead><tr><th>ดาวเทียม</th><th>ขึ้น (AOS)</th><th>นาน</th><th>El สูงสุด</th><th>ทิศ ขึ้น → ตก</th><th>โหมด</th><th></th></tr></thead><tbody id="sxpl"></tbody></table></div></div>'+
+  '<div class="pn"><div class="sxh"><h2>รอบผ่านถัดไป <span class="mu" style="font-weight:400">24 ชม. · มุมเงยขั้นต่ำ <select id="sxmin"><option>0</option><option>10</option><option>20</option><option>30</option></select>°</span></h2><label class="mu" style="display:flex;gap:5px;align-items:center;font-size:12.5px"><input type="checkbox" id="sxoff"> แสดงดาวที่ปิดด้วย <span id="sxoffn"></span></label><span class="mu">เวลาเครื่อง</span></div><div class="sxtw"><table class="sxt"><thead><tr><th>ดาวเทียม</th><th>ขึ้น (AOS)</th><th>นาน</th><th>El สูงสุด</th><th>ทิศ ขึ้น → ตก</th><th>โหมด</th><th></th></tr></thead><tbody id="sxpl"></tbody></table></div></div>'+
   '<details class="pn sxset"><summary>ข้อมูลวงโคจร · รายการดาวเทียม · ตั้งค่าวิทยุ</summary><div class="sxr"><button id="sxtle" class="sm">ดึง TLE ใหม่</button><span id="sxtlei" class="mu"></span></div>'+
   '<label class="sxfull">วาง TLE เอง (3 บรรทัดต่อดวง) ใช้เมื่อดึงจากเน็ตไม่ได้<textarea id="sxtlet" rows="3" spellcheck="false" placeholder="SO-50&#10;1 27607U ...&#10;2 27607 ..."></textarea></label><div class="sxr"><button id="sxtleok" class="sm">ใช้ TLE นี้</button></div>'+
   '<div class="mu" style="margin-top:8px">ดาวเทียม (แก้ได้): ชื่อ · NORAD · ส่ง MHz · รับ MHz · FM/LIN · โทน · V/U</div><div id="sxlist" class="sxlist"></div>'+
@@ -6443,7 +6444,7 @@ const sameP=(a,b)=>!!(a&&b&&a.s.n===b.s.n&&Math.abs(a.los-b.los)<180e3&&Math.abs
  $$('#sxars').onclick=()=>{delete S.sats;save();SR={};list();chips();redraw()};
  $$('#sxtle').onclick=async()=>{await tleLoad(true);chips();redraw()};
  $$('#sxtleok').onclick=()=>{const d=parseTLE($$('#sxtlet').value);if(!Object.keys(d).length){satMsg('รูปแบบ TLE ไม่ถูกต้อง');return}TLE={t:Date.now(),d:Object.assign({},TLE.d||{},d)};try{localStorage.setItem('cwtle',JSON.stringify(TLE))}catch(_){}SR={};satMsg('ใช้ TLE ที่วางแล้ว '+Object.keys(d).length+' ดวง');chips();redraw()};
- $$('#sxmin').value=String(S.satMin??10);$$('#sxmin').onchange=e=>{S.satMin=+e.target.value;save();PLT=0;redraw()};
+ $$('#sxmin').value=String(S.satMin??10);$$('#sxmin').onchange=e=>{S.satMin=+e.target.value;save();PLT=0;redraw()};$$('#sxoff').checked=!!S.satOff;$$('#sxoff').onchange=e=>{S.satOff=e.target.checked;save();PLT=0;redraw()};
  const ck=(id,k,def)=>{const e=$$(id);e.checked=S[k]===undefined?def:!!S[k];e.onchange=()=>{S[k]=e.checked;save();DP.setup=false;redraw()}};
  ck('#sxdop','satDop',true);ck('#sxsm','satSM',true);ck('#sxsw','satSW',false);{const h=$$('#sxhold');h.value=S.satHold||'2m';h.onchange=()=>{S.satHold=h.value;save()}}ck('#sxrtrk','rotTrk',true);
  box.querySelectorAll('[data-r]').forEach(b=>b.onclick=()=>{RIT=Math.round((RIT+ +b.dataset.r)*10)/10;S.satRit=RIT;save();DP.lastDn=0;redraw()});
@@ -6654,7 +6655,7 @@ try{if(md==='SAT'&&RC.SAT.cat){if(DP.smOn){civ([0x16,0x5A,0x00]);DP.smOn=0}await
   const up=()=>{dr=null;sv.classList.remove('drag')};sv.addEventListener('pointerup',up);sv.addEventListener('pointercancel',up);sv.addEventListener('dblclick',()=>mzSet(1,0,0));if(window.ResizeObserver)new ResizeObserver(()=>{if(!box.hidden)mzSet(MZ.z,MZ.x,MZ.y)}).observe(sv)}
  // ---- pass list ----
  function plist(o){const now=Date.now();if(now-PLT>60e3||lastSel!==S.satSel){PL=[];for(const s of SATS())PL.push(...passes(s,o,now,24));PL.sort((a,b)=>a.aos-b.aos);PLT=now;lastSel=S.satSel;if(TRK){const q=PL.find(x=>sameP(TRK,x));if(q)TRK=q}}
-  PL=PL.filter(p=>p.los>now);const mn=S.satMin??10,show=PL.filter(p=>p.max>=mn).slice(0,14);
+  PL=PL.filter(p=>p.los>now);const mn=S.satMin??10,hid=PL.filter(p=>p.max>=mn&&!S.satOff&&['off','tl'].includes(astOf(p.s.n).k)).length,show=PL.filter(p=>p.max>=mn&&(S.satOff||!['off','tl'].includes(astOf(p.s.n).k))).slice(0,14);{const e=$$('#sxoffn');if(e)e.textContent=hid?'(ซ่อน '+hid+' รอบ)':''}
   $$('#sxpl').replaceChildren(...(show.length?show.map(p=>{const live=p.aos<=now,tr=E('tr',{className:(live?'sxnow ':'')+(sameP(TRK,p)?'trk':'')});
    const td=(t,c)=>{const x=E('td',{textContent:t});if(c)x.className=c;return x},b=E('button',{className:'sm'+(sameP(TRK,p)?' pri':''),textContent:sameP(TRK,p)?(live?'กำลังติดตาม':'รอดาวขึ้น'):'ติดตาม'});
    b.onclick=()=>{if(S.satAuto){S.satAuto=false;save()}if(sameP(TRK,p))TRK=null;else{TRK=p;S.satSel=p.s.n;save();DP.setup=false;RIT=0;OFF=0;chips();satForm()}redraw()};

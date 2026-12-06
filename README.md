@@ -1,10 +1,12 @@
-# HLHf = HAM LOG HF — V2.3.1 DEMO
+# HLHf = HAM LOG HF — V2.4 DEMO
 
 โปรแกรมบันทึก Log และช่วยปฏิบัติการวิทยุสมัครเล่น สำหรับนักวิทยุขั้นกลาง-สูง (HF · CW · VOICE · SATELLITE) ทำงานบนเบราว์เซอร์ (Chrome / Edge) ติดตั้งเป็นแอปบน Windows และ Mac ได้ ไม่ต้องติดตั้งโปรแกรมอื่นเพิ่ม ข้อมูลทั้งหมดเก็บในเครื่องของผู้ใช้เอง ไม่ได้อยู่บน GitHub หรือเซิร์ฟเวอร์ใด ๆ
 
 **เปิดใช้งาน:** https://e25ynh.github.io/HAM-LOG-HF/ · รุ่นเสียง VHF/UHF: [HLVhf = HAM LOG VHF](https://e25ynh.github.io/HAM-LOG-Vhf/)
 
-## มีอะไรใหม่ใน V2.3.1 DEMO
+## มีอะไรใหม่ใน V2.4 DEMO
+- เอาหน้า DIGITAL ออก (QSO ดิจิตอลเดิมยังอยู่ใน Log / Dashboard / ADIF / QSL)
+- SATELLITE: ตารางรอบผ่านซ่อนดาวที่ปิดหรือมีแต่ telemetry (ติ๊ก "แสดงดาวที่ปิดด้วย" เพื่อดูทั้งหมด)
 - หน้า DIGITAL: เอาฟอร์มกรอกเองออก แผง FT8 / FT4 สดอยู่บนสุดและสูงขึ้น (บันทึก QSO จาก WSJT-X อัตโนมัติเหมือนเดิม)
 - เอา OmniRig ออก: HLHf ต่อวิทยุด้วยสาย USB อย่างเดียว · WSJT-X ใช้ Rig = Hamlib NET rigctl 127.0.0.1:4532 ผ่านตัวเชื่อมของ HLHf (ทั้ง HF และดาวเทียม) · ตัวติดตั้งลงแค่ตัวเชื่อม WSJT-X
 - WSJT-X ผ่าน HLHf (Hamlib NET rigctl 127.0.0.1:4532): วิทยุ HF เปลี่ยนความถี่ / โหมด (USB-D) ตาม WSJT-X · PTT ไปที่วิทยุ HF (IC-7300) ไม่ใช่ IC-9700 · ต้องติดตั้งตัวเชื่อม wsjtx-bridge v1.8 ใหม่
