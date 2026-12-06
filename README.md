@@ -1,10 +1,11 @@
-# HLHf = HAM LOG HF — V2.2 DEMO
+# HLHf = HAM LOG HF — V2.3 DEMO
 
 โปรแกรมบันทึก Log และช่วยปฏิบัติการวิทยุสมัครเล่น สำหรับนักวิทยุขั้นกลาง-สูง (HF · CW · VOICE · SATELLITE) ทำงานบนเบราว์เซอร์ (Chrome / Edge) ติดตั้งเป็นแอปบน Windows และ Mac ได้ ไม่ต้องติดตั้งโปรแกรมอื่นเพิ่ม ข้อมูลทั้งหมดเก็บในเครื่องของผู้ใช้เอง ไม่ได้อยู่บน GitHub หรือเซิร์ฟเวอร์ใด ๆ
 
 **เปิดใช้งาน:** https://e25ynh.github.io/HAM-LOG-HF/ · รุ่นเสียง VHF/UHF: [HLVhf = HAM LOG VHF](https://e25ynh.github.io/HAM-LOG-Vhf/)
 
-## มีอะไรใหม่ใน V2.2 DEMO
+## มีอะไรใหม่ใน V2.3 DEMO
+- เอา OmniRig ออก: HLHf ต่อวิทยุด้วยสาย USB อย่างเดียว · WSJT-X ใช้ Rig = Hamlib NET rigctl 127.0.0.1:4532 ผ่านตัวเชื่อมของ HLHf (ทั้ง HF และดาวเทียม) · ตัวติดตั้งลงแค่ตัวเชื่อม WSJT-X
 - WSJT-X ผ่าน HLHf (Hamlib NET rigctl 127.0.0.1:4532): วิทยุ HF เปลี่ยนความถี่ / โหมด (USB-D) ตาม WSJT-X · PTT ไปที่วิทยุ HF (IC-7300) ไม่ใช่ IC-9700 · ต้องติดตั้งตัวเชื่อม wsjtx-bridge v1.8 ใหม่
 - หน้า DIGITAL: FT8 / FT4 สดจาก WSJT-X (Band Activity, คลิกเรียกสถานี, Halt TX, ★ ยังไม่เคยติดต่อ, ระยะทาง) · ต้องติดตั้งตัวเชื่อม wsjtx-bridge v1.7 ใหม่ และติ๊ก Accept UDP requests ใน WSJT-X
 - กดเชื่อมต่อวิทยุแล้วเปิดเสียงให้ด้วย: เลือก USB Audio CODEC ให้อัตโนมัติ และเริ่มฟัง (CW ถอดรหัส / VOICE Audio Scope)
