@@ -980,7 +980,7 @@ const R={};for(const k in M)R[M[k]]=k;
 let S={tone:700,auto:true,ch:'mix',dev:'',my:{},ps:[],cur:'',mode:'cq',gr:'',rs:'599',tt:'CQ CQ DE HS0ABC K'};
 try{Object.assign(S,JSON.parse(localStorage.getItem('cwc')||'{}'))}catch(e){}
 if(S.my&&S.my.wx==='RAIN')S.my.wx='RAINY';
-const VER='2.5 DEMO · 2026-12-06';
+const VER='2.5.1 DEMO · 2026-12-06';
 const save=()=>{try{localStorage.setItem('cwc',JSON.stringify(S))}catch(e){}};
 // ---- editions (รุ่น): Standard=VOICE · Plus=+CW · Pro=+DIGITAL · Ultimate=+SATELLITE ; unlocked by a signed key bound to the callsign ----
 const ED_PUB={"kty":"EC","x":"hkg1ObxqZdpiZk-OK94gIz_Dpkas1auP51b0hriWZDI","y":"uPCAm2i8pWxZ1l1G1659VyDVwU3OmZixiiDqeWo5VqU","crv":"P-256"};
@@ -6688,7 +6688,7 @@ function ft4Apply(){const s=selSat(),m=$('#qsm');if(!s||!m||s.m!=='LIN')return;c
   const qm=$('#qsm'),sel=b.querySelector('#sxmd');if(qm){const ops=[...qm.options].map(o=>o.value);if(sel.options.length!==ops.length)sel.replaceChildren(...ops.map(o=>E('option',{textContent:o})));if(document.activeElement!==sel)sel.value=qm.value}
   b.querySelector('a').textContent=f.classList.contains('sxedit')?'ซ่อน ‹':'แก้ไข ›'}
  // ---- WSJT-X bridge: QSOs logged in WSJT-X come in automatically (ws://localhost:7374) ----
- const WJ={ws:null,st:null,t:0,n:0,last:''};window.WJ=WJ;
+ const WJ={ws:null,st:null,t:0,n:0,last:''};window.WJ=WJ;if(S.wjOn===undefined){S.wjOn=true};
  function wjUI(){const b=$$('#sxwj'),on=WJ.ws&&WJ.ws.readyState===1;b.classList.toggle('on',!!on);
   b.textContent=on?'● WSJT-X'+(WJ.st?' · '+(WJ.st.mode||'')+(WJ.st.tx?' · TX':''):'')+(WJ.n?' · รับ '+WJ.n+' QSO':''):S.wjOn?'WSJT-X · รอตัวเชื่อม':'WSJT-X';
   b.title=on?'เชื่อมต่อตัวเชื่อม WSJT-X แล้ว · QSO ที่กด Log QSO ใน WSJT-X จะบันทึกเข้ามาเอง'+(WJ.last?' · ล่าสุด '+WJ.last:'')+' · คลิกเพื่อหยุด':S.wjOn?'กำลังรอตัวเชื่อม wsjtx-bridge (รันในเครื่องหรือยัง?) · คลิกเพื่อหยุด':'รับ QSO จาก WSJT-X (ต้องรันตัวเชื่อม wsjtx-bridge ในเครื่อง)'}
@@ -6806,7 +6806,7 @@ function ft4Apply(){const s=selSat(),m=$('#qsm');if(!s||!m||s.m!=='LIN')return;c
   const probe=(port,omni)=>new Promise(res=>{let ws,done=false;const fin=v=>{if(done)return;done=true;try{ws.close()}catch(_){}res(v)};
    try{ws=new WebSocket('ws://localhost:'+port)}catch(_){return res(false)}
    ws.onopen=()=>{if(!omni)fin(true)};ws.onmessage=e=>{try{const m=JSON.parse(e.data);if(m.t==='v'){BR.omT=m.type||'';BR.omS=m.st||''}}catch(_){}fin(true)};ws.onerror=()=>fin(false);setTimeout(()=>fin(omni&&ws.readyState===1),1800)});
-  async function ccCheck(){BR.t=1;ccDraw();const[a,b]=await Promise.all([probe(7374),isMac?Promise.resolve(null):probe(7375,true)]);BR.wj=a;BR.om=b;BR.t=0;ccDraw();return{a,b}}
+  async function ccCheck(){BR.t=1;ccDraw();const[a,b]=await Promise.all([probe(7374),isMac||NO_OMNI?Promise.resolve(null):probe(7375,true)]);BR.wj=a;BR.om=b;BR.t=0;ccDraw();return{a,b}}
   const dl=(n,t)=>{const u=URL.createObjectURL(new Blob([t],{type:'application/octet-stream'})),a=E('a',{href:u,download:n});document.body.append(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(u),4000)};
   const quitBr=port=>new Promise(res=>{let ws,d=false;const fin=v=>{if(d)return;d=true;try{ws.close()}catch(_){}res(v)};try{ws=new WebSocket('ws://localhost:'+port)}catch(_){return res(false)}
    ws.onopen=()=>{try{ws.send(JSON.stringify({c:'quit'}))}catch(_){}};ws.onmessage=e=>{try{if(JSON.parse(e.data).t==='bye')fin(true)}catch(_){}};ws.onerror=()=>fin(false);setTimeout(()=>fin(false),2500)});
@@ -6832,7 +6832,7 @@ function ft4Apply(){const s=selSat(),m=$('#qsm');if(!s||!m||s.m!=='LIN')return;c
   const row=(st,name,sub,btns)=>{const r=E('div',{className:'ccr'});r.innerHTML='<i class="ccd '+st+'"></i><div><b>'+name+'</b><div class="mu">'+sub+'</div></div><div class="ccbt"></div>';const bt=r.querySelector('.ccbt');for(const[t,f,pri]of btns){const b=E('button',{className:'sm'+(pri?' pri':''),textContent:t});b.onclick=f;bt.append(b)}return r};
   function ccDraw(){if(D.hidden&&!ccNav)return;const L=[],chk=BR.t?'idle':null,ok=v=>v?'ok':'bad';
    L.push(row(navigator.serial?'ok':'bad','เบราว์เซอร์',navigator.serial?'Chrome / Edge · ใช้พอร์ต COM ได้':'เบราว์เซอร์นี้ใช้พอร์ต COM ไม่ได้ · เปิดด้วย Chrome หรือ Edge',[]));
-   const need=(BR.wj===false||BR.om===false);
+   const need=(BR.wj===false||(!NO_OMNI&&BR.om===false));
    L.push(row(chk||ok(BR.wj),'ตัวเชื่อม WSJT-X','รับ QSO จาก WSJT-X · อัป QRZ Logbook · ส่ง QSL ทาง Gmail · '+(BR.t?'กำลังตรวจ …':BR.wj?'ทำงานอยู่ (ws://localhost:7374)':'ไม่พบ · ยังไม่ได้ติดตั้ง หรือยังไม่ได้เปิด'),BR.t||isMac?[]:BR.wj?[['ปิด',()=>brOff('wj')]]:[['เปิด',()=>brOn('wj'),true]]));
    if(!isMac&&!NO_OMNI)L.push(row(chk||ok(BR.om),'ตัวเชื่อม OmniRig','ให้ HLHf กับ WSJT-X ใช้วิทยุเครื่องเดียวกันได้ · '+(BR.t?'กำลังตรวจ …':BR.om?'ทำงานอยู่'+(BR.omT?' · OmniRig: '+pEscH(BR.omT)+(BR.omS?' ('+pEscH(BR.omS)+')':''):''):'ไม่พบ · ยังไม่ได้ติดตั้ง หรือยังไม่ได้เปิด'),BR.t?[]:BR.om?[['ปิด',()=>brOff('om')]]:[['เปิด',()=>brOn('om'),true]]));
    if(need&&!BR.t){const r=E('div',{className:'ccr ccn'});r.innerHTML='<i class="ccd idle"></i><div><b>ตัวเชื่อมยังไม่ทำงาน</b><div class="mu">'+(isMac?'Mac: ดาวน์โหลดตัวติดตั้ง แล้วรันใน Terminal: <code>bash ~/Downloads/install-wsjtx-bridge-mac.sh</code> (ครั้งเดียว)':'ติดตั้งครั้งเดียว: ดาวน์โหลด → ดับเบิลคลิก <code>install-hlhf-bridges.bat</code> (Windows เตือน: More info › Run anyway) · ติดตั้งแล้ว: กด “เปิดตัวเชื่อม”')+'</div></div><div class="ccbt"></div>';
@@ -6845,7 +6845,7 @@ function ft4Apply(){const s=selSat(),m=$('#qsm');if(!s||!m||s.m!=='LIN')return;c
    L.push(row(rotOK()?'ok':'off','โรเตอร์ RC-2500',rotOK()?'เชื่อมต่อแล้ว · '+(ROT.k==='ble'?'Bluetooth BLE':ROT.k==='net'?'Wi-Fi '+(ROT.port&&ROT.port.net||''):'พอร์ต COM'):'ยังไม่ได้เชื่อมต่อ'+(S.ccPort.ROT?' · จำพอร์ตไว้แล้ว':''),rotOK()?[['ตัดการเชื่อมต่อ',async()=>{await $$('#sxrot').onclick();ccDraw()}]]:[['Wi-Fi (IP)',()=>rotNet(S.rotHost),S.rotVia==='net'],['พอร์ต COM',()=>rotGo2(),S.rotVia!=='net'],['Bluetooth',()=>rotBle()]]));
    $('#ccl').replaceChildren(...L);navDot()}
   let ccNav=null;
-  function navDot(){if(!ccNav)return;const bad=BR.wj===false||(!isMac&&BR.om===false),con=RMS.some(m=>RC[m].port);ccNav.classList.toggle('ccok',!bad&&con);ccNav.classList.toggle('ccbad',bad)}
+  function navDot(){if(!ccNav)return;const bad=BR.wj===false||(!isMac&&!NO_OMNI&&BR.om===false),con=RMS.some(m=>RC[m].port);ccNav.classList.toggle('ccok',!bad&&con);ccNav.classList.toggle('ccbad',bad)}
   {const q=$('#nqsl')||$('#qrzl');if(q){q.insertAdjacentHTML('afterend','<button id="ncc" title="การเชื่อมต่อ: ตัวเชื่อม · วิทยุ · โรเตอร์"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 3v5M15 3v5M7 8h10v3a5 5 0 0 1-10 0zM12 16v5"/></svg><span>เชื่อมต่อ</span></button>');ccNav=$('#ncc');ccNav.onclick=e=>{e.stopPropagation();ccOpen()}}}
   {const q=$('#qrzl'),st=$('#nav button[data-t=p2]');if(q&&st&&q.parentNode===st.parentNode){st.before(...[q,$('#nqsl'),$('#ncc')].filter(Boolean));q.classList.add('qrzlow')}} // QRZ.com / QSL / connections sit just above Settings
   // ---- satellite session: one button sets everything up (OmniRig path), one button gives the radio back to VOICE ----
