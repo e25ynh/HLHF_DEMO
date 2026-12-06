@@ -420,6 +420,9 @@ body.dgon #p4 .qfp{display:none!important}body.dgon .dgl{max-height:min(62vh,600
 .oaw{max-height:calc(100vh - 640px);min-height:120px;overflow:auto}.oa .dst td.rf{color:#f87171}.oa .dst td.nt{color:#93c5fd}
 .oasg{display:flex;align-items:center;gap:12px}.oasg span{color:#7f97b2;font-size:13px}.oasg .bar{flex:1;display:grid;grid-template-columns:repeat(30,1fr);gap:2px}.oasg .bar i{height:14px;border-radius:1px}.oasg b{font:600 18px ui-monospace,monospace}.oasg em{color:#7dd3fc;font-size:13px}
 @media(max-width:1000px){.oa3,.oa2{grid-template-columns:1fr}.oaon{grid-template-columns:1fr}.mds{grid-template-columns:repeat(3,1fr)}}
+#pm.ipfull .dsd{height:calc(100vh - 66px);margin-top:6px}.dsd .oa{height:100%;display:flex;flex-direction:column;gap:8px}.dsd .oa>*{flex:none}.dsd .oagw{flex:1 1 auto;min-height:0;display:grid;grid-template-columns:minmax(0,1fr) 260px;gap:8px}.oagt{display:flex;flex-direction:column;min-height:0}.oagt .oaw{flex:1;max-height:none;min-height:0;overflow:auto}.oaside{display:grid;gap:8px;align-content:start}
+.dstop{display:flex;align-items:center;gap:12px;flex:1;justify-content:space-between;min-width:0;margin:0 12px}.dstop .mds{display:flex;gap:6px;margin:0 auto}.dstop .mdb{padding:4px 14px;font-size:13px;font-weight:600}.dstop .mdb i{display:inline;font-style:normal}.dstop .sys{display:flex;gap:12px;font-size:12.5px;border:1px solid #1f3a5f;border-radius:8px;padding:5px 10px;white-space:nowrap}.dstop .sys .k1{color:#facc15}.dstop .sys .cpu{color:#7f97b2}
+#pm.ipfull #pmp>.row{flex-wrap:nowrap!important}
 </style>
 <style id="cwscss">#cwscr{grid-column:1/-1;margin-bottom:4px}#cwscr .rscr{margin:0}
 #cwscr .rsp2{grid-template-columns:1fr!important}#cwscr .rsc1:has(#rsa){display:none!important}#cwscr .rsh{display:none}
@@ -998,7 +1001,7 @@ const R={};for(const k in M)R[M[k]]=k;
 let S={tone:700,auto:true,ch:'mix',dev:'',my:{},ps:[],cur:'',mode:'cq',gr:'',rs:'599',tt:'CQ CQ DE HS0ABC K'};
 try{Object.assign(S,JSON.parse(localStorage.getItem('cwc')||'{}'))}catch(e){}
 if(S.my&&S.my.wx==='RAIN')S.my.wx='RAINY';
-const VER='2.8 DEMO · 2026-12-07';
+const VER='2.8.1 DEMO · 2026-12-07';
 const save=()=>{try{localStorage.setItem('cwc',JSON.stringify(S))}catch(e){}};
 // ---- editions (รุ่น): Standard=VOICE · Plus=+CW · Pro=+DIGITAL · Ultimate=+SATELLITE ; unlocked by a signed key bound to the callsign ----
 const ED_PUB={"kty":"EC","x":"hkg1ObxqZdpiZk-OK94gIz_Dpkas1auP51b0hriWZDI","y":"uPCAm2i8pWxZ1l1G1659VyDVwU3OmZixiiDqeWo5VqU","crv":"P-256"};
@@ -7065,7 +7068,7 @@ function ipPage(k){const nm=k==='ASL'?'AllStarLink':'D-STAR',hint=k==='ASL'?'All
   if(k!=='ASL'){let px=null;try{const c=new AbortController();setTimeout(()=>c.abort(),1500);px=await (await fetch('http://127.0.0.1:7380/__hlhf_ping',{signal:c.signal,cache:'no-store'})).json()}catch(_){}
    const m=/^https?:\/\/([^/]+)(\/.*)?$/.exec(u);
    const pxOld=px&&px.ok&&String(px.v||'0')<'2.1';if(pxOld&&tip)tip.textContent='ตัวเชื่อมรุ่น '+px.v+' เก่าไป แดชบอร์ด HLHf ต้องใช้รุ่น 2.1 · ดาวน์โหลดตัวติดตั้งใหม่ที่ ตั้งค่า › การเชื่อมต่อ (ระหว่างนี้แสดงหน้า Pi-Star เดิม)';
-   if(px&&px.ok&&!pxOld&&m&&(S.dsv||'d')==='d'){fr.hidden=true;fr.src='about:blank';dsd.hidden=false;if(tip)tip.textContent='แดชบอร์ด HLHf · ดึงข้อมูลผ่านตัวเชื่อม';dsDash(m[1],dsd);$('#pm').classList.add('ipfull');return}
+   if(px&&px.ok&&!pxOld&&m&&(S.dsv||'d')==='d'){fr.hidden=true;fr.src='about:blank';dsd.hidden=false;if(tip)tip.textContent='';dsDash(m[1],dsd);$('#pm').classList.add('ipfull');return}
    dsd.hidden=true;if(window.DST){clearInterval(DST);DST=0}
    if(px&&px.ok&&m){fr.src='http://127.0.0.1:7380/__hlhf_go?t='+encodeURIComponent(m[1])+'&p='+encodeURIComponent(m[2]||'/');if(tip&&!pxOld)tip.textContent='แสดงผ่านตัวเชื่อม HLHf'}
    else{fr.src=u;if(tip)tip.textContent='ตัวเชื่อม HLHf (v2.0) ยังไม่ทำงาน · Pi-Star จะไม่ยอมแสดงในกรอบ · ติดตั้ง/เปิดตัวเชื่อมที่ ตั้งค่า › การเชื่อมต่อ หรือกดปุ่มนี้'}}
@@ -7126,24 +7129,26 @@ let DST=0;window.DST=0;
 function dsDash(host,el){const PX='http://127.0.0.1:7380/__hlhf_go?t='+encodeURIComponent(host)+'&p=';
  el.innerHTML='<div class="oa">'+
   '<div class="oa3"><div class="oab"><small class="mdm">Pi-Star</small><b class="hs">—</b></div><div class="oab" style="text-align:center"><small>TX / RX</small><b class="fq" style="color:#facc15">—</b></div><div class="oab" style="text-align:right"><small class="utc">UTC</small><b class="lt">—</b></div></div>'+
-  '<div class="oab oas"><span>โหมด</span><b class="md" style="color:#38bdf8">—</b><i>|</i><span>Target</span><b class="tg" style="color:#facc15">—</b><i>|</i><span>RPT1</span><b class="r1">—</b><span>RPT2</span><b class="r2">—</b><em class="st">RX</em></div>'+
+  '<div class="oab oas"><b class="md" style="color:#38bdf8">—</b><i>|</i><span>Target</span><b class="tg" style="color:#facc15">—</b><i>|</i><span>RPT1</span><b class="r1">—</b><span>RPT2</span><b class="r2">—</b><em class="st">RX</em></div>'+
   '<div class="oaon"><div class="mic">🎙<div class="ml">ผู้พูดล่าสุด</div></div><div style="text-align:center;min-width:0"><div class="cs1">—</div><div class="nm"></div><div class="lc"></div></div><div style="text-align:center"><div class="ml">เวลาพูด</div><div class="tm">--:--</div><button class="sm oalg">บันทึก QSO</button></div></div>'+
   '<div class="oa3"><div class="oab oak"><span>RSSI</span><b class="rs">—</b></div><div class="oab oak"><span>BER</span><b class="be">—</b></div><div class="oab oak"><span>Loss</span><b class="lo">—</b></div></div>'+
-  '<div class="oa2"><div class="oab"><div class="oah">สถานะระบบ<span class="up"></span></div><div class="oar"><span>Pi-Star</span><b class="k4">—</b></div><div class="oar"><span>D-Star Net</span><b class="dn">—</b></div><div class="oar"><span>Reflector</span><b class="k1" style="color:#facc15">—</b></div><div class="oar"><span>CPU</span><b class="cpu">—</b></div>'+
-  '<div class="oah" style="margin-top:6px">ลิงก์ Reflector<span class="lkst"></span></div>'+
-  '<div style="display:flex;gap:6px"><input class="lkr" list="dslkl" placeholder="ค้นหา เช่น XLX818" style="flex:1;min-width:0"><select class="lkm" style="width:58px"></select><button class="pri lkgo sm">ต่อ</button><button class="lkun sm">ตัด</button></div><datalist id="dslkl"></datalist>'+
-  '<div class="lkpw" hidden style="display:grid;gap:6px;margin-top:6px"><div class="mu" style="font-size:12px">รหัส Admin ของ Pi-Star (ใช้สั่งเปลี่ยนลิงก์)</div><div style="display:flex;gap:6px"><input class="lku" value="pi-star" style="width:80px"><input class="lkp" type="password" placeholder="รหัสผ่าน" style="flex:1;min-width:0"><button class="lkok sm">ตกลง</button></div></div>'+
+  '<div class="oagw"><div class="oab oagt"><div class="oah">Gateway Activity<span class="up"></span></div><div class="lh oaw"><div class="oasm">กำลังดึงข้อมูล …</div></div></div>'+
+  '<div class="oaside"><div class="oab"><div class="oah">ลิงก์ Reflector<span class="lkst"></span></div>'+
+  '<input class="lkr" list="dslkl" placeholder="ค้นหา เช่น XLX818" style="width:100%"><div style="display:flex;gap:6px;margin-top:6px"><select class="lkm" style="width:60px"></select><button class="pri lkgo sm" style="flex:1">ต่อ</button><button class="lkun sm" style="flex:1">ตัด</button></div><datalist id="dslkl"></datalist>'+
+  '<div class="lkpw" hidden style="display:grid;gap:6px;margin-top:6px"><div class="mu" style="font-size:12px">รหัส Admin ของ Pi-Star</div><input class="lku" value="pi-star"><div style="display:flex;gap:6px"><input class="lkp" type="password" placeholder="รหัสผ่าน" style="flex:1;min-width:0"><button class="lkok sm">ตกลง</button></div></div>'+
   '<div class="mu lkmsg" style="font-size:12px;margin-top:4px"></div></div>'+
-  '<div class="oab"><div class="oah">โหมดดิจิตอล</div><div class="mds"></div><div class="oah" style="margin-top:8px">Local TX</div><div class="ltx oasm">—</div></div></div>'+
-  '<div class="oab"><div class="oah">Gateway Activity</div><div class="lh oaw"><div class="oasm">กำลังดึงข้อมูล …</div></div></div>'+
+  '<div class="oab"><div class="oah">Local TX</div><div class="ltx oasm">—</div></div></div></div>'+
   '<div class="oab oasg"><span>สัญญาณ</span><div class="bar"></div><b class="sv">—</b><em>73 de '+esc0(S.my&&S.my.call||'')+'</em></div></div>';
  const q=c=>el.querySelector(c),esc=t=>String(t||'').replace(/[&<>]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;'}[c]));let RX='',LIVE=null,T0=0,LAST=null;
  const bar=q('.bar');for(let i=0;i<30;i++)bar.append(E('i'));
  const setBar=dbm=>{const n=dbm==null?0:Math.max(0,Math.min(30,Math.round((dbm+120)/(120-50)*30)));[...bar.children].forEach((x,i)=>x.style.background=i<n?(i<14?'#22c55e':i<20?'#84cc16':i<25?'#eab308':'#f59e0b'):'#1f2937');q('.sv').textContent=dbm==null?'—':dbm+' dBm'};setBar(null);
- const flag=c=>/^(HS|E2)/.test(c)?'🇹🇭 ':'',ctry=c=>{const p=(typeof PFX!=='undefined')&&PFX.find(x=>x[0].test(c));return p?p[1]:''};
+ const flag=c=>/^(HS|E2)/.test(c)?'<img src="https://flagcdn.com/20x15/th.png" alt="TH" style="width:18px;height:13px;vertical-align:-1px;margin-right:5px;border-radius:2px">':'',ctry=c=>{const p=(typeof PFX!=='undefined')&&PFX.find(x=>x[0].test(c));return p?p[1]:''};
  const get=async p=>{const r=await fetch(PX+encodeURIComponent(p),{cache:'no-store'});if(!r.ok)throw r.status;return r.text()};
+ const tm=t=>{const m=/(\d{1,2}:\d{2}:\d{2})\s*([AP]M)?/i.exec(t||'');if(!m)return t;let[h,mi,se]=m[1].split(':').map(Number);if(m[2]){if(/pm/i.test(m[2])&&h<12)h+=12;if(/am/i.test(m[2])&&h===12)h=0}return String(h).padStart(2,'0')+':'+String(mi).padStart(2,'0')+':'+String(se).padStart(2,'0')};
  setInterval(()=>{if(!el.isConnected)return;const d=new Date();q('.lt').textContent=d.toTimeString().slice(0,8);q('.utc').textContent='UTC '+d.toISOString().slice(11,19);if(LIVE){const s=Math.round((Date.now()-T0)/1000);q('.tm').textContent=String(Math.floor(s/60)).padStart(2,'0')+':'+String(s%60).padStart(2,'0')}},1000);
  q('.hs').textContent=(S.my&&S.my.call?S.my.call+' ':'')+'hotspot';
+ {const row=el.parentNode&&el.parentNode.querySelector('.row');if(row){row.querySelectorAll('.dstop').forEach(x=>x.remove());const top=E('div',{className:'dstop'});top.innerHTML='<div class="mds"></div><div class="sys"><span class="k4">● Pi-Star</span><span class="dn">● D-Star Net</span><span class="k1">—</span><span class="cpu">CPU —</span></div>';const rt=row.lastElementChild;row.insertBefore(top,rt)}}
+ const Q=c=>el.querySelector(c)||(el.parentNode&&el.parentNode.querySelector('.dstop '+c));
  // ---- Reflector link manager: read the Pi-Star admin form (reflector list + its field names), then post it ----
  const BASE='http://127.0.0.1:7380',auth=()=>S.psAuth?{Authorization:'Basic '+S.psAuth}:{},lmsg=t=>{q('.lkmsg').textContent=t};
  const aget=async p=>{const r=await fetch(BASE+p,{cache:'no-store',headers:Object.assign({'X-HLHf-T':host},auth())});if(r.status===401){q('.lkpw').hidden=false;throw 'ต้องใส่รหัส Admin'}if(!r.ok)throw 'HTTP '+r.status;return r.text()};
@@ -7181,28 +7186,28 @@ function dsDash(host,el){const PX='http://127.0.0.1:7380/__hlhf_go?t='+encodeURI
   q('.cs1').innerHTML=esc(c)+(sfx?'<span>'+esc(sfx)+'</span>':'');q('.md').textContent=col(o,/mode/)||'D-STAR';q('.tg').textContent=col(o,/target|dest/)||'—';
   const src=col(o,/src|source/);q('.st').textContent=live?'TX · '+(src||''):'RX';q('.st').classList.toggle('on',!!live);q('.oaon').classList.toggle('live',!!live);q('.ml').textContent=live?'ON AIR':'ผู้พูดล่าสุด';
   q('.be').textContent=col(o,/ber/)||'—';q('.lo').textContent=col(o,/loss/)||'—';const rv=col(o,/rssi/)||'',rs=/(-\d{2,3})\s*dBm/i.exec(rv)||/(-\d{2,3})/.exec(rv);setBar(rs?+rs[1]:null);q('.rs').textContent=rs?rs[1]+' dBm':'—';
-  const cn=col(o,/country/)||ctry(c),nm=col(o,/name/),lc=col(o,/location|qth/);q('.nm').textContent=nm||'';q('.lc').textContent=(flag(c)+(cn||''))+(lc?' · '+lc:'');
-  if(!nm&&typeof QZ!=='undefined'&&QZ[c]&&!QZ[c].nf){const z=QZ[c];q('.nm').textContent=z.n||'';q('.lc').textContent=flag(c)+(z.co||cn||'')+(z.q?' · '+z.q:'')}
+  const cn=col(o,/country/)||ctry(c),nm=col(o,/name/),lc=col(o,/location|qth/);q('.nm').textContent=nm||'';q('.lc').innerHTML=flag(c)+esc(cn||'')+(lc?' · '+esc(lc):'');
+  if(!nm&&typeof QZ!=='undefined'&&QZ[c]&&!QZ[c].nf){const z=QZ[c];q('.nm').textContent=z.n||'';q('.lc').innerHTML=flag(c)+esc(z.co||cn||'')+(z.q?' · '+esc(z.q):'')}
   else if(!nm&&typeof qrzLookup==='function'&&typeof QZ!=='undefined'&&QZ[c]===undefined&&(typeof qzOn==='function'&&(qzOn()||(typeof hqOn==='function'&&hqOn())))){QZ[c]=null;qrzLookup(c).catch(()=>{})}
   if(live){if(LIVE!==c){LIVE=c;T0=Date.now()}}else{LIVE=null;q('.tm').textContent=(col(o,/dur/)||'--')+(/\d$/.test(col(o,/dur/))?' s':'')}
   q('.oalg').onclick=()=>logIt(c,col(o,/target|dest/))};
  const tick=async()=>{if(!el.isConnected){clearInterval(DST);DST=0;return}
   try{const [lh,lt]=await Promise.all([get('/mmdvmhost/lh.php'),get('/mmdvmhost/localtx.php').catch(()=>'')]);
    const L=rows(lh).filter(o=>call(o));
-   q('.lh').innerHTML=L.length?'<table class="dst"><tr><th>เวลา</th><th>Callsign</th><th>โหมด</th><th>Target</th><th>Src</th><th>นาน</th><th>BER</th><th></th></tr>'+L.slice(0,30).map(o=>{const sr=col(o,/src|source/);return '<tr><td>'+esc((col(o,/time/)||o._[0]).slice(-8))+'</td><td class="cs">'+flag(call(o))+esc((col(o,/callsign/)||call(o)).split(' ')[0])+'</td><td>'+esc(col(o,/mode/))+'</td><td>'+esc(col(o,/target|dest/))+'</td><td class="'+(/rf/i.test(sr)?'rf':'nt')+'">'+esc(sr)+'</td><td>'+esc(col(o,/dur/))+'</td><td>'+esc(col(o,/ber/))+'</td><td class="lg" title="บันทึกลง Log">＋</td></tr>'}).join('')+'</table>':'<div class="oasm">ยังไม่มีรายการ</div>';
+   q('.lh').innerHTML=L.length?'<table class="dst"><tr><th>เวลา</th><th>Callsign</th><th>โหมด</th><th>Target</th><th>Src</th><th>นาน</th><th>BER</th><th></th></tr>'+L.slice(0,30).map(o=>{const sr=col(o,/src|source/);return '<tr><td>'+esc(tm(col(o,/time/)||o._[0]))+'</td><td class="cs">'+flag(call(o))+esc((col(o,/callsign/)||call(o)).split(' ')[0])+'</td><td>'+esc(col(o,/mode/))+'</td><td>'+esc(col(o,/target|dest/))+'</td><td class="'+(/rf/i.test(sr)?'rf':'nt')+'">'+esc(sr)+'</td><td>'+esc(col(o,/dur/))+'</td><td>'+esc(col(o,/ber/))+'</td><td class="lg" title="บันทึกลง Log">＋</td></tr>'}).join('')+'</table>':'<div class="oasm">ยังไม่มีรายการ</div>';
    q('.lh').querySelectorAll('tr').forEach((tr,i)=>{if(!i)return;const o=L[i-1];tr.querySelector('.lg').onclick=()=>logIt(call(o),col(o,/target|dest/));tr.querySelector('.cs').onclick=()=>{try{window.open('https://www.qrz.com/db/'+call(o),'_blank','noopener')}catch(_){}}});
    const top=L[0],dur=top?col(top,/dur/):'',live=top&&(/tx/i.test(dur)||(!/^\s*[\d.]+\s*$/.test(dur)&&/(0b0|0f0|00ff00|green|f00|ff0000|red)/i.test(top.bg)));show(top,live);
-   const T=rows(lt).filter(o=>call(o));q('.ltx').innerHTML=T.length?T.slice(0,5).map(o=>esc((col(o,/time/)||o._[0]).slice(-8))+' · '+esc(col(o,/target|dest/))+' · '+esc(col(o,/dur/))+'s').join('<br>'):'ยังไม่มีการส่ง';
-   q('.k4').textContent='ออนไลน์';q('.k4').style.color='#4ade80';q('.up').textContent=new Date().toTimeString().slice(0,8)}
-  catch(e){q('.k4').textContent='ต่อไม่ได้';q('.k4').style.color='#f87171';q('.up').textContent='ต่อ Pi-Star ไม่ได้ ('+e+')'}
+   const T=rows(lt).filter(o=>call(o));q('.ltx').innerHTML=T.length?T.slice(0,5).map(o=>esc(tm(col(o,/time/)||o._[0]))+' · '+esc(col(o,/target|dest/))+' · '+esc(col(o,/dur/))+'s').join('<br>'):'ยังไม่มีการส่ง';
+   Q('.k4').textContent='● Pi-Star';Q('.k4').style.color='#4ade80';q('.up').textContent=new Date().toTimeString().slice(0,8)}
+  catch(e){Q('.k4').textContent='● Pi-Star ต่อไม่ได้';Q('.k4').style.color='#f87171';q('.up').textContent='ต่อ Pi-Star ไม่ได้ ('+e+')'}
   if(Date.now()-(tick.ri||0)>30e3){tick.ri=Date.now();try{const d=new DOMParser().parseFromString(await get('/mmdvmhost/repeaterinfo.php'),'text/html'),t=d.body.textContent.replace(/\s+/g,' ');
    const rx=/RX\s*:?\s*([\d.]{6,})/i.exec(t),tx=/TX\s*:?\s*([\d.]{6,})/i.exec(t),ln=/((?:REF|XRF|DCS|XLX)\s*\d{3}\s*[A-Z]?)/i.exec(t),r1=/RPT1\s*:?\s*([A-Z0-9]{3,7}\s*[A-Z])/i.exec(t),r2=/RPT2\s*:?\s*([A-Z0-9]{3,7}\s*[A-Z])/i.exec(t),cpu=/CPU[^0-9]{0,20}(\d{2}(?:\.\d)?)\s*°?\s*C/i.exec(t),mdm=/(MMDVM[_A-Za-z0-9.\-]*?)(?=CPU|\s|$)/.exec(t);
    if(rx){RX=(+rx[1]).toFixed(4);q('.fq').textContent=RX+(tx&&(+tx[1]).toFixed(4)!==RX?' / '+(+tx[1]).toFixed(4):'')+' MHz'}
-   q('.k1').textContent=ln?ln[1].toUpperCase().replace(/\s+/g,' '):(/not linked|unlinked/i.test(t)?'ไม่ได้ต่อ':'—');if(r1)q('.r1').textContent=r1[1].toUpperCase();if(r2)q('.r2').textContent=r2[1].toUpperCase();if(cpu)q('.cpu').textContent=cpu[1]+'°C';if(mdm)q('.mdm').textContent='Pi-Star · '+mdm[1];
-   const cells=[...d.querySelectorAll('td,th,div')].filter(x=>x.children.length===0||x.tagName==='TD'),M=['D-Star','DMR','YSF','P25','NXDN','POCSAG'],box=q('.mds');box.innerHTML='';
+   Q('.k1').textContent=ln?ln[1].toUpperCase().replace(/\s+/g,' '):(/not linked|unlinked/i.test(t)?'ไม่ได้ต่อ':'—');if(r1)q('.r1').textContent=r1[1].toUpperCase();if(r2)q('.r2').textContent=r2[1].toUpperCase();if(cpu)Q('.cpu').textContent='CPU '+cpu[1]+'°C';if(mdm)q('.mdm').textContent='Pi-Star · '+mdm[1];
+   const cells=[...d.querySelectorAll('td,th,div')].filter(x=>x.children.length===0||x.tagName==='TD'),M=['D-Star','DMR','YSF','P25','NXDN','POCSAG'],box=Q('.mds');box.innerHTML='';
    for(const m of M){const c=cells.find(x=>x.textContent.trim().toLowerCase()===m.toLowerCase()),st=c?((c.getAttribute('style')||'')+' '+(c.className||'')+' '+((c.parentElement&&c.parentElement.getAttribute('style'))||'')):'',on=/(0b0|0f0|00ff00|green|active|enabled|#1d|#2e7d32|limegreen)/i.test(st)&&!/(606060|grey|gray|inactive|disabled)/i.test(st);
-    box.append(E('div',{className:'mdb'+(on?' on':''),innerHTML:esc(m.toUpperCase())+'<i>'+(on?'●':'○')+'</i>'}))}
-   const dn=cells.find(x=>/^d-?star net/i.test(x.textContent.trim()));if(dn){const st=(dn.getAttribute('style')||'')+' '+(dn.className||'');q('.dn').textContent=/(0b0|0f0|green|active)/i.test(st)?'เชื่อมต่อ':'ไม่ได้ต่อ';q('.dn').style.color=/(0b0|0f0|green|active)/i.test(st)?'#4ade80':'#f87171'}else{q('.dn').textContent=ln?'เชื่อมต่อ':'—'}
+    if(on)box.append(E('div',{className:'mdb on',innerHTML:esc(m.toUpperCase())+' <i>●</i>'}))}
+   const dn=cells.find(x=>/^d-?star net/i.test(x.textContent.trim()));{const ok=dn?/(0b0|0f0|green|active)/i.test((dn.getAttribute('style')||'')+' '+(dn.className||'')):!!ln;Q('.dn').textContent='● D-Star Net';Q('.dn').style.color=ok?'#4ade80':'#f87171'}
   }catch(_){}}};
  if(DST)clearInterval(DST);DST=setInterval(tick,2000);window.DST=DST;tick()}
 function esc0(t){return String(t||'').replace(/[&<>]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;'}[c]))}
