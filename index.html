@@ -400,6 +400,7 @@ header{border-image:linear-gradient(90deg,transparent,color-mix(in srgb,var(--ac
 .dgem{padding:14px;font-size:12.5px}.dgr{border:1px solid #1e2a3a;border-radius:10px;padding:10px 12px;display:flex;flex-direction:column}.dgc{font:700 26px ui-monospace,monospace;color:#7dd3fc;margin:2px 0}.dgi{font-size:12.5px;line-height:1.6}.dgtip{font-size:11.5px;margin-top:10px;line-height:1.6}.dglog{margin-top:auto;padding-top:8px;font-size:12px}
 @media(max-width:900px){.dgb{grid-template-columns:1fr}}
 #ccoml[hidden]{display:none!important}
+body.dgon #p4 .qfp{display:none!important}body.dgon .dgl{max-height:min(62vh,600px);min-height:min(48vh,440px)}
 </style>
 <style id="cwscss">#cwscr{grid-column:1/-1;margin-bottom:4px}#cwscr .rscr{margin:0}
 #cwscr .rsp2{grid-template-columns:1fr!important}#cwscr .rsc1:has(#rsa){display:none!important}#cwscr .rsh{display:none}
@@ -978,7 +979,7 @@ const R={};for(const k in M)R[M[k]]=k;
 let S={tone:700,auto:true,ch:'mix',dev:'',my:{},ps:[],cur:'',mode:'cq',gr:'',rs:'599',tt:'CQ CQ DE HS0ABC K'};
 try{Object.assign(S,JSON.parse(localStorage.getItem('cwc')||'{}'))}catch(e){}
 if(S.my&&S.my.wx==='RAIN')S.my.wx='RAINY';
-const VER='2.3 DEMO · 2026-12-06';
+const VER='2.3.1 DEMO · 2026-12-06';
 const save=()=>{try{localStorage.setItem('cwc',JSON.stringify(S))}catch(e){}};
 // ---- editions (รุ่น): Standard=VOICE · Plus=+CW · Pro=+DIGITAL · Ultimate=+SATELLITE ; unlocked by a signed key bound to the callsign ----
 const ED_PUB={"kty":"EC","x":"hkg1ObxqZdpiZk-OK94gIz_Dpkas1auP51b0hriWZDI","y":"uPCAm2i8pWxZ1l1G1659VyDVwU3OmZixiiDqeWo5VqU","crv":"P-256"};
@@ -7088,7 +7089,7 @@ async function audAuto(m){try{if(S.audAuto===false)return;const P=rigProf(m);
  $('#dgf').onclick=e=>{const b=e.target.closest('button');if(!b)return;DG.f=b.dataset.f;[...$('#dgf').children].forEach(x=>x.classList.toggle('pri',x===b));show()};
  $('#dgnew').onchange=show;$('#dgclr').onclick=()=>{DG.rows=[];DG.sel=null;show()};$('#dgcall').onclick=callIt;
  $('#dghalt').onclick=()=>{if(wsSend({c:'halt',id:(WJ.st&&WJ.st.id)||'',auto:false}))$('#dglog').textContent='สั่ง WSJT-X หยุดส่งแล้ว'};
- setInterval(()=>{const on=QG==='DIGITAL'&&!$('#p4').hidden;$('#dgp').hidden=!on;if(on){if(!S.wjOn){S.wjOn=true;save()}try{wjOpen()}catch(_){}st()}},1000);
+ const dgTick=()=>{const on=QG==='DIGITAL'&&!$('#p4').hidden;document.body.classList.toggle('dgon',on);$('#dgp').hidden=!on;if(on){if(!S.wjOn){S.wjOn=true;save()}try{wjOpen()}catch(_){}st()}};setInterval(dgTick,1000);document.addEventListener('click',e=>{if(e.target.closest('#nav button'))setTimeout(dgTick,30)});dgTick();
 })();
 </script>
 <script>
