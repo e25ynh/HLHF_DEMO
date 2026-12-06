@@ -986,7 +986,7 @@ const R={};for(const k in M)R[M[k]]=k;
 let S={tone:700,auto:true,ch:'mix',dev:'',my:{},ps:[],cur:'',mode:'cq',gr:'',rs:'599',tt:'CQ CQ DE HS0ABC K'};
 try{Object.assign(S,JSON.parse(localStorage.getItem('cwc')||'{}'))}catch(e){}
 if(S.my&&S.my.wx==='RAIN')S.my.wx='RAINY';
-const VER='2.6 DEMO · 2026-12-07';
+const VER='2.6.1 DEMO · 2026-12-07';
 const save=()=>{try{localStorage.setItem('cwc',JSON.stringify(S))}catch(e){}};
 // ---- editions (รุ่น): Standard=VOICE · Plus=+CW · Pro=+DIGITAL · Ultimate=+SATELLITE ; unlocked by a signed key bound to the callsign ----
 const ED_PUB={"kty":"EC","x":"hkg1ObxqZdpiZk-OK94gIz_Dpkas1auP51b0hriWZDI","y":"uPCAm2i8pWxZ1l1G1659VyDVwU3OmZixiiDqeWo5VqU","crv":"P-256"};
@@ -7052,9 +7052,10 @@ function ipPage(k){const nm=k==='ASL'?'AllStarLink':'D-STAR',hint=k==='ASL'?'All
  const load=async()=>{const u=url();if(!u){inp.focus();return}S.ip[k]=inp.value.trim();save();fr.hidden=false;
   if(k!=='ASL'){let px=null;try{const c=new AbortController();setTimeout(()=>c.abort(),1500);px=await (await fetch('http://127.0.0.1:7380/__hlhf_ping',{signal:c.signal,cache:'no-store'})).json()}catch(_){}
    const m=/^https?:\/\/([^/]+)(\/.*)?$/.exec(u);
-   if(px&&px.ok&&m&&(S.dsv||'d')==='d'){fr.hidden=true;fr.src='about:blank';dsd.hidden=false;if(tip)tip.textContent='แดชบอร์ด HLHf · ดึงข้อมูลผ่านตัวเชื่อม';dsDash(m[1],dsd);$('#pm').classList.add('ipfull');return}
+   const pxOld=px&&px.ok&&String(px.v||'0')<'2.0';if(pxOld&&tip)tip.textContent='ตัวเชื่อมรุ่น '+px.v+' เก่าไป แดชบอร์ด HLHf ต้องใช้รุ่น 2.0 · ดาวน์โหลดตัวติดตั้งใหม่ที่ ตั้งค่า › การเชื่อมต่อ (ระหว่างนี้แสดงหน้า Pi-Star เดิม)';
+   if(px&&px.ok&&!pxOld&&m&&(S.dsv||'d')==='d'){fr.hidden=true;fr.src='about:blank';dsd.hidden=false;if(tip)tip.textContent='แดชบอร์ด HLHf · ดึงข้อมูลผ่านตัวเชื่อม';dsDash(m[1],dsd);$('#pm').classList.add('ipfull');return}
    dsd.hidden=true;if(window.DST){clearInterval(DST);DST=0}
-   if(px&&px.ok&&m){fr.src='http://127.0.0.1:7380/__hlhf_go?t='+encodeURIComponent(m[1])+'&p='+encodeURIComponent(m[2]||'/');if(tip)tip.textContent='แสดงผ่านตัวเชื่อม HLHf'}
+   if(px&&px.ok&&m){fr.src='http://127.0.0.1:7380/__hlhf_go?t='+encodeURIComponent(m[1])+'&p='+encodeURIComponent(m[2]||'/');if(tip&&!pxOld)tip.textContent='แสดงผ่านตัวเชื่อม HLHf'}
    else{fr.src=u;if(tip)tip.textContent='ตัวเชื่อม HLHf (v2.0) ยังไม่ทำงาน · Pi-Star จะไม่ยอมแสดงในกรอบ · ติดตั้ง/เปิดตัวเชื่อมที่ ตั้งค่า › การเชื่อมต่อ หรือกดปุ่มนี้'}}
   else fr.src=u;note.textContent=u;$('#pm').classList.add('ipfull')};
  go.onclick=load;inp.onkeydown=e=>{if(e.key==='Enter')load()};op.onclick=()=>{const u=url();if(u){S.ip[k]=inp.value.trim();save();open(u,'hl_'+k,'width=1280,height=860')}};
