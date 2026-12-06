@@ -1,10 +1,11 @@
-# HLHf = HAM LOG HF — V2.0 DEMO
+# HLHf = HAM LOG HF — V2.0.1 DEMO
 
 โปรแกรมบันทึก Log และช่วยปฏิบัติการวิทยุสมัครเล่น สำหรับนักวิทยุขั้นกลาง-สูง (HF · CW · VOICE · SATELLITE) ทำงานบนเบราว์เซอร์ (Chrome / Edge) ติดตั้งเป็นแอปบน Windows และ Mac ได้ ไม่ต้องติดตั้งโปรแกรมอื่นเพิ่ม ข้อมูลทั้งหมดเก็บในเครื่องของผู้ใช้เอง ไม่ได้อยู่บน GitHub หรือเซิร์ฟเวอร์ใด ๆ
 
 **เปิดใช้งาน:** https://e25ynh.github.io/HAM-LOG-HF/ · รุ่นเสียง VHF/UHF: [HLVhf = HAM LOG VHF](https://e25ynh.github.io/HAM-LOG-Vhf/)
 
-## มีอะไรใหม่ใน V2.0 DEMO
+## มีอะไรใหม่ใน V2.0.1 DEMO
+- กดเชื่อมต่อวิทยุแล้วเปิดเสียงให้ด้วย: เลือก USB Audio CODEC ให้อัตโนมัติ และเริ่มฟัง (CW ถอดรหัส / VOICE Audio Scope)
 - หน้า CW / VOICE โหมด CW: แผงข้อความที่ถอดได้ปรับพอดีจอ ไม่กระพริบ · มาโคร 3 คอลัมน์
 - AllStarLink: ช่อง IP กระชับ หน้า Allmon3 / AllScan สูงเต็มจอ · D-STAR: ปุ่มเปิดหน้าต่าง Pi-Star
 - หน้า VOICE โหมด CW: แผงข้อความที่ถอดได้ปรับความสูงให้มาโครพอดีจอ · AllStarLink: ช่อง IP ด้านซ้าย ปุ่ม Allmon3 / AllScan ด้านขวา

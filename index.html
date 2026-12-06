@@ -959,7 +959,7 @@ const R={};for(const k in M)R[M[k]]=k;
 let S={tone:700,auto:true,ch:'mix',dev:'',my:{},ps:[],cur:'',mode:'cq',gr:'',rs:'599',tt:'CQ CQ DE HS0ABC K'};
 try{Object.assign(S,JSON.parse(localStorage.getItem('cwc')||'{}'))}catch(e){}
 if(S.my&&S.my.wx==='RAIN')S.my.wx='RAINY';
-const VER='2.0 DEMO · 2026-12-05';
+const VER='2.0.1 DEMO · 2026-12-06';
 const save=()=>{try{localStorage.setItem('cwc',JSON.stringify(S))}catch(e){}};
 // ---- editions (รุ่น): Standard=VOICE · Plus=+CW · Pro=+DIGITAL · Ultimate=+SATELLITE ; unlocked by a signed key bound to the callsign ----
 const ED_PUB={"kty":"EC","x":"hkg1ObxqZdpiZk-OK94gIz_Dpkas1auP51b0hriWZDI","y":"uPCAm2i8pWxZ1l1G1659VyDVwU3OmZixiiDqeWo5VqU","crv":"P-256"};
@@ -2512,7 +2512,7 @@ async function rigConnect(m,reuse){
  m=m||RC.cur;const C=RC[m],P=rigProf(m);
  try{const p=reuse||await navigator.serial.requestPort();await p.open({baudRate:+P.baud||9600});C.port=p;C.last=p;C.note='';
   await p.setSignals({dataTerminalReady:false,requestToSend:false});
-  rigsUI();connUI();catStart(C,p);updRig();upd()}
+  rigsUI();connUI();catStart(C,p);updRig();upd();audAuto(m)}
  catch(e){const n=e&&e.name;
   ctxMsg(C,n==='NotFoundError'?'ยังไม่ได้เลือกพอร์ต':
    n==='NetworkError'?'เปิดพอร์ตไม่ได้: พอร์ตนี้ถูกโปรแกรมอื่นหรืออีกโหมดใช้อยู่ (เช่น Log4OM, WSJT-X, โปรแกรมคุมวิทยุ) ให้ปิดหรือตัดการเชื่อมต่อพอร์ตนั้นก่อน แล้วลองใหม่':
@@ -7024,6 +7024,16 @@ function ipPage(k){const nm=k==='ASL'?'AllStarLink':'D-STAR',hint=k==='ASL'?'All
  if(k==='ASL'){for(const[v,t]of[['allmon3','Allmon3'],['allscan','AllScan']]){const bb=E('button',{textContent:t,className:v===AV?'pri':''});bb.onclick=()=>{AV=v;[...rt.children].forEach(x=>x.classList.toggle('pri',x===bb));load()};rt.append(bb)}row.append(rt)}fr.hidden=!ip;box.append(E('div',{className:'mu',textContent:'ใส่ IP ของ '+hint+' ในวงแลนเดียวกัน'}),row,fr);
  const c=box.closest('.pmc')||box.parentNode;if(c)c.style.maxWidth='none';
  if(ip)load();else{setTimeout(()=>inp.focus(),50)}}
+</script>
+<script>
+/* connect radio = connect its USB audio too: pick the radio's USB Audio CODEC (if no device chosen) and start listening */
+async function audAuto(m){try{if(S.audAuto===false)return;const P=rigProf(m);
+ let ds=(await navigator.mediaDevices.enumerateDevices()).filter(d=>d.kind==='audioinput');
+ if(!ds.length||ds.every(d=>!d.label)){const t=await navigator.mediaDevices.getUserMedia({audio:true});t.getTracks().forEach(x=>x.stop());ds=(await navigator.mediaDevices.enumerateDevices()).filter(d=>d.kind==='audioinput')}
+ const have=P.dev&&ds.some(d=>d.deviceId===P.dev);
+ if(!have){const d=ds.find(d=>/usb audio codec/i.test(d.label))||ds.find(d=>/codec|usb audio|ic-?7300|ic-?9700|icom/i.test(d.label));if(d){P.dev=d.deviceId;save();try{devs()}catch(_){}}}
+ if(m==='CW'){if(!$('#p1').classList.contains('prm'))live()}else if(m==='VOICE')liveV();
+ try{audUI()}catch(_){} }catch(e){console.warn('audAuto',e)}}
 </script>
 <script>
 /* PWA: register service worker (http/https only) + update toast */
