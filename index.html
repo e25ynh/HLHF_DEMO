@@ -1012,7 +1012,7 @@ const R={};for(const k in M)R[M[k]]=k;
 let S={tone:700,auto:true,ch:'mix',dev:'',my:{},ps:[],cur:'',mode:'cq',gr:'',rs:'599',tt:'CQ CQ DE HS0ABC K'};
 try{Object.assign(S,JSON.parse(localStorage.getItem('cwc')||'{}'))}catch(e){}
 if(S.my&&S.my.wx==='RAIN')S.my.wx='RAINY';
-const VER='3.8 DEMO · 2026-12-07';
+const VER='3.9 DEMO · 2026-12-07';
 const save=()=>{try{localStorage.setItem('cwc',JSON.stringify(S))}catch(e){}};
 // ---- editions (รุ่น): Standard=VOICE · Plus=+CW · Pro=+DIGITAL · Ultimate=+SATELLITE ; unlocked by a signed key bound to the callsign ----
 const ED_PUB={"kty":"EC","x":"hkg1ObxqZdpiZk-OK94gIz_Dpkas1auP51b0hriWZDI","y":"uPCAm2i8pWxZ1l1G1659VyDVwU3OmZixiiDqeWo5VqU","crv":"P-256"};
@@ -2547,7 +2547,7 @@ document.addEventListener('keydown',e=>{
  if(e.code==='NumpadEnter'){e.preventDefault();$('#lgadd').click();return}
  const m=/^Numpad([1-6])$/.exec(e.code);
  if(m){const b=document.querySelector('#mac .mc button[data-n="'+m[1]+'"]');if(b){e.preventDefault();b.click()}}});
-document.addEventListener('input',e=>{const t=e.target;if(t.tagName==='INPUT'&&t.type==='text'&&!['n','co','q','cm','lic'].includes(t.dataset.k)&&!['qzu','hqu','qzp','hqp'].includes(t.id)){const a=t.selectionStart,b=t.selectionEnd;t.value=t.value.toUpperCase();try{t.setSelectionRange(a,b)}catch(_){}}},true);
+document.addEventListener('input',e=>{const t=e.target;if(t.tagName==='INPUT'&&t.type==='text'&&!['n','co','q','cm','lic'].includes(t.dataset.k)&&!['qzu','hqu','qzp','hqp'].includes(t.id)&&!t.closest('.alg,.lkpw')){const a=t.selectionStart,b=t.selectionEnd;t.value=t.value.toUpperCase();try{t.setSelectionRange(a,b)}catch(_){}}},true);
 $('#gr').value=S.gr;$('#rs').value=S.rs;
 $('#gr').onchange=e=>{S.gr=e.target.value;save();upd()};
 $('#rs').onchange=e=>{S.rs=e.target.value;save();upd()};
@@ -7166,14 +7166,21 @@ function dsDash(host,el){const PX='http://127.0.0.1:7380/__hlhf_go?t='+encodeURI
  const tm=t=>{const m=/(\d{1,2}:\d{2}:\d{2})\s*([AP]M)?/i.exec(t||'');if(!m)return t;let[h,mi,se]=m[1].split(':').map(Number);if(m[2]){if(/pm/i.test(m[2])&&h<12)h+=12;if(/am/i.test(m[2])&&h===12)h=0}return String(h).padStart(2,'0')+':'+String(mi).padStart(2,'0')+':'+String(se).padStart(2,'0')};
  setInterval(()=>{if(!el.isConnected)return;const d=new Date();q('.oalt').textContent=d.toTimeString().slice(0,8);q('.utc').textContent='UTC '+d.toISOString().slice(11,19);if(LIVE){const s=Math.round((Date.now()-T0)/1000);q('.tm').textContent=String(Math.floor(s/60)).padStart(2,'0')+':'+String(s%60).padStart(2,'0')}},1000);
  q('.hs').textContent=(S.my&&S.my.call?S.my.call+' ':'')+'hotspot';
- {const row=el.parentNode&&el.parentNode.querySelector('.row');if(row){row.querySelectorAll('.dstop').forEach(x=>x.remove());const top=E('div',{className:'dstop'});top.innerHTML='<div class="mds"></div><div class="sys"><span class="k4">● Pi-Star</span><span class="dn">● D-Star Net</span><span class="k1">—</span><span class="cpu">CPU —</span></div>';const rt=row.lastElementChild;row.insertBefore(top,rt)}}
+ {const row=el.parentNode&&el.parentNode.querySelector('.row');if(row){row.querySelectorAll('.dstop').forEach(x=>x.remove());const top=E('div',{className:'dstop'});top.innerHTML='<div class="alg dlg"><span class="als">Pi-Star Admin</span><input class="dlu" placeholder="user"><input class="dlp" type="password" placeholder="รหัสผ่าน"><button class="sm alb dlb">ลงชื่อ</button><button class="sm dlo" hidden title="ออกจากระบบ">ออก</button></div><div class="mds" style="margin-left:0"></div><div class="sys"><span class="k4">● Pi-Star</span><span class="dn">● D-Star Net</span><span class="k1">—</span><span class="cpu">CPU —</span></div>';const rt=row.lastElementChild;row.insertBefore(top,rt)}}
  const Q=c=>el.querySelector(c)||(el.parentNode&&el.parentNode.querySelector('.dstop '+c));
  // ---- Reflector link manager: read the Pi-Star admin form (reflector list + its field names), then post it ----
  const BASE='http://127.0.0.1:7380',auth=()=>S.psAuth?{Authorization:'Basic '+S.psAuth}:{},lmsg=t=>{q('.lkmsg').textContent=t};
  const aget=async p=>{let r=await fetch(BASE+p,{cache:'no-store',headers:Object.assign({'X-HLHf-T':host},auth())});
   if(r.status===401&&!S.psAuthMine){for(const up of ['pi-star:raspberry','admin:raspberry']){const a=btoa(up);if(S.psAuth===a)continue;r=await fetch(BASE+p,{cache:'no-store',headers:{'X-HLHf-T':host,Authorization:'Basic '+a}});if(r.status!==401){S.psAuth=a;save();break}}}
-  if(r.status===401){q('.lkpw').hidden=false;throw 'รหัสเริ่มต้น (pi-star / admin · raspberry) ใช้ไม่ได้ · ใส่รหัส Admin'}if(!r.ok)throw 'HTTP '+r.status;return r.text()};
+  if(r.status===401){try{dAuthUI(false)}catch(_){}throw 'ต้องลงชื่อ Pi-Star Admin ที่แถบด้านบนก่อน'}if(!r.ok)throw 'HTTP '+r.status;return r.text()};
  let LF=null;
+ const dAuthUI=ok=>{const u=S.psAuth?atob(S.psAuth).split(':')[0]:'';Q('.dlg .als').textContent=ok?'✓ Pi-Star Admin · '+u:'Pi-Star Admin';Q('.dlg .als').style.color=ok?'#4ade80':(ok===false?'#f87171':'#7f97b2');Q('.dlg').classList.toggle('ok',!!ok);Q('.dlo').hidden=!ok;if(ok){const w=q('.lkpw');if(w)w.hidden=true}};
+ const dCheck=async()=>{if(!S.psAuth){try{await aget('/admin/');dAuthUI(!!S.psAuth)}catch(_){dAuthUI(null)}return}try{const r=await fetch(BASE+'/admin/',{cache:'no-store',headers:Object.assign({'X-HLHf-T':host},auth())});dAuthUI(r.status===401?false:r.ok)}catch(_){dAuthUI(null)}};
+ setTimeout(()=>{const u=Q('.dlu'),pw=Q('.dlp');if(!u)return;u.value=S.psAuth?atob(S.psAuth).split(':')[0]:'pi-star';
+  const go=async()=>{if(!pw.value){pw.focus();return}S.psAuth=btoa(u.value.trim()+':'+pw.value);S.psAuthMine=1;save();pw.value='';Q('.dlg .als').textContent='กำลังตรวจ …';
+   const r=await fetch(BASE+'/admin/',{cache:'no-store',headers:Object.assign({'X-HLHf-T':host},auth())}).catch(()=>null);
+   if(r&&r.ok){dAuthUI(true);LF=null;lkLoad()}else{dAuthUI(false);Q('.dlg .als').textContent=r&&r.status===401?'รหัสไม่ถูก':'ต่อ Pi-Star ไม่ได้'}};
+  Q('.dlb').onclick=go;pw.onkeydown=e=>{if(e.key==='Enter')go()};Q('.dlo').onclick=()=>{delete S.psAuth;S.psAuthMine=1;save();dAuthUI(null);pw.focus()};dCheck()},0);
  const lkLoad=async()=>{lmsg('กำลังอ่านรายชื่อลิงก์ …');try{const d=new DOMParser().parseFromString(await aget('/admin/'),'text/html');
    const sels=[...d.querySelectorAll('select')],rs=sels.find(x=>[...x.options].filter(o=>/^(REF|XRF|DCS|XLX)\s*\d{3}/i.test(o.value||o.text)).length>3);
    if(!rs){lmsg('ไม่พบตัวจัดการลิงก์ D-Star ในหน้า Admin (โหมด D-Star เปิดอยู่ไหม?)');return}
@@ -7195,7 +7202,7 @@ function dsDash(host,el){const PX='http://127.0.0.1:7380/__hlhf_go?t='+encodeURI
   let act=LF.act;act=act.replace(/^(https?:)?\/\/[^/]+/,'');act=act.replace(/#.*$/,'');if(!act.startsWith('/'))act='/admin/'+act;
   lmsg(link?'กำลังสั่งต่อ '+ref+' '+mod+' …':'กำลังสั่งตัดลิงก์ …');
   try{let r=null;for(const a of [...new Set([act||'/admin/index.php','/admin/index.php','/admin/'])]){r=await fetch(BASE+a,{method:'POST',headers:Object.assign({'X-HLHf-T':host,'Content-Type':'application/x-www-form-urlencoded'},auth()),body:P.toString()});if(r.status!==404)break}
-   if(r.status===401){q('.lkpw').hidden=false;lmsg('ต้องใส่รหัส Admin');return}lmsg(r.ok||r.status===302?(link?'ส่งคำสั่งต่อ '+ref+' '+mod+' แล้ว · รอ Pi-Star เปลี่ยนสักครู่':'ส่งคำสั่งตัดลิงก์แล้ว'):(r.status===403?'Pi-Star ไม่ยอมรับคำสั่ง (403) · อัปเดตตัวเชื่อม HLHf เป็นรุ่น 2.5 แล้วลองใหม่':'Pi-Star ตอบ HTTP '+r.status));{const want=link?ref+' '+mod:'',t0=Date.now();clearInterval(tick.wl);tick.wl=setInterval(()=>{if(!el.isConnected){clearInterval(tick.wl);return}tick.ri=0;const cur=(q('.lnk').textContent||'').replace(/\s+/g,' ').trim(),ok=link?cur.replace(/\s/g,'')===want.replace(/\s/g,''):!q('.lkc').classList.contains('on');if(ok){clearInterval(tick.wl);lmsg(link?'ต่อ '+want+' แล้ว ✓':'ตัดลิงก์แล้ว ✓')}else if(Date.now()-t0>60e3){clearInterval(tick.wl);lmsg(link?'Pi-Star รับคำสั่งแล้ว แต่ยังไม่ขึ้นว่าต่อ '+want+' · กด “หน้า Pi-Star เดิม” ดูช่อง D-Star Link ว่าต่อได้ไหม':'Pi-Star ยังขึ้นว่าต่ออยู่')}},4000)}}catch(e){lmsg('ส่งคำสั่งไม่ได้ ('+e+')')}};
+   if(r.status===401){dAuthUI(false);lmsg('ต้องลงชื่อ Pi-Star Admin ที่แถบด้านบนก่อน');Q('.dlp').focus();return}lmsg(r.ok||r.status===302?(link?'ส่งคำสั่งต่อ '+ref+' '+mod+' แล้ว · รอ Pi-Star เปลี่ยนสักครู่':'ส่งคำสั่งตัดลิงก์แล้ว'):(r.status===403?'Pi-Star ไม่ยอมรับคำสั่ง (403) · อัปเดตตัวเชื่อม HLHf เป็นรุ่น 2.5 แล้วลองใหม่':'Pi-Star ตอบ HTTP '+r.status));{const want=link?ref+' '+mod:'',t0=Date.now();clearInterval(tick.wl);tick.wl=setInterval(()=>{if(!el.isConnected){clearInterval(tick.wl);return}tick.ri=0;const cur=(q('.lnk').textContent||'').replace(/\s+/g,' ').trim(),ok=link?cur.replace(/\s/g,'')===want.replace(/\s/g,''):!q('.lkc').classList.contains('on');if(ok){clearInterval(tick.wl);lmsg(link?'ต่อ '+want+' แล้ว ✓':'ตัดลิงก์แล้ว ✓')}else if(Date.now()-t0>60e3){clearInterval(tick.wl);lmsg(link?'Pi-Star รับคำสั่งแล้ว แต่ยังไม่ขึ้นว่าต่อ '+want+' · กด “หน้า Pi-Star เดิม” ดูช่อง D-Star Link ว่าต่อได้ไหม':'Pi-Star ยังขึ้นว่าต่ออยู่')}},4000)}}catch(e){lmsg('ส่งคำสั่งไม่ได้ ('+e+')')}};
  setTimeout(()=>{q('.lkgo').onclick=()=>lkSend(true);q('.lkun').onclick=()=>lkSend(false);q('.lkr').onmousedown=()=>{if(!LF)lkLoad()};
   q('.lkok').onclick=()=>{S.psAuth=btoa(q('.lku').value.trim()+':'+q('.lkp').value);S.psAuthMine=1;save();q('.lkp').value='';lkLoad()};lkLoad()},0);
  const rows=html=>{const d=new DOMParser().parseFromString(html,'text/html'),out=[];for(const t of d.querySelectorAll('table')){let hd=[...t.querySelectorAll('th')].map(x=>x.textContent.trim().toLowerCase());for(const tr of t.querySelectorAll('tr')){const td=[...tr.querySelectorAll('td')];if(td.length<3)continue;const o={_:td.map(x=>x.textContent.replace(/\s+/g,' ').trim()),bg:td.map(x=>(x.getAttribute('style')||'')+' '+(x.className||'')).join(' ')};hd.forEach((h,i)=>{if(td[i])o[h]=o._[i]});out.push(o)}}return out};
@@ -7215,8 +7222,8 @@ function dsDash(host,el){const PX='http://127.0.0.1:7380/__hlhf_go?t='+encodeURI
  const showLink=v=>{const m=/(REF|XRF|DCS|XLX)\s*(\d{3})\s*([A-Z])?/i.exec(v||''),bx=q('.lkc');S.dsLk=S.dsLk||{};
   if(m){const k=(m[1]+m[2]).toUpperCase()+' '+(m[3]||'').toUpperCase();const o=S.dsLk[host];if(!o||o.l!==k){S.dsLk[host]={l:k,t:Date.now()};save()}
    q('.lkv').innerHTML='<div class="lkb"><span class="lk1">'+m[1].toUpperCase()+'</span><span class="lk2">'+m[2]+'</span>'+(m[3]?'<span class="lk3">'+m[3].toUpperCase()+'</span>':'')+'</div>';
-   q('.lnk').textContent=k.trim();q('.lke').textContent='● Linked';bx.classList.add('on');if(q('.lkr')&&!q('.lkr').value)q('.lkr').dataset.cur=k}
-  else{if(S.dsLk[host]){delete S.dsLk[host];save()}q('.lkv').innerHTML='<div class="lkno">— — —</div>';q('.lnk').textContent='ไม่ได้ต่อ';q('.lke').textContent='● ไม่ได้ต่อ';bx.classList.remove('on');q('.lkt').textContent=''}};
+   q('.lnk').textContent=k.trim();q('.lnk').style.color='';q('.lke').textContent='● Linked';bx.classList.add('on');if(q('.lkr')&&!q('.lkr').value)q('.lkr').dataset.cur=k}
+  else{if(S.dsLk[host]){delete S.dsLk[host];save()}q('.lkv').innerHTML='<div class="lkno">— — —</div>';q('.lnk').textContent='ไม่ได้ต่อ';q('.lnk').style.color='#f87171';q('.lke').textContent='● ไม่ได้ต่อ';bx.classList.remove('on');q('.lkt').textContent=''}};
  setInterval(()=>{if(!el.isConnected)return;const o=S.dsLk&&S.dsLk[host];if(o&&q('.lkc').classList.contains('on')){const s=Math.round((Date.now()-o.t)/1000);q('.lkt').textContent='ต่อมา '+[Math.floor(s/3600),Math.floor(s%3600/60),s%60].map(x=>String(x).padStart(2,'0')).join(':')}},1000);
  setTimeout(()=>{const b=q('.gwc');if(b)b.onclick=()=>{S.dsClr=S.dsClr||{};S.dsClr[host]=(tick.L0||[]).slice(0,300);save();q('.lh').innerHTML='<div class="oasm">เคลียร์แล้ว · รอรายการใหม่ …</div>';b.textContent='เคลียร์แล้ว';setTimeout(()=>b.textContent='เคลียร์',1500)};if(b)b.oncontextmenu=e=>{e.preventDefault();if(S.dsClr){delete S.dsClr[host];save()}tick()}},0);
  const tick=async()=>{if(!el.isConnected){clearInterval(DST);DST=0;return}
