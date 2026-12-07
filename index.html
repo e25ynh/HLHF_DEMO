@@ -428,6 +428,7 @@ body.dgon #p4 .qfp{display:none!important}body.dgon .dgl{max-height:min(62vh,600
 .as .dst .dir{padding:1px 8px;border-radius:6px;font-size:12px}.as .dst .dir.in{background:#3b2a0c;color:#fbbf24}.as .dst .dir.out{background:#1e3a5f;color:#93c5fd}.as .dst td.x{color:#fca5a5;cursor:pointer}.as .oasg .l{font-weight:600}
 .as .dst tr.hubh td{background:#0d1726;color:#93c5fd;cursor:pointer;border-top:2px solid #1f3a5f}.as .dst tr.hubr td{font-size:13px;padding:3px 10px}
 .oab b.oalt{color:#f1f5f9;font:600 20px ui-monospace,monospace}.oab small.utc{color:#93c5fd;font-size:13px;font-weight:600}
+.as .map{max-height:150px}
 </style>
 <style id="cwscss">#cwscr{grid-column:1/-1;margin-bottom:4px}#cwscr .rscr{margin:0}
 #cwscr .rsp2{grid-template-columns:1fr!important}#cwscr .rsc1:has(#rsa){display:none!important}#cwscr .rsh{display:none}
@@ -1006,7 +1007,7 @@ const R={};for(const k in M)R[M[k]]=k;
 let S={tone:700,auto:true,ch:'mix',dev:'',my:{},ps:[],cur:'',mode:'cq',gr:'',rs:'599',tt:'CQ CQ DE HS0ABC K'};
 try{Object.assign(S,JSON.parse(localStorage.getItem('cwc')||'{}'))}catch(e){}
 if(S.my&&S.my.wx==='RAIN')S.my.wx='RAINY';
-const VER='3.1.1 DEMO · 2026-12-07';
+const VER='3.1.2 DEMO · 2026-12-07';
 const save=()=>{try{localStorage.setItem('cwc',JSON.stringify(S))}catch(e){}};
 // ---- editions (รุ่น): Standard=VOICE · Plus=+CW · Pro=+DIGITAL · Ultimate=+SATELLITE ; unlocked by a signed key bound to the callsign ----
 const ED_PUB={"kty":"EC","x":"hkg1ObxqZdpiZk-OK94gIz_Dpkas1auP51b0hriWZDI","y":"uPCAm2i8pWxZ1l1G1659VyDVwU3OmZixiiDqeWo5VqU","crv":"P-256"};
@@ -7237,8 +7238,8 @@ function aslDash(host,el){const B='http://127.0.0.1:7380',H={'X-HLHf-T':host},es
   '<div class="oa3"><div class="oab"><small>โหนดของเรา</small><b class="me" style="color:#fbbf24">—</b> <span class="med"></span></div><div class="oab" style="text-align:center"><small>สถานะการส่ง</small><b class="txs" style="font-size:17px">—</b></div><div class="oab" style="text-align:right"><small class="utc">UTC</small><b class="oalt">—</b></div></div>'+
   '<div class="oaon"><div class="mic">📡<div class="ml">เงียบ</div></div><div style="text-align:center;min-width:0"><div class="ml2" style="color:#86efac;font-size:12px"></div><div class="cs1">—</div><div class="nm"></div><div class="lc"></div></div><div style="text-align:center"><div class="ml">เวลาคีย์</div><div class="tm">--:--</div><button class="sm oalg">บันทึก QSO</button></div></div>'+
   '<div class="oagw"><div class="oagt" style="display:flex;flex-direction:column;gap:8px;min-height:0">'+
-   '<div class="oab"><div class="oah">ผังการเชื่อมต่อ</div><svg class="map" viewBox="0 0 640 100" width="100%" height="100"></svg></div>'+
-   '<div class="oab" style="flex:1;min-height:0;display:flex;flex-direction:column"><div class="oah">ใครต่อโหนดอยู่ <b class="cnt" style="background:#0f3a26;color:#4ade80;border-radius:99px;padding:0 10px;font-weight:600"></b><span class="cdir"></span></div><div class="lh oaw" style="flex:1;min-height:0"><div class="oasm">กำลังเชื่อม Allmon3 …</div></div></div></div>'+
+   '<div class="oab" style="flex:1;min-height:0;display:flex;flex-direction:column"><div class="oah">กำลังเชื่อมต่อโหนด <b class="cnt" style="background:#0f3a26;color:#4ade80;border-radius:99px;padding:0 10px;font-weight:600"></b><span class="cdir"></span></div><div class="lh oaw" style="flex:1;min-height:0"><div class="oasm">กำลังเชื่อม Allmon3 …</div></div></div>'+
+   '<div class="oab"><div class="oah">ผังการเชื่อมต่อ</div><svg class="map" viewBox="0 0 640 100" width="100%" height="100"></svg></div></div>'+
   '<div class="oaside"><div class="oab"><div class="oah">ต่อโหนด</div><select class="afv" style="width:100%;margin-bottom:6px"><option value="">— รายการโปรด (AllScan) —</option></select><input class="an" list="aslfav" inputmode="numeric" placeholder="เลขโหนด เช่น 55087" style="width:100%"><datalist id="aslfav"></datalist>'+
    '<div style="display:grid;grid-template-columns:1fr 1fr;gap:6px;margin-top:6px"><button class="pri sm ac3">ต่อ</button><button class="sm ac2">ฟังอย่างเดียว</button><button class="sm ac13">ต่อถาวร</button><button class="sm ac6" style="border-color:#7f1d1d;color:#fca5a5">ตัดทั้งหมด</button></div>'+
    '<div class="lkpw" hidden style="display:grid;gap:6px;margin-top:6px"><div class="mu" style="font-size:12px">Login ของ Allmon3</div><input class="lku" value="allmon3"><div style="display:flex;gap:6px"><input class="lkp" type="password" placeholder="รหัสผ่าน" style="flex:1;min-width:0"><button class="lkok sm">ตกลง</button></div></div><div class="mu amsg" style="font-size:12px;margin-top:4px"></div></div>'+
