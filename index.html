@@ -429,7 +429,7 @@ body.dgon #p4 .qfp{display:none!important}body.dgon .dgl{max-height:min(62vh,600
 .as .dst tr.hubh td{background:#0d1726;color:#93c5fd;cursor:pointer;border-top:2px solid #1f3a5f}.as .dst tr.hubr td{font-size:13px;padding:3px 10px}
 .oab b.oalt{color:#f1f5f9;font:600 20px ui-monospace,monospace}.oab small.utc{color:#93c5fd;font-size:13px;font-weight:600}
 .as .map{max-height:150px}
-.alg{display:flex;align-items:center;gap:6px;margin:0 auto;border:1px solid #1f3a5f;border-radius:8px;padding:4px 8px}.alg input{width:110px;padding:3px 8px!important;text-transform:none!important}.alg .als{font-size:12.5px;color:#7f97b2;white-space:nowrap}.alg.ok input,.alg.ok .alb{display:none}
+.alg{display:flex;align-items:center;gap:6px;margin:0 0 0 auto;border:1px solid #1f3a5f;border-radius:8px;padding:4px 8px}.alg input{width:110px;padding:3px 8px!important;text-transform:none!important}.alg .als{font-size:12.5px;color:#7f97b2;white-space:nowrap}.alg.ok input,.alg.ok .alb{display:none}
 .as .dst button.x{background:#3f0d0d;border:1px solid #b91c1c;color:#fecaca;font-weight:600;padding:5px 14px;border-radius:8px;white-space:nowrap}.as .dst button.x:hover{background:#7f1d1d;color:#fff}
 .hubl{flex:1;min-height:0;overflow:hidden}.hubg{display:grid;grid-template-columns:repeat(auto-fill,minmax(300px,1fr));gap:6px}.hubc{border:1px solid #1e2a3a;border-radius:8px;padding:5px 10px;display:grid;grid-template-columns:70px 1fr;column-gap:8px;font-size:13px;background:#0b1220}.hubc b{font:600 14px ui-monospace,monospace;color:#7dd3fc;grid-row:span 2}.hubc span{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.hubc i{font-style:normal;color:#93a8bf;font-size:12px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .as .oaside{display:flex!important;flex-direction:column;min-height:0}.as .oaside>.oab:last-child{flex:1;min-height:0;overflow:hidden}
@@ -1011,7 +1011,7 @@ const R={};for(const k in M)R[M[k]]=k;
 let S={tone:700,auto:true,ch:'mix',dev:'',my:{},ps:[],cur:'',mode:'cq',gr:'',rs:'599',tt:'CQ CQ DE HS0ABC K'};
 try{Object.assign(S,JSON.parse(localStorage.getItem('cwc')||'{}'))}catch(e){}
 if(S.my&&S.my.wx==='RAIN')S.my.wx='RAINY';
-const VER='3.4 DEMO · 2026-12-07';
+const VER='3.5 DEMO · 2026-12-07';
 const save=()=>{try{localStorage.setItem('cwc',JSON.stringify(S))}catch(e){}};
 // ---- editions (รุ่น): Standard=VOICE · Plus=+CW · Pro=+DIGITAL · Ultimate=+SATELLITE ; unlocked by a signed key bound to the callsign ----
 const ED_PUB={"kty":"EC","x":"hkg1ObxqZdpiZk-OK94gIz_Dpkas1auP51b0hriWZDI","y":"uPCAm2i8pWxZ1l1G1659VyDVwU3OmZixiiDqeWo5VqU","crv":"P-256"};
@@ -7083,9 +7083,9 @@ function ipPage(k){const nm=k==='ASL'?'AllStarLink':'D-STAR',hint=k==='ASL'?'All
    if(px&&px.ok&&m){fr.src='http://127.0.0.1:7380/__hlhf_go?t='+encodeURIComponent(m[1])+'&p='+encodeURIComponent(m[2]||'/');if(tip&&!pxOld)tip.textContent='แสดงผ่านตัวเชื่อม HLHf'}
    else{fr.src=u;if(tip)tip.textContent='ตัวเชื่อม HLHf (v2.0) ยังไม่ทำงาน · Pi-Star จะไม่ยอมแสดงในกรอบ · ติดตั้ง/เปิดตัวเชื่อมที่ ตั้งค่า › การเชื่อมต่อ หรือกดปุ่มนี้'}}
   else{dsd.hidden=true;if(window.DST){clearInterval(DST);DST=0}if(window.AST2){AST2();window.AST2=null}
-   if(AV==='dash'){let px=null;try{const c=new AbortController();setTimeout(()=>c.abort(),1500);px=await (await fetch('http://127.0.0.1:7380/__hlhf_ping',{signal:c.signal,cache:'no-store'})).json()}catch(_){}
+   if(AV==='dash'){let px=null;for(let i=0;i<3&&!(px&&px.ok);i++){try{const c=new AbortController();setTimeout(()=>c.abort(),3000);px=await (await fetch('http://127.0.0.1:7380/__hlhf_ping',{signal:c.signal,cache:'no-store'})).json()}catch(_){await new Promise(r=>setTimeout(r,500))}}
     const m=/^https?:\/\/([^/]+)/.exec(u);
-    if(px&&px.ok&&String(px.v||'0')>='2.2'&&m){fr.hidden=true;fr.src='about:blank';dsd.hidden=false;aslDash(m[1],dsd);$('#pm').classList.add('ipfull');return}
+    if(px&&px.ok&&String(px.v||'0')>='2.2'&&m){if(note)note.remove();document.querySelectorAll('#pm .mu').forEach(x=>{if(/2\.2/.test(x.textContent))x.remove()});fr.hidden=true;fr.src='about:blank';dsd.hidden=false;aslDash(m[1],dsd);$('#pm').classList.add('ipfull');return}
     fr.src=u;if(note)note.textContent='แดชบอร์ด HLHf ต้องใช้ตัวเชื่อมรุ่น 2.2 ('+(px&&px.ok?'ตอนนี้รุ่น '+px.v:'ยังไม่ทำงาน')+') · ระหว่างนี้แสดง Allmon3';lf.append(note)}
    else fr.src=u}
   if(!(k==='ASL'&&AV==='dash'))note.textContent=u;$('#pm').classList.add('ipfull')};
