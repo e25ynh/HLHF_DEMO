@@ -1,5 +1,5 @@
-/* HLHf = HAM LOG HF service worker — build 3.1.2 DEMO · 2026-12-07 8ceff3df */
-const CACHE='cwc-X8ceff3df';
+/* HLHf = HAM LOG HF service worker — build 3.2 DEMO · 2026-12-07 d634b631 */
+const CACHE='cwc-Xd634b631';
 const CORE=['./','index.html','manifest.webmanifest','icons/icon-192.png','icons/icon-512.png','icons/icon-maskable-512.png','icons/apple-touch-icon.png'];
 self.addEventListener('install',e=>{e.waitUntil(caches.open(CACHE).then(c=>c.addAll(CORE)));});
 self.addEventListener('activate',e=>{e.waitUntil(caches.keys().then(ks=>Promise.all(ks.filter(k=>k!==CACHE&&k.startsWith('cwc-')).map(k=>caches.delete(k)))).then(()=>self.clients.claim()));});
