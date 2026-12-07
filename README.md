@@ -1,8 +1,11 @@
-# HLHf = HAM LOG HF — V3.9 DEMO
+# HLHf = HAM LOG HF — V4.0 DEMO
 
 โปรแกรมบันทึก Log และช่วยปฏิบัติการวิทยุสมัครเล่น สำหรับนักวิทยุขั้นกลาง-สูง (HF · CW · VOICE · SATELLITE) ทำงานบนเบราว์เซอร์ (Chrome / Edge) ติดตั้งเป็นแอปบน Windows และ Mac ได้ ไม่ต้องติดตั้งโปรแกรมอื่นเพิ่ม ข้อมูลทั้งหมดเก็บในเครื่องของผู้ใช้เอง ไม่ได้อยู่บน GitHub หรือเซิร์ฟเวอร์ใด ๆ
 
 **เปิดใช้งาน:** https://e25ynh.github.io/HAM-LOG-HF/ · รุ่นเสียง VHF/UHF: [HLVhf = HAM LOG VHF](https://e25ynh.github.io/HAM-LOG-Vhf/)
+
+## มีอะไรใหม่ใน V4.0 DEMO
+- D-STAR: แก้ต่อ Reflector ไม่ได้ (ชื่อ Reflector ถูกช่องซ่อนของ Pi-Star ทับเป็นค่าว่าง)
 
 ## มีอะไรใหม่ใน V3.9 DEMO
 - D-STAR: แถบลงชื่อ Pi-Star Admin ด้านบน (เหมือน AllStarLink) · แก้ชื่อผู้ใช้ถูกเปลี่ยนเป็นตัวพิมพ์ใหญ่จนลงชื่อไม่ผ่าน
