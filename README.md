@@ -1,8 +1,12 @@
-# HLHf = HAM LOG HF — V4.2 DEMO
+# HLHf = HAM LOG HF — V4.3 DEMO
 
 โปรแกรมบันทึก Log และช่วยปฏิบัติการวิทยุสมัครเล่น สำหรับนักวิทยุขั้นกลาง-สูง (HF · CW · VOICE · SATELLITE) ทำงานบนเบราว์เซอร์ (Chrome / Edge) ติดตั้งเป็นแอปบน Windows และ Mac ได้ ไม่ต้องติดตั้งโปรแกรมอื่นเพิ่ม ข้อมูลทั้งหมดเก็บในเครื่องของผู้ใช้เอง ไม่ได้อยู่บน GitHub หรือเซิร์ฟเวอร์ใด ๆ
 
 **เปิดใช้งาน:** https://e25ynh.github.io/HAM-LOG-HF/ · รุ่นเสียง VHF/UHF: [HLVhf = HAM LOG VHF](https://e25ynh.github.io/HAM-LOG-Vhf/)
+
+## มีอะไรใหม่ใน V4.3 DEMO
+- AllStarLink: หมายเหตุใช้ " - " คั่นเลขโหนดกับ Callsign (เช่น AllStar node 65325 - E25MX-R)
+- D-STAR: Pi-Star ตอบ 403 → โหลดฟอร์มใหม่แล้วส่งซ้ำให้เอง · บอกรุ่นตัวเชื่อมที่ใช้อยู่จริง
 
 ## มีอะไรใหม่ใน V4.2 DEMO
 - AllStarLink: กดบันทึก QSO แล้วขึ้นหน้าต่างให้ใส่ Callsign ของ Net เอง (ความถี่ / VoIP / หมายเหตุเติมให้)
