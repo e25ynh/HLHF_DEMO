@@ -7810,7 +7810,7 @@ vscan();})();
  let ld=null;const load=()=>PK?Promise.resolve(PK):ld||(ld=fetch('https://api.pota.app/program/parks/TH').then(r=>{if(!r.ok)throw 0;return r.json()}).then(j=>{PK=j.map(p=>({r:p.reference,n:p.name,la:+p.latitude,lo:+p.longitude,s:p.locationDesc||''})).filter(p=>p.r);try{localStorage.setItem('potaTH',JSON.stringify({t:Date.now(),p:PK}))}catch(_){}return PK}).catch(()=>{ld=null;return null}));
  const km=(a,b,c,d)=>{const R=6371,x=(c-a)*Math.PI/180,y=(d-b)*Math.PI/180,h=Math.sin(x/2)**2+Math.cos(a*Math.PI/180)*Math.cos(c*Math.PI/180)*Math.sin(y/2)**2;return 2*R*Math.asin(Math.sqrt(h))};
  const esc=t=>String(t||'').replace(/[&<>"]/g,x=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[x]));
- const st=document.createElement('style');st.textContent='#pkx{display:inline-flex;gap:8px;align-items:center;flex-wrap:wrap}#pkx .pkn{color:#86efac;font-size:13px;max-width:320px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}#pkx .pkw{color:#fbbf24;font-size:13px}';document.head.append(st);
+ const st=document.createElement('style');st.textContent='#pkx{display:inline-flex;gap:8px;align-items:center;flex-wrap:wrap}#pkx .pkn{color:#86efac;font-size:13px;max-width:320px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}#pkx .pkw{color:#fbbf24;font-size:13px}#pkx .pkw:not(:empty){}#pkx:has(.pkw:not(:empty)) .pkn{display:none}';document.head.append(st);
  const setPk=p=>{S.park=p.r;if(/^TH-\d+$/.test(p.s)&&!S.pst)S.pst=p.s;save();const a=document.getElementById("mpk"),b=document.getElementById("mps");if(a)a.value=S.park;if(b)b.value=S.pst||"";try{upd()}catch(_){}};
  const nameOf=r=>{const p=PK&&PK.find(x=>x.r===r);return p?p.n:''};
  const paint=()=>{const el=document.getElementById('msx');if(!el||S.mset!=='pota')return;const ip=document.getElementById('mpk');if(!ip)return;
@@ -7820,7 +7820,7 @@ vscan();})();
   ip.oninput=()=>{const v=ip.value.trim();if(PK&&!/^TH-\d+$/i.test(v)&&v.length>2){const p=PK.find(x=>x.n.toLowerCase().includes(v.toLowerCase()));if(p&&ip.value!==p.r&&document.activeElement===ip){}}};
   ip.onchange=()=>{let v=ip.value.trim().toUpperCase();const m=/^TH-?(\d+)$/.exec(v);if(m)v='TH-'+m[1].padStart(4,'0');const p=PK&&PK.find(x=>x.r===v||x.n.toUpperCase()===v);if(p)setPk(p);else{S.park=v;save();try{upd()}catch(_){}}};
   let bx=document.getElementById('pkx');if(!bx){bx=document.createElement('span');bx.id='pkx';(ip.closest('label')||ip).after(bx)}
-  if(!bx.dataset.on){bx.dataset.on=1;bx.innerHTML='<button class="sm" id="pkgps" title="หาอุทยานที่ใกล้ที่สุดจากตำแหน่ง GPS ของเครื่อง">📍 หาจาก GPS</button><span class="pkn" id="pkn"></span><span class="pkw" id="pkw"></span>';
+  if(!bx.dataset.on){bx.dataset.on=1;bx.innerHTML='<button class="sm" id="pkgps" title="หาอุทยานที่ใกล้ที่สุดจากตำแหน่ง GPS ของเครื่อง">📍 GPS</button><span class="pkn" id="pkn"></span><span class="pkw" id="pkw"></span>';
    document.getElementById('pkgps').onclick=gps}
   const n=document.getElementById('pkn');if(n&&document.getElementById('pkw').textContent==='')n.textContent=S.park?nameOf(S.park):(PK?'':'กำลังโหลดรายชื่ออุทยาน…');if(n)n.title=n.textContent};
  const say=t=>{const w=document.getElementById('pkw');if(w)w.textContent=t};
@@ -7843,19 +7843,24 @@ vscan();})();
  const km=(a,b,c,d)=>(a-c)**2+((b-d)*Math.cos(a*Math.PI/180))**2;
  const pk=p=>{if(p.pv!==undefined)return p.pv;const m=/TH-(\w+)/i.exec(p.s||'');if(m&&PV[m[1]]){p.pv=m[1];return p.pv}if(isFinite(p.la)&&p.la){let b='',d=1e9;for(const[k,a,c]of PC){const e=km(p.la,p.lo,a,c);if(e<d){d=e;b=k}}p.pv=b;return b}p.pv='';return''};
  const pv=p=>PV[pk(p)]||'';
- const th=n=>{for(const[r,t]of TY)if(r.test(n)){const b=n.replace(r,'').replace(/\s+/g,' ').trim();return t+' '+b}return n};
+ const W={ban:'บ้าน',khao:'เขา',ko:'เกาะ',koh:'เกาะ',ao:'อ่าว',laem:'แหลม',hat:'หาด',had:'หาด',doi:'ดอย',phu:'ภู',huai:'ห้วย',huay:'ห้วย',wat:'วัด',khlong:'คลอง',klong:'คลอง',nong:'หนอง',bueng:'บึง',tham:'ถ้ำ',mae:'แม่',amphoe:'อำเภอ',sattahip:'สัตหีบ',pattaya:'พัทยา',bang:'บาง',na:'นา',thung:'ทุ่ง',sai:'ทราย',yai:'ใหญ่',noi:'น้อย',kaeo:'แก้ว',kaew:'แก้ว',thong:'ทอง',si:'ศรี',chang:'ช้าง',pa:'ป่า',lan:'ล้าน',sak:'สัก',saen:'แสน',suk:'สุข',nam:'น้ำ',tok:'ตก',sam:'สาม',song:'สอง',phra:'พระ',chom:'จอม',tian:'เทียน',chi:'ชี',chan:'จรรย์',khiao:'เขียว',chomphu:'ชมพู',samet:'เสม็ด',samae:'แสม',san:'สาร',krok:'กรอก',phae:'แพ',rin:'ริน',phet:'เพชร',bo:'บ่อ',thale:'ทะเล',luang:'หลวง',klang:'กลาง',dong:'ดง',lak:'หลัก',muang:'เมือง',mueang:'เมือง',chiang:'เชียง',ang:'อ่าง',sila:'ศิลา',chon:'ชล',buri:'บุรี',rayong:'ระยอง',yao:'ยาว',rak:'รัก',sri:'ศรี',sap:'ทรัพย์',krabi:'กระบี่',phuket:'ภูเก็ต',kut:'กูด',chang2:'ช้าง',man:'มัน',lom:'ลม',daeng:'แดง',dam:'ดำ',khao2:'ขาว',kham:'คำ',ngam:'งาม',tha:'ท่า',pak:'ปาก',ton:'ต้น',hin:'หิน',sing:'สิงห์',suan:'สวน'};
+ const TY2=[[/\bPublic Park\b/i,'สวนสาธารณะ'],[/\bBeach\b/i,'หาด'],[/\bWaterfalls?\b/i,'น้ำตก'],[/\bIsland\b/i,'เกาะ'],[/\bCave\b/i,'ถ้ำ'],[/\bLake\b/i,'ทะเลสาบ'],[/\bPark\b/i,'สวน']];
+ const ow=()=>S.pkth||(S.pkth={});
+ const th=(n,r)=>{if(r&&ow()[r])return ow()[r];let t='',b=n;for(const[x,y]of TY.concat(TY2))if(x.test(b)){t+=y;b=b.replace(x,' ')}
+  b=b.replace(/[-–]/g,' - ').replace(/\s+/g,' ').trim();const ws=b.split(' '),tr=ws.map(w=>w==='-'?'-':W[w.toLowerCase()]);const all=tr.every(Boolean);
+  const nm=all?tr.join('').replace(/-/g,' - '):b;return(t+(all?'':' ')+nm).trim()};
  window.potaTh={pv,th,pk};
- const st=document.createElement('style');st.textContent='#pkpv{max-width:170px}';document.head.append(st);
+ const st=document.createElement('style');st.textContent='#pkpv{width:112px;min-width:112px;flex:none;padding-left:8px;padding-right:22px}#msx{flex-wrap:nowrap!important;gap:8px!important;overflow-x:auto}#msx #mpk{width:96px!important}#msx #mps{width:64px!important}#pkx .pkn{max-width:210px!important;cursor:pointer}#pkx{flex-wrap:nowrap!important;min-width:0}#pkx .pkw{max-width:200px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}#pkx .pkw:not(:empty)~*,#pkx .pkw:not(:empty){}#msx>*{flex-shrink:0}#msx #pkx{flex-shrink:1}#pkcnt{white-space:nowrap}#msx label.inl{white-space:nowrap}';document.head.append(st);
  let GC=null,GK='';const get=()=>{try{const r=localStorage.getItem('potaTH')||'';if(r!==GK){GK=r;GC=(JSON.parse(r||'null')||{}).p||null}return GC}catch(_){return null}};
  const fill=()=>{const P=get(),dl=document.getElementById('pkdl'),sel=document.getElementById('pkpv');if(!P||!dl||!sel)return;const v=S.potapv||'';
-  dl.innerHTML=P.filter(p=>!v||pk(p)===String(v)).map(p=>'<option value="'+p.r+'">'+th(p.n).replace(/[<&"]/g,'')+(pv(p)?' · '+pv(p):'')+'</option>').join('');
+  dl.innerHTML=P.filter(p=>!v||pk(p)===String(v)).map(p=>'<option value="'+p.r+'">'+th(p.n,p.r).replace(/[<&"]/g,'')+(pv(p)?' · '+pv(p):'')+'</option>').join('');
   const n=v?P.filter(p=>pk(p)===String(v)).length:P.length;sel.title=n+' แห่ง';const c=document.getElementById('pkcnt');if(c)c.textContent=n+' แห่ง'};
  setInterval(()=>{if(S.mset!=='pota')return;const bx=document.getElementById('pkx'),ip=document.getElementById('mpk');if(!bx||!ip)return;
   if(!document.getElementById('pkpv')){const P=get();if(!P)return;const have=new Set(P.map(pk));
    const s=document.createElement('select');s.id='pkpv';s.title='กรองอุทยานตามจังหวัด';s.innerHTML='<option value="">ทุกจังหวัด</option>'+Object.entries(PV).filter(([k])=>!have||have.has(String(k))).sort((a,b)=>a[1].localeCompare(b[1],'th')).map(([k,t])=>'<option value="'+k+'"'+(String(S.potapv||'')===String(k)?' selected':'')+'>'+t+'</option>').join('');
    s.onchange=()=>{S.potapv=s.value;save();fill();ip.value='';ip.focus();try{ip.showPicker&&ip.showPicker()}catch(_){}};
    const c=document.createElement('span');c.id='pkcnt';c.className='lb';c.style.fontSize='12px';(ip.closest('label')||ip).before(s);s.after(c);fill()}
-  const n=document.getElementById('pkn'),P=get();if(n&&P&&S.park){const p=P.find(x=>x.r===S.park);if(p){const t=th(p.n)+(pv(p)?' · จ.'+pv(p):'');if(n.textContent!==t){n.textContent=t;n.title=p.n}}}
+  const n=document.getElementById('pkn'),P=get();if(n&&P&&S.park){const p=P.find(x=>x.r===S.park);if(p){const t=th(p.n,p.r)+(pv(p)?' · จ.'+pv(p):'');if(n.textContent!==t){n.textContent=t;n.title=p.n+' · คลิกเพื่อแก้ชื่อภาษาไทย'}if(!n.onclick)n.onclick=()=>{const q=P.find(x=>x.r===S.park);if(!q)return;const v=prompt('ชื่อภาษาไทยของ '+q.r+' ('+q.n+')',th(q.n,q.r));if(v==null)return;if(v.trim())ow()[q.r]=v.trim();else delete ow()[q.r];save();n.textContent='';fill()}}}
   if(P&&!document.getElementById('pkdl').childElementCount)fill()},700)})();
 </script>
 </body>
