@@ -7797,5 +7797,11 @@ function edit(){const r=role(),cur=(S.ctmac&&S.ctmac[r])||DEF[r];const d=documen
 document.addEventListener('keydown',e=>{if(sec.hidden)return;const m=/^F([1-6])$/.exec(e.key);if(!m||e.ctrlKey||e.metaKey||e.altKey)return;e.preventDefault();e.stopImmediatePropagation();const i=+m[1]-1;if(e.shiftKey&&isV())record(i);else if(!e.repeat)fire(i)},true);
 vscan();})();
 </script>
+<script>
+/* Contest moved to its own tab: hide the CW-page Contest macro set */
+(function(){const st=document.createElement('style');st.textContent='#mset button[data-s="test"]{display:none!important}';document.head.append(st);
+ const fix=()=>{if(S.mset==='test'){const b=document.querySelector('#mset button[data-s="qso"]');if(b)b.click();else{S.mset='qso';save();try{upd()}catch(_){}}}};
+ fix();setInterval(()=>{if(document.getElementById('pc')&&document.getElementById('pc').hidden)fix()},1500)})();
+</script>
 </body>
 </html>

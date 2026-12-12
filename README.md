@@ -11,6 +11,7 @@
   - ตรวจ DUPE · ประเทศ · ★ ตัวคูณใหม่ ระหว่างพิมพ์
   - F1–F6: CW ส่งคีย์ (แก้ข้อความได้) · SSB เล่นเสียงที่อัดไว้ + สั่ง PTT ผ่าน CAT (อัดด้วย Shift+F หรือคลิกขวา) · Auto CQ
   - คะแนน / Rate / สรุปตาม Band / Spot จาก Cluster (คลิกเพื่อจูน) · Log ของรายการ ลบได้ · Cabrillo
+- เอาชุดมาโคร Contest ออกจากหน้า CW แล้ว (เหลือ QSO / POTA) · ใช้แท็บ Contest แทน
 
 ## มีอะไรใหม่ใน V5.0 DEMO
 - Contest (หน้า CW · ชุดมาโคร Contest): เตือน DUPE เมื่อคู่สถานีเคยติดต่อในย่านเดียวกันแล้ว · นับ QSO / ตัวคูณ (DXCC ต่อย่าน) / คะแนนโดยประมาณ · ปุ่ม "เริ่มรายการใหม่" · ส่งออก Cabrillo (.log) · ADIF มี CONTEST_ID / STX_STRING / SRX_STRING · รายการแข่ง 12 รายการ (CQ WW, WPX, IARU, ARRL DX, WAE, All Asian, JIDX, Russian DX, Oceania, SP DX, HA DX, CQ 160) + กำหนดเอง · ปุ่ม Run / S&P และตัวเลือกรายการ อยู่แถวเดียวกับ RST
