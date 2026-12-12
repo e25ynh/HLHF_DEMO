@@ -7811,7 +7811,7 @@ vscan();})();
  const km=(a,b,c,d)=>{const R=6371,x=(c-a)*Math.PI/180,y=(d-b)*Math.PI/180,h=Math.sin(x/2)**2+Math.cos(a*Math.PI/180)*Math.cos(c*Math.PI/180)*Math.sin(y/2)**2;return 2*R*Math.asin(Math.sqrt(h))};
  const esc=t=>String(t||'').replace(/[&<>"]/g,x=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[x]));
  const st=document.createElement('style');st.textContent='#pkx{display:inline-flex;gap:8px;align-items:center;flex-wrap:wrap}#pkx .pkn{color:#86efac;font-size:13px;max-width:320px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}#pkx .pkw{color:#fbbf24;font-size:13px}';document.head.append(st);
- const setPk=p=>{S.park=p.r;if(p.s&&!S.pst)S.pst=p.s;save();try{upd()}catch(_){}};
+ const setPk=p=>{S.park=p.r;if(p.s&&!S.pst)S.pst=p.s;save();const a=document.getElementById("mpk"),b=document.getElementById("mps");if(a)a.value=S.park;if(b)b.value=S.pst||"";try{upd()}catch(_){}};
  const nameOf=r=>{const p=PK&&PK.find(x=>x.r===r);return p?p.n:''};
  const paint=()=>{const el=document.getElementById('msx');if(!el||S.mset!=='pota')return;const ip=document.getElementById('mpk');if(!ip)return;
   if(!document.getElementById('pkdl')){const dl=document.createElement('datalist');dl.id='pkdl';document.body.append(dl)}
@@ -7834,6 +7834,26 @@ vscan();})();
    e=>say(e.code===1?'ไม่ได้อนุญาตตำแหน่ง · อนุญาต Location ให้เบราว์เซอร์ก่อน':'หาตำแหน่งไม่ได้ ลองใหม่'),{enableHighAccuracy:true,timeout:15000,maximumAge:60000})};
  const ob=window.msetBar;window.msetBar=function(ms){const r=ob.apply(this,arguments);if(ms==='pota')setTimeout(paint,0);return r};
  load().then(()=>{if(S.mset==='pota')paint()});setInterval(()=>{if(S.mset==='pota'&&!document.getElementById('pkx'))paint()},1500)})();
+</script>
+<script>
+/* POTA: Thai province filter + Thai park-type names */
+(function(){const PV={10:'กรุงเทพมหานคร',11:'สมุทรปราการ',12:'นนทบุรี',13:'ปทุมธานี',14:'พระนครศรีอยุธยา',15:'อ่างทอง',16:'ลพบุรี',17:'สิงห์บุรี',18:'ชัยนาท',19:'สระบุรี',20:'ชลบุรี',21:'ระยอง',22:'จันทบุรี',23:'ตราด',24:'ฉะเชิงเทรา',25:'ปราจีนบุรี',26:'นครนายก',27:'สระแก้ว',30:'นครราชสีมา',31:'บุรีรัมย์',32:'สุรินทร์',33:'ศรีสะเกษ',34:'อุบลราชธานี',35:'ยโสธร',36:'ชัยภูมิ',37:'อำนาจเจริญ',38:'บึงกาฬ',39:'หนองบัวลำภู',40:'ขอนแก่น',41:'อุดรธานี',42:'เลย',43:'หนองคาย',44:'มหาสารคาม',45:'ร้อยเอ็ด',46:'กาฬสินธุ์',47:'สกลนคร',48:'นครพนม',49:'มุกดาหาร',50:'เชียงใหม่',51:'ลำพูน',52:'ลำปาง',53:'อุตรดิตถ์',54:'แพร่',55:'น่าน',56:'พะเยา',57:'เชียงราย',58:'แม่ฮ่องสอน',60:'นครสวรรค์',61:'อุทัยธานี',62:'กำแพงเพชร',63:'ตาก',64:'สุโขทัย',65:'พิษณุโลก',66:'พิจิตร',67:'เพชรบูรณ์',70:'ราชบุรี',71:'กาญจนบุรี',72:'สุพรรณบุรี',73:'นครปฐม',74:'สมุทรสาคร',75:'สมุทรสงคราม',76:'เพชรบุรี',77:'ประจวบคีรีขันธ์',80:'นครศรีธรรมราช',81:'กระบี่',82:'พังงา',83:'ภูเก็ต',84:'สุราษฎร์ธานี',85:'ระนอง',86:'ชุมพร',90:'สงขลา',91:'สตูล',92:'ตรัง',93:'พัทลุง',94:'ปัตตานี',95:'ยะลา',96:'นราธิวาส',S:'พัทยา'};
+ const TY=[[/Marine National Park/i,'อุทยานแห่งชาติทางทะเล'],[/National Park/i,'อุทยานแห่งชาติ'],[/Wildlife Sanctuary/i,'เขตรักษาพันธุ์สัตว์ป่า'],[/Non[- ]?Hunting Area/i,'เขตห้ามล่าสัตว์ป่า'],[/Forest Park/i,'วนอุทยาน'],[/Historical Park/i,'อุทยานประวัติศาสตร์'],[/Botanical Garden/i,'สวนพฤกษศาสตร์'],[/Arboretum/i,'สวนรุกขชาติ'],[/Ramsar|Wetland/i,'พื้นที่ชุ่มน้ำ'],[/Reservoir|Dam/i,'อ่างเก็บน้ำ/เขื่อน']];
+ const pv=s=>{const m=/TH-(\w+)/.exec(s||'');return m?(PV[m[1]]||''):''};
+ const th=n=>{for(const[r,t]of TY)if(r.test(n)){const b=n.replace(r,'').replace(/\s+/g,' ').trim();return t+' '+b}return n};
+ window.potaTh={pv,th};
+ const st=document.createElement('style');st.textContent='#pkpv{max-width:170px}';document.head.append(st);
+ const get=()=>{try{return(JSON.parse(localStorage.getItem('potaTH')||'null')||{}).p||null}catch(_){return null}};
+ const fill=()=>{const P=get(),dl=document.getElementById('pkdl'),sel=document.getElementById('pkpv');if(!P||!dl||!sel)return;const v=S.potapv||'';
+  dl.innerHTML=P.filter(p=>!v||p.s.split(',').some(x=>x.trim()==='TH-'+v)).map(p=>'<option value="'+p.r+'">'+th(p.n).replace(/[<&"]/g,'')+(pv(p.s)?' · '+pv(p.s):'')+'</option>').join('');
+  const n=v?P.filter(p=>p.s.split(',').some(x=>x.trim()==='TH-'+v)).length:P.length;sel.title=n+' แห่ง';const c=document.getElementById('pkcnt');if(c)c.textContent=n+' แห่ง'};
+ setInterval(()=>{if(S.mset!=='pota')return;const bx=document.getElementById('pkx'),ip=document.getElementById('mpk');if(!bx||!ip)return;
+  if(!document.getElementById('pkpv')){const P=get();const have=P?new Set(P.flatMap(p=>p.s.split(',').map(x=>x.trim().replace('TH-','')))):null;
+   const s=document.createElement('select');s.id='pkpv';s.title='กรองอุทยานตามจังหวัด';s.innerHTML='<option value="">ทุกจังหวัด</option>'+Object.entries(PV).filter(([k])=>!have||have.has(String(k))).sort((a,b)=>a[1].localeCompare(b[1],'th')).map(([k,t])=>'<option value="'+k+'"'+(String(S.potapv||'')===String(k)?' selected':'')+'>'+t+'</option>').join('');
+   s.onchange=()=>{S.potapv=s.value;save();fill();ip.value='';ip.focus();try{ip.showPicker&&ip.showPicker()}catch(_){}};
+   const c=document.createElement('span');c.id='pkcnt';c.className='lb';c.style.fontSize='12px';(ip.closest('label')||ip).before(s);s.after(c);fill()}
+  const n=document.getElementById('pkn'),P=get();if(n&&P&&S.park){const p=P.find(x=>x.r===S.park);if(p){const t=th(p.n)+(pv(p.s)?' · จ.'+pv(p.s):'');if(n.textContent!==t){n.textContent=t;n.title=p.n}}}
+  if(P&&!document.getElementById('pkdl').childElementCount)fill()},700)})();
 </script>
 </body>
 </html>
