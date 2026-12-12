@@ -5,7 +5,7 @@
 **เปิดใช้งาน:** https://e25ynh.github.io/HAM-LOG-HF/ · รุ่นเสียง VHF/UHF: [HLVhf = HAM LOG VHF](https://e25ynh.github.io/HAM-LOG-Vhf/)
 
 ## มีอะไรใหม่ใน V4.7 DEMO
-- หน้า CW: แท็บ DX Cluster (VE7CC / W3LPL / NC7J) ข้างแท็บสถานี CQ RBN · กรองโหมด CW/SSB/DIGI, เฉพาะย่านปัจจุบัน, เฉพาะ HS/E2 · กดสปอตแล้ววิทยุตั้งความถี่ และใช้เป็นคู่สถานี
+- หน้า CW: แท็บ DX Cluster (VE7CC / W3LPL / NC7J) ข้างแท็บสถานี CQ RBN · กรองโหมด CW/SSB/DIGI, เฉพาะย่านปัจจุบัน, เฉพาะ HS/E2 · ย่านและโหมดแยกสี · กดสปอตแล้ววิทยุตั้งความถี่ และใช้เป็นคู่สถานี
 - ตัวเชื่อม RBN รุ่น 1.5 (ต้องอัปเดตเพื่อใช้ DX Cluster: ตั้งค่า > RBN > ดาวน์โหลด)
 
 ## มีอะไรใหม่ใน V4.6 DEMO
