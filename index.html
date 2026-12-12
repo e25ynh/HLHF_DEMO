@@ -6355,6 +6355,7 @@ if(!/^HLVhf/.test(document.title))document.documentElement.classList.add('hlhf')
 
 /* CW page: macros use the full width; clear / copy / callsign chips become one row above them */
 #p1 .below{grid-template-columns:minmax(0,1fr)!important}
+#p1 .mht{flex-wrap:wrap}#p1 #tt{flex:1 1 120px;min-width:110px;max-width:420px}#p1 #side{width:18px!important;min-width:0!important;height:18px}#p1 .mspd{display:flex;flex-wrap:nowrap;gap:6px 12px;align-items:center;flex:0 0 auto}#p1 .mspd input[type=checkbox]{width:auto!important;flex:none}#p1 .mspd label{white-space:nowrap;width:auto!important}#p1 .mtxst{display:none!important}#p1 .mh2{flex-wrap:wrap;row-gap:8px}#p1 .mh2{justify-content:flex-start!important}#p1 .mh2 .mstn{flex:0 1 auto;margin-right:0;gap:12px;font-size:14px;padding:4px 12px}#p1 .mh2 .mstn b{font-size:17px}#p1 .mh2 .mhr .seg button{padding:4px 12px;min-height:34px}#p1 .mh2 .mstn .q{flex:0 1 auto}#p1 .mh2 .mhr{margin-left:auto;display:flex;gap:8px;flex-wrap:wrap}#p1 #mac{align-items:start}#p1 #mac>*{align-content:start}#wxslot{display:inline-flex;gap:6px;align-items:center;margin-left:auto}#wxslot .wxq{display:inline-flex;gap:6px}
 #p1 .below .side{display:flex;flex-wrap:wrap;gap:8px;align-items:flex-start}
 #p1 .below .side>.row{flex:none}
 #p1 #chips{flex-direction:row!important;flex-wrap:wrap!important;flex:1 1 300px}
@@ -7074,7 +7075,7 @@ function lcdFit(){const l=document.querySelector('#p1 .lcd2'),p=document.getElem
  const sh=inV?(p.closest('#p4')||document.scrollingElement):(l.closest('.pn.rt')||p),MIN=70;
  const set=h=>{l.style.setProperty('height',h+'px','important');l.style.setProperty('min-height',h+'px','important')};
  const old=l.offsetHeight;set(MIN);const st=sh.scrollTop;
- const cs=getComputedStyle(sh),bot=sh.getBoundingClientRect().bottom-parseFloat(cs.paddingBottom||0)-parseFloat(cs.borderBottomWidth||0);
+ const cs=getComputedStyle(sh),bot=Math.min(window.innerHeight-8,sh.getBoundingClientRect().bottom-parseFloat(cs.paddingBottom||0)-parseFloat(cs.borderBottomWidth||0));
  let mb=0;const walk=e=>{for(const c of e.children){if(c.offsetParent===null&&getComputedStyle(c).position!=='fixed')continue;mb=Math.max(mb,c.getBoundingClientRect().bottom)}};walk(sh);
  const free=bot-mb-6;let h=Math.round(Math.max(MIN,Math.min(420,MIN+free)));if(Math.abs(h-old)<4)h=old;set(h);sh.scrollTop=st}
 window.lcdFit=lcdFit;document.addEventListener('click',e=>{if(e.target.closest('#cwfold,.cmb,#vsfold,#nav button,#qmodes button,#vtabs button'))setTimeout(lcdFit,120)});addEventListener('resize',()=>setTimeout(lcdFit,50));})();</script>
@@ -7500,7 +7501,11 @@ return{find,conv,rom,attach,value}})();
 </script>
 <script>
 /* CW page: put Clear / Copy in the macro header row so the macros get the full width */
-(function(){const m=document.querySelector('#p1 .mh2 .mht'),c=document.getElementById('clr'),k=document.getElementById('cp');if(m&&c&&k){c.classList.add('sm');k.classList.add('sm');m.prepend(c,k);const r=document.querySelector('#p1 .below .side>.row');if(r&&!r.children.length)r.remove()}})();
+(function(){const m=document.querySelector('#p1 .mh2 .mht'),c=document.getElementById('clr'),k=document.getElementById('cp');if(m&&c&&k){c.classList.add('sm');k.classList.add('sm');m.prepend(c,k);const w=document.getElementById('txw'),sd=document.getElementById('side');const g=document.createElement('span');g.className='mspd';[w&&w.closest('label'),sd&&sd.closest('label'),document.getElementById('txstop')].forEach(x=>{if(x)g.append(x)});m.append(g);try{const L1=w.closest('label');L1.firstChild.nodeType===3&&(L1.firstChild.textContent='WPM ');L1.title='ความเร็วส่ง';const L2=sd.closest('label');L2.lastChild.nodeType===3&&(L2.lastChild.textContent=' โทน');L2.title='เสียงโทนขณะส่ง'}catch(_){}{const ts=document.getElementById('txst'),h=document.querySelector('#p1 .mh2');if(ts&&h){ts.classList.add('mtxst');h.append(ts)}}{const h=document.querySelector('#p1 .mh2'),mr=document.querySelector('#p1 .mhr'),tb=document.querySelector('#p1 .txbar'),mac=document.getElementById('mac');
+ if(h&&mr&&tb){const sl=document.createElement('span');sl.id='wxslot';mr.replaceWith(sl);h.append(mr);
+  const mv=()=>{const w=mac&&mac.querySelector('.wxq');if(w)sl.replaceChildren(w);else if(mac&&!/\bWX\b/.test(mac.textContent))sl.replaceChildren()};
+  if(mac)new MutationObserver(mv).observe(mac,{childList:true,subtree:true});mv()}}
+{const bl=document.querySelector('#p1 .below');if(bl&&window.ResizeObserver){let t=0,lh=0;new ResizeObserver(()=>{const h=bl.offsetHeight;if(Math.abs(h-lh)<3)return;lh=h;clearTimeout(t);t=setTimeout(()=>{try{lcdFit()}catch(_){}},60)}).observe(bl)}setTimeout(()=>{try{lcdFit()}catch(_){}},300)}const br=document.querySelector('#p1 .txbr');if(br)br.remove();const r=document.querySelector('#p1 .below .side>.row');if(r&&!r.children.length)r.remove()}})();
 </script>
 </body>
 </html>
