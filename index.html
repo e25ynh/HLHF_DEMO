@@ -7864,7 +7864,7 @@ vscan();})();
   if(P&&!document.getElementById('pkdl').childElementCount)fill()},700)})();
 </script>
 <style>
-#rhy{position:fixed;right:18px;bottom:18px;width:min(620px,92vw);z-index:60;background:#111a2b;border:1px solid #2f4266;border-radius:12px;padding:12px 14px;box-shadow:0 12px 40px #000b}#rhy[hidden]{display:none}#rhb.on{background:#1e3a5f}#rhy .rh{display:flex;gap:10px;align-items:center;flex-wrap:wrap}
+#rhy{position:fixed;right:18px;bottom:18px;width:min(620px,92vw);z-index:60;background:#111a2b;border:1px solid #2f4266;border-radius:12px;padding:12px 14px;box-shadow:0 12px 40px #000b}#rhy[hidden]{display:none}#rhb.on{background:#1e3a5f}#rhy .rh{cursor:move;user-select:none;touch-action:none;display:flex;gap:10px;align-items:center;flex-wrap:wrap}
 #rhy canvas{width:100%;height:120px;display:block;background:#070d18;border-radius:8px;margin-top:8px}
 #rhy .rg{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:8px;margin-top:8px}
 #rhy .rg div{background:#0c1424;border:1px solid #22304a;border-radius:8px;padding:6px 8px;text-align:center}
@@ -7882,9 +7882,15 @@ window.prKeyUp=function(src){oU.apply(this,arguments);if(down==null)return;const
 const on=()=>{const p=document.getElementById('prc');return p&&!p.hidden&&p.offsetParent!==null};
 /* panel */
 const mk=()=>{if(document.getElementById('rhb'))return;const at=document.getElementById('prskip');if(!at)return;const bt=document.createElement('button');bt.id='rhb';bt.type='button';bt.textContent='🎯 จังหวะ';bt.title='วิเคราะห์จังหวะการคีย์ของคุณ (สัดส่วนจุด/ขีด/ช่องว่าง)';at.after(bt);const d=document.createElement('div');d.id='rhy';d.hidden=true;bt.onclick=()=>{d.hidden=!d.hidden;bt.classList.toggle('on',!d.hidden)};
- d.innerHTML='<div class="rh"><b>🎯 จังหวะการคีย์</b><span class="mu">เคาะด้วยคีย์จริง / Paddle / Space แล้วหยุดมือ 1.5 วิ ระบบจะวิเคราะห์ให้</span><span class="sc" id="rhS">—</span><button class="sm" id="rhC">ล้าง</button><button class="sm" id="rhX" title="ปิด">✕</button></div>'+
+ d.innerHTML='<div class="rh"><b>⠿ 🎯 จังหวะการคีย์</b><span class="mu">เคาะด้วยคีย์จริง / Paddle / Space แล้วหยุดมือ 1.5 วิ ระบบจะวิเคราะห์ให้</span><span class="sc" id="rhS">—</span><button class="sm" id="rhC">ล้าง</button><button class="sm" id="rhX" title="ปิด">✕</button></div>'+
  '<canvas id="rhV" width="1200" height="240"></canvas><div class="rg" id="rhG"></div><ul id="rhT"><li class="mu">ยังไม่มีข้อมูล · ตั้งโหมดฝึกเป็น "ส่ง" แล้วลองเคาะ เช่น CQ CQ DE E25YNH</li></ul>';
- document.body.append(d);d.querySelector('#rhX').onclick=()=>{d.hidden=true;bt.classList.remove('on')};d.querySelector('#rhC').onclick=()=>{EV.length=0;paint(null)}};
+ document.body.append(d);drag(d);d.querySelector('#rhX').onclick=()=>{d.hidden=true;bt.classList.remove('on')};d.querySelector('#rhC').onclick=()=>{EV.length=0;paint(null)}};
+const drag=d=>{const h=d.querySelector('.rh');const put=(x,y)=>{x=Math.max(0,Math.min(innerWidth-80,x));y=Math.max(0,Math.min(innerHeight-40,y));d.style.left=x+'px';d.style.top=y+'px';d.style.right='auto';d.style.bottom='auto'};
+ if(S.rhpos)put(S.rhpos[0],S.rhpos[1]);
+ h.onpointerdown=e=>{if(e.target.closest('button'))return;e.preventDefault();const r=d.getBoundingClientRect(),ox=e.clientX-r.left,oy=e.clientY-r.top;h.setPointerCapture(e.pointerId);
+  h.onpointermove=m=>put(m.clientX-ox,m.clientY-oy);h.onpointerup=()=>{h.onpointermove=h.onpointerup=null;const q=d.getBoundingClientRect();S.rhpos=[Math.round(q.left),Math.round(q.top)];save()}};
+ h.ondblclick=e=>{if(e.target.closest('button'))return;delete S.rhpos;save();d.style.left=d.style.top='';d.style.right='18px';d.style.bottom='18px'};
+ h.title='ลากเพื่อย้าย · ดับเบิลคลิกเพื่อกลับมุมขวาล่าง'};
 setInterval(mk,1500);
 const med=a=>{const b=[...a].sort((x,y)=>x-y);return b.length?b[b.length>>1]:0},avg=a=>a.reduce((x,y)=>x+y,0)/(a.length||1),cv=a=>{const m=avg(a);return a.length>1?Math.sqrt(avg(a.map(x=>(x-m)**2)))/m:0};
 const split=v=>{const s=[...v].sort((a,b)=>a-b);let best=0,th=0;for(let i=1;i<s.length;i++){const g=s[i]/s[i-1];if(g>best){best=g;th=Math.sqrt(s[i]*s[i-1])}}if(best>1.6)return th;const u0=1200/(+PS().cfg.wpm||18);return med(s)<2*u0?1e9:1};
