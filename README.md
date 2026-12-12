@@ -1,8 +1,11 @@
-# HLHf = HAM LOG HF — V4.9 DEMO
+# HLHf = HAM LOG HF — V5.0 DEMO
 
 โปรแกรมบันทึก Log และช่วยปฏิบัติการวิทยุสมัครเล่น สำหรับนักวิทยุขั้นกลาง-สูง (HF · CW · VOICE · SATELLITE) ทำงานบนเบราว์เซอร์ (Chrome / Edge) ติดตั้งเป็นแอปบน Windows และ Mac ได้ ไม่ต้องติดตั้งโปรแกรมอื่นเพิ่ม ข้อมูลทั้งหมดเก็บในเครื่องของผู้ใช้เอง ไม่ได้อยู่บน GitHub หรือเซิร์ฟเวอร์ใด ๆ
 
 **เปิดใช้งาน:** https://e25ynh.github.io/HAM-LOG-HF/ · รุ่นเสียง VHF/UHF: [HLVhf = HAM LOG VHF](https://e25ynh.github.io/HAM-LOG-Vhf/)
+
+## มีอะไรใหม่ใน V5.0 DEMO
+- Contest (หน้า CW · ชุดมาโคร Contest): เตือน DUPE เมื่อคู่สถานีเคยติดต่อในย่านเดียวกันแล้ว · นับ QSO / ตัวคูณ (DXCC ต่อย่าน) / คะแนนโดยประมาณ · ปุ่ม "เริ่มรายการใหม่" · ส่งออก Cabrillo (.log) · ADIF มี CONTEST_ID / STX_STRING / SRX_STRING
 
 ## มีอะไรใหม่ใน V4.9 DEMO
 - ส่ง QSO ขึ้น LoTW ผ่านโปรแกรม TQSL ในเครื่อง (ตั้งค่า > LoTW · ปุ่ม "ส่งขึ้น LoTW" ที่ QSO ล่าสุด) · ส่งเฉพาะที่ยังไม่เคยส่ง · ตัวเชื่อม HLHf 2.7
