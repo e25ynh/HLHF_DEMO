@@ -1247,10 +1247,10 @@ function partner(){
  g=r=>{const a=[...qso.matchAll(r)];return a.length?a[a.length-1][1]:''};
  return{c,all,pend:!c&&sk.cand&&!sk.full?sk.cand:'',n:g(/\bNAME\s+([A-Z]{2,})/g),q:g(/\bQTH\s+([A-Z0-9]{2,})/g),r:g(/\bRST\s+([0-9][0-9N][0-9N])\b/g)||g(/\bUR\s+([0-9][0-9N][0-9N])\b/g)}}
 // ---- POTA / Contest macro sets ----
-const CTS={CQWW:['CQ WW','zone'],IARU:['IARU HF','itu'],WPX:['CQ WPX','nr'],ARRLDX:['ARRL DX','pwr'],CUST:['กำหนดเอง','cust']};
+const CTS={CQWW:['CQ WW DX','zone','CQ-WW'],WPX:['CQ WPX','nr','CQ-WPX'],IARU:['IARU HF Championship','itu','IARU-HF'],ARRLDX:['ARRL International DX','pwr','ARRL-DX'],WAE:['WAE DX (DARC)','nr','DARC-WAEDC'],AAC:['All Asian DX (JARL)','age','AADX'],JIDX:['JIDX','zone','JIDX'],RDXC:['Russian DX','nr','RDXC'],OCDX:['Oceania DX','nr','OCEANIA-DX'],SPDX:['SP DX','nr','SPDX'],HADX:['HA DX','nr','HA-DX'],CQ160:['CQ 160m','cust','CQ-160'],CUST:['กำหนดเอง','cust','']};
 const cutN=t=>S.ccut===false?t:String(t).replace(/9/g,'N').replace(/0/g,'T'),
  serial=()=>String(S.cser||1).padStart(3,'0'),
- cExch=()=>{const k=S.cnt||'CQWW',ty=(CTS[k]||CTS.CQWW)[1];return ty==='zone'?(S.czone||'26'):ty==='itu'?(S.citu||'49'):ty==='nr'?cutN(serial()):ty==='pwr'?(S.cpwr||'100'):(S.cx||'')},
+ cExch=()=>{const k=S.cnt||'CQWW',ty=(CTS[k]||CTS.CQWW)[1];return ty==='zone'?(S.czone||'26'):ty==='itu'?(S.citu||'49'):ty==='nr'?cutN(serial()):ty==='pwr'?(S.cpwr||'100'):ty==='age'?(S.cage||'50'):(S.cx||'')},
  potaToday=()=>{const d=utcNow().slice(0,10),pk=(S.park||'').toUpperCase();return LOG.filter(r=>r.d===d&&/\bPOTA ACTIVATOR\b/.test(r.cm||'')&&(!pk||(r.cm||'').includes(pk))).length},
  testRate=()=>{const t=Date.now()-36e5;return LOG.filter(r=>/\bCONTEST\b/.test(r.cm||'')&&Date.parse(r.d+'T'+(r.t||'00:00:00')+'Z')>t).length};
 function msetMac(ms,me,dx){const D=dx||'DXCALL',st=(S.pst||'').toUpperCase(),pk=(S.park||'').toUpperCase(),r5='5NN';
@@ -1263,12 +1263,12 @@ function msetBar(ms){const el=$('#msx');if(!el)return;if(ms==='qso'){if(el.inner
  const ae=document.activeElement;if(ae&&el.contains(ae)&&/INPUT|SELECT/.test(ae.tagName))return;const ip=(id,v,w,ph)=>`<input id="${id}" value="${String(v||'').replace(/"/g,'&quot;')}" placeholder="${ph||''}" style="width:${w}px" spellcheck="false" autocomplete="off">`;
  if(ms==='pota'){const n=potaToday();el.innerHTML=`<b class="msp">POTA</b><span class="seg" id="prole"><button data-r="act" class="${S.prole!=='hunt'?'pri':''}">Activator</button><button data-r="hunt" class="${S.prole==='hunt'?'pri':''}">Hunter</button></span><label class="inl">Park ${ip('mpk',S.park,110,'TH-0012')}</label><label class="inl">จังหวัด/รัฐ ${ip('mps',S.pst,60,'CB')}</label>`+(S.prole!=='hunt'?`<span class="msn">QSO วันนี้ <b class="${n>=10?'ok':''}">${n} / 10</b></span>`:'')}
  else{const k=S.cnt||'CQWW',ty=(CTS[k]||CTS.CQWW)[1];el.innerHTML=`<b class="mst">Contest</b><span class="seg" id="crole"><button data-r="run" class="${S.crole!=='sp'?'pri':''}" title="เราเรียก CQ TEST">Run (เรียก CQ)</button><button data-r="sp" class="${S.crole==='sp'?'pri':''}" title="เราหมุนหาแล้วตอบ CQ">S&amp;P (ตอบ CQ)</button></span><label class="inl">รายการ <select id="mct">${Object.entries(CTS).map(([a,[l]])=>`<option value="${a}"${a===k?' selected':''}>${l}</option>`).join('')}</select></label>`+
-  (ty==='zone'?`<label class="inl">CQ Zone ${ip('mcz',S.czone||'26',50)}</label>`:ty==='itu'?`<label class="inl">ITU Zone ${ip('mci',S.citu||'49',50)}</label>`:ty==='pwr'?`<label class="inl">กำลังส่ง ${ip('mcp',S.cpwr||'100',60)}</label>`:ty==='cust'?`<label class="inl">Exchange ${ip('mcx',S.cx,110,'เช่น 26 หรือ CB')}</label>`:'')+
+  (ty==='zone'?`<label class="inl">CQ Zone ${ip('mcz',S.czone||'26',50)}</label>`:ty==='itu'?`<label class="inl">ITU Zone ${ip('mci',S.citu||'49',50)}</label>`:ty==='pwr'?`<label class="inl">กำลังส่ง ${ip('mcp',S.cpwr||'100',60)}</label>`:ty==='age'?`<label class="inl">อายุ ${ip('mca',S.cage||'50',50)}</label>`:ty==='cust'?`<label class="inl">Exchange ${ip('mcx',S.cx,110,'เช่น 26 หรือ CB')}</label>`:'')+
   `<label class="inl">Serial ถัดไป ${ip('mcs',serial(),60)}</label><label class="inl"><input id="mcc" type="checkbox"${S.ccut===false?'':' checked'}> ตัวย่อตัวเลข (0→T 9→N)</label><label class="inl">รับ Exchange ${ip('mcr',S.crx,90,'ที่คู่สถานีส่งมา')}</label><span class="msn">Rate <b>${testRate()}/ชม.</b></span>`}
  const on=(id,f)=>{const e=$('#'+id);if(e)e.onchange=()=>{f(e);save();upd()}};
  el.querySelectorAll('#crole button').forEach(b=>b.onclick=()=>{S.crole=b.dataset.r;save();upd()});
  el.querySelectorAll('#prole button').forEach(b=>b.onclick=()=>{S.prole=b.dataset.r;save();upd()});
- on('mpk',e=>S.park=e.value.toUpperCase().trim());on('mps',e=>S.pst=e.value.toUpperCase().trim());on('mct',e=>S.cnt=e.value);on('mcz',e=>S.czone=e.value.trim());on('mci',e=>S.citu=e.value.trim());on('mcp',e=>S.cpwr=e.value.toUpperCase().trim());on('mcx',e=>S.cx=e.value.toUpperCase().trim());
+ on('mpk',e=>S.park=e.value.toUpperCase().trim());on('mps',e=>S.pst=e.value.toUpperCase().trim());on('mct',e=>S.cnt=e.value);on('mcz',e=>S.czone=e.value.trim());on('mci',e=>S.citu=e.value.trim());on('mcp',e=>S.cpwr=e.value.toUpperCase().trim());on('mca',e=>S.cage=e.value.trim());on('mcx',e=>S.cx=e.value.toUpperCase().trim());
  on('mcs',e=>S.cser=Math.max(1,parseInt(e.value,10)||1));on('mcc',e=>S.ccut=e.checked);on('mcr',e=>S.crx=e.value.toUpperCase().trim())}
 function msetLogged(){const ms=S.mset,r=LOG[LOG.length-1];if(!r||(ms!=='pota'&&ms!=='test'))return;
  if(ms==='pota'){const pk=(S.park||'').toUpperCase();r.cm=[r.cm,'POTA '+(S.prole==='hunt'?'HUNTER':'ACTIVATOR')+(pk?' '+pk:'')].filter(Boolean).join(' · ')}
@@ -2170,7 +2170,7 @@ function expAdif(){
  const n=v=>new TextEncoder().encode(v).length,f=(k,v)=>v?`<${k}:${n(v)}>${v}`:'',me=S.my||{},
   grid=/^[A-R]{2}[0-9]{2}([A-X]{2})?$/i.test(me.loc||'')?me.loc.toUpperCase():'',
   tm=t=>{const a=(t||'').replace(/:/g,'');return a.length===4?a+'00':a},
-  recs=rows.map(r=>[f('STATION_CALLSIGN',me.call),f('MY_GRIDSQUARE',grid),f('CALL',(r.c||'').trim()),f('QSO_DATE',(r.d||'').replace(/-/g,'')),f('TIME_ON',tm(r.t)),f('MODE',adifMode(r.m)),f('SUBMODE',adifSub(r.m)),f('PROP_MODE',r.pm==='SAT'?'SAT':((MD[mdKey(r.m)]||[])[3]||'')),f('SAT_NAME',/^ISS/i.test(r.sat||'')?'ARISS':r.sat),f('SAT_MODE',/^[A-Z]{2}$/i.test(r.satm||'')?r.satm[0].toUpperCase()+'/'+r.satm[1].toUpperCase():r.satm),f('FREQ_RX',r.frx),f('BAND_RX',r.brx),f('FREQ',r.f),f('BAND',r.b),f('RST_SENT',(r.rs||'').replace(/N/gi,'9')),f('RST_RCVD',(r.rr||'').replace(/N/gi,'9')),f('NAME',r.n),f('COUNTRY',r.co),f('QTH',r.q),f('GRIDSQUARE',(r.g||'').toUpperCase()),f('DXCC',r.dx),f('CONTEST_ID',r.ct?({CQWW:'CQ-WW-CW',IARU:'IARU-HF',WPX:'CQ-WPX-CW',ARRLDX:'ARRL-DX-CW'}[r.ct]||''):''),f('STX_STRING',r.stx),f('SRX_STRING',r.srx),f('COMMENT',r.cm||(r.r1?'D-STAR UR:'+(r.ur||'CQCQCQ')+' RPT1:'+r.r1+' RPT2:'+(r.r2||''):'')),f('APP_'+APPID()+'_UR',r.ur),f('APP_'+APPID()+'_RPT1',r.r1),f('APP_'+APPID()+'_RPT2',r.r2),'<EOR>'].filter(Boolean).join(' '));
+  recs=rows.map(r=>[f('STATION_CALLSIGN',me.call),f('MY_GRIDSQUARE',grid),f('CALL',(r.c||'').trim()),f('QSO_DATE',(r.d||'').replace(/-/g,'')),f('TIME_ON',tm(r.t)),f('MODE',adifMode(r.m)),f('SUBMODE',adifSub(r.m)),f('PROP_MODE',r.pm==='SAT'?'SAT':((MD[mdKey(r.m)]||[])[3]||'')),f('SAT_NAME',/^ISS/i.test(r.sat||'')?'ARISS':r.sat),f('SAT_MODE',/^[A-Z]{2}$/i.test(r.satm||'')?r.satm[0].toUpperCase()+'/'+r.satm[1].toUpperCase():r.satm),f('FREQ_RX',r.frx),f('BAND_RX',r.brx),f('FREQ',r.f),f('BAND',r.b),f('RST_SENT',(r.rs||'').replace(/N/gi,'9')),f('RST_RCVD',(r.rr||'').replace(/N/gi,'9')),f('NAME',r.n),f('COUNTRY',r.co),f('QTH',r.q),f('GRIDSQUARE',(r.g||'').toUpperCase()),f('DXCC',r.dx),f('CONTEST_ID',r.ct?(()=>{const b=(CTS[r.ct]||[])[2]||'',m=mdKey(r.m);return /^(CQ-WW|CQ-WPX|ARRL-DX|AADX|CQ-160)$/.test(b)?b+'-'+(m==='CW'?'CW':/SSB|USB|LSB|FM|AM/.test(m)?'SSB':'RTTY'):b})():''),f('STX_STRING',r.stx),f('SRX_STRING',r.srx),f('COMMENT',r.cm||(r.r1?'D-STAR UR:'+(r.ur||'CQCQCQ')+' RPT1:'+r.r1+' RPT2:'+(r.r2||''):'')),f('APP_'+APPID()+'_UR',r.ur),f('APP_'+APPID()+'_RPT1',r.r1),f('APP_'+APPID()+'_RPT2',r.r2),'<EOR>'].filter(Boolean).join(' '));
  dl(LOGPFX()+utcNow().slice(0,10).replace(/-/g,'')+'.adi','text/plain',(()=>{const ts=new Date().toISOString().replace(/[-:T]/g,'').slice(0,8)+' '+new Date().toISOString().slice(11,19).replace(/:/g,''),v=(typeof VER==='string'?VER:'1').split(' ')[0];return 'ADIF export from HLHf = HAM LOG HF\n<ADIF_VER:5>3.1.4 <PROGRAMID:4>HLHf <PROGRAMVERSION:'+v.length+'>'+v+' <CREATED_TIMESTAMP:15>'+ts+' <EOH>\n\n'})()+recs.join('\n')+'\n');
  const miss=rows.filter(r=>!r.f||!r.b).length;lmsg('ส่งออก ADIF '+rows.length+' รายการ'+(miss?'  ⚠ '+miss+' รายการยังไม่มีความถี่/ย่าน Log4OM อาจนำเข้าไม่ได้':''))}
 function expCsv(){
@@ -7628,14 +7628,24 @@ window.dxcOpen=()=>{if(S.dxcOn&&!ws)conn();draw()};setInterval(()=>{if(!box.hidd
   return ol.apply(this,arguments)};
  /* Cabrillo */
  const cab=()=>{const s=stats();if(!s.q){lmsg('ยังไม่มี QSO ในรายการแข่งนี้');return}const me=(S.my&&S.my.call||'').toUpperCase(),k=key();
-  const CID={CQWW:'CQ-WW-CW',IARU:'IARU-HF',WPX:'CQ-WPX-CW',ARRLDX:'ARRL-DX-CW',CUST:'CUSTOM'}[k]||k,pad=(v,n)=>String(v||'').padEnd(n).slice(0,n);
+  const mm=(()=>{const c={};s.Q.forEach(r=>{const m=mcl(r.m);c[m]=(c[m]||0)+1});return Object.keys(c).sort((a,b)=>c[b]-c[a])[0]||'CW'})(),base=(CTS[k]||[])[2]||k,CID=/^(CQ-WW|CQ-WPX|ARRL-DX|AADX|CQ-160)$/.test(base)?base+'-'+(mm==='PH'?'SSB':mm==='CW'?'CW':'RTTY'):base||'CUSTOM',pad=(v,n)=>String(v||'').padEnd(n).slice(0,n);
   const md=r=>{const m=mcl(r.m);return m==='CW'?'CW':m==='PH'?'PH':'RY'};
-  const L=['START-OF-LOG: 3.0','CREATED-BY: HLHf '+((typeof VER==='string'?VER:'').split(' ')[0]),'CONTEST: '+CID,'CALLSIGN: '+me,'CATEGORY-OPERATOR: SINGLE-OP','CATEGORY-BAND: ALL','CATEGORY-MODE: CW','CATEGORY-POWER: HIGH','CLAIMED-SCORE: '+s.s,'OPERATORS: '+me,'NAME: '+((S.my&&S.my.name)||''),'GRID-LOCATOR: '+((S.my&&S.my.loc)||'')];
+  const L=['START-OF-LOG: 3.0','CREATED-BY: HLHf '+((typeof VER==='string'?VER:'').split(' ')[0]),'CONTEST: '+CID,'CALLSIGN: '+me,'CATEGORY-OPERATOR: SINGLE-OP','CATEGORY-BAND: ALL','CATEGORY-MODE: '+(mm==='PH'?'SSB':mm==='CW'?'CW':'MIXED'),'CATEGORY-POWER: HIGH','CLAIMED-SCORE: '+s.s,'OPERATORS: '+me,'NAME: '+((S.my&&S.my.name)||''),'GRID-LOCATOR: '+((S.my&&S.my.loc)||'')];
   for(const r of s.Q){let f=parseFloat(r.f);f=isFinite(f)?Math.round(f>1000?f:f*1000):0;
    L.push('QSO: '+String(f).padStart(5)+' '+md(r)+' '+r.d+' '+(r.t||'').replace(/:/g,'').slice(0,4)+' '+pad(me,13)+' '+pad((r.rs||'599').replace(/N/gi,'9'),3)+' '+pad(r.stx||'',6)+' '+pad((r.c||'').toUpperCase(),13)+' '+pad((r.rr||'599').replace(/N/gi,'9'),3)+' '+pad(r.srx||'',6))}
   L.push('END-OF-LOG:');dl(me+'-'+CID+'-'+utcNow().slice(0,10).replace(/-/g,'')+'.log','text/plain',L.join('\r\n')+'\r\n');lmsg('ส่งออก Cabrillo '+s.q+' QSO')};
  const st=document.createElement('style');st.textContent='#msx .cdup{background:#dc2626;color:#fff;border-radius:6px;padding:2px 8px;font-size:13px}#msx .cok{color:#22c55e;font-size:13px}#cxs b{color:var(--ac)}';document.head.append(st);
  try{msetBar(S.mset)}catch(_){}})();
+</script>
+<script>
+/* Contest: Run / S&P + contest picker live in the macro toolbar row (right of RST) */
+(function(){const tb=document.querySelector('#p1 .txbar');if(!tb||typeof CTS==='undefined')return;
+ const sl=document.createElement('span');sl.id='ctslot';const ws=document.getElementById('wxslot');ws?ws.before(sl):tb.append(sl);
+ const st=document.createElement('style');st.textContent='#ctslot{display:none;gap:8px;align-items:center;margin-left:auto}#ctslot.on{display:inline-flex}#ctslot select{min-height:34px;max-width:230px}#ctslot .seg button{padding:4px 12px;min-height:34px}#msx #crole,#msx label:has(#mct){display:none!important}';document.head.append(st);
+ const draw=()=>{const on=S.mset==='test';sl.classList.toggle('on',on);if(!on)return;if(sl.contains(document.activeElement))return;const k=S.cnt||'CQWW';
+  sl.innerHTML='<span class="seg"><button data-r="run" class="'+(S.crole!=='sp'?'pri':'')+'" title="เราเรียก CQ TEST">Run</button><button data-r="sp" class="'+(S.crole==='sp'?'pri':'')+'" title="เราหมุนหาแล้วตอบ CQ">S&amp;P</button></span><select aria-label="รายการแข่ง" title="รายการแข่ง">'+Object.entries(CTS).map(([a,[l]])=>'<option value="'+a+'"'+(a===k?' selected':'')+'>'+l+'</option>').join('')+'</select>';
+  sl.querySelectorAll('button').forEach(b=>b.onclick=()=>{S.crole=b.dataset.r;save();upd();draw()});sl.querySelector('select').onchange=e=>{S.cnt=e.target.value;save();upd();draw()}};
+ document.addEventListener('click',e=>{if(e.target.closest('#mset button'))setTimeout(draw,80)});setInterval(draw,1500);draw()})();
 </script>
 </body>
 </html>

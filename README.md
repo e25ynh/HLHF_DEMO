@@ -5,7 +5,7 @@
 **เปิดใช้งาน:** https://e25ynh.github.io/HAM-LOG-HF/ · รุ่นเสียง VHF/UHF: [HLVhf = HAM LOG VHF](https://e25ynh.github.io/HAM-LOG-Vhf/)
 
 ## มีอะไรใหม่ใน V5.0 DEMO
-- Contest (หน้า CW · ชุดมาโคร Contest): เตือน DUPE เมื่อคู่สถานีเคยติดต่อในย่านเดียวกันแล้ว · นับ QSO / ตัวคูณ (DXCC ต่อย่าน) / คะแนนโดยประมาณ · ปุ่ม "เริ่มรายการใหม่" · ส่งออก Cabrillo (.log) · ADIF มี CONTEST_ID / STX_STRING / SRX_STRING
+- Contest (หน้า CW · ชุดมาโคร Contest): เตือน DUPE เมื่อคู่สถานีเคยติดต่อในย่านเดียวกันแล้ว · นับ QSO / ตัวคูณ (DXCC ต่อย่าน) / คะแนนโดยประมาณ · ปุ่ม "เริ่มรายการใหม่" · ส่งออก Cabrillo (.log) · ADIF มี CONTEST_ID / STX_STRING / SRX_STRING · รายการแข่ง 12 รายการ (CQ WW, WPX, IARU, ARRL DX, WAE, All Asian, JIDX, Russian DX, Oceania, SP DX, HA DX, CQ 160) + กำหนดเอง · ปุ่ม Run / S&P และตัวเลือกรายการ อยู่แถวเดียวกับ RST
 
 ## มีอะไรใหม่ใน V4.9 DEMO
 - ส่ง QSO ขึ้น LoTW ผ่านโปรแกรม TQSL ในเครื่อง (ตั้งค่า > LoTW · ปุ่ม "ส่งขึ้น LoTW" ที่ QSO ล่าสุด) · ส่งเฉพาะที่ยังไม่เคยส่ง · ตัวเชื่อม HLHf 2.7
