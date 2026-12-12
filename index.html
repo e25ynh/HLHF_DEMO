@@ -1019,7 +1019,7 @@ const R={};for(const k in M)R[M[k]]=k;
 let S={tone:700,auto:true,ch:'mix',dev:'',my:{},ps:[],cur:'',mode:'cq',gr:'',rs:'599',tt:'CQ CQ DE HS0ABC K'};
 try{Object.assign(S,JSON.parse(localStorage.getItem('cwc')||'{}'))}catch(e){}
 if(S.my&&S.my.wx==='RAIN')S.my.wx='RAINY';
-const VER='5.1 DEMO · 2026-12-13';
+const VER='5.2 DEMO · 2026-12-13';
 const save=()=>{try{localStorage.setItem('cwc',JSON.stringify(S))}catch(e){}};
 // ---- editions (รุ่น): Standard=VOICE · Plus=+CW · Pro=+DIGITAL · Ultimate=+SATELLITE ; unlocked by a signed key bound to the callsign ----
 const ED_PUB={"kty":"EC","x":"hkg1ObxqZdpiZk-OK94gIz_Dpkas1auP51b0hriWZDI","y":"uPCAm2i8pWxZ1l1G1659VyDVwU3OmZixiiDqeWo5VqU","crv":"P-256"};
@@ -1253,7 +1253,7 @@ const cutN=t=>S.ccut===false?t:String(t).replace(/9/g,'N').replace(/0/g,'T'),
  cExch=()=>{const k=S.cnt||'CQWW',ty=(CTS[k]||CTS.CQWW)[1];return ty==='zone'?(S.czone||'26'):ty==='itu'?(S.citu||'49'):ty==='nr'?cutN(serial()):ty==='pwr'?(S.cpwr||'100'):ty==='age'?(S.cage||'50'):(S.cx||'')},
  potaToday=()=>{const d=utcNow().slice(0,10),pk=(S.park||'').toUpperCase();return LOG.filter(r=>r.d===d&&/\bPOTA ACTIVATOR\b/.test(r.cm||'')&&(!pk||(r.cm||'').includes(pk))).length},
  testRate=()=>{const t=Date.now()-36e5;return LOG.filter(r=>/\bCONTEST\b/.test(r.cm||'')&&Date.parse(r.d+'T'+(r.t||'00:00:00')+'Z')>t).length};
-function msetMac(ms,me,dx){const D=dx||'DXCALL',st=(S.pst||'').toUpperCase(),pk=(S.park||'').toUpperCase(),r5='5NN';
+function msetMac(ms,me,dx){const D=dx||'DXCALL',st=(S.pst||'').toUpperCase().replace(/[^\x20-\x7E]/g,'').trim(),pk=(S.park||'').toUpperCase(),r5='5NN';
  if(ms==='pota'){if(S.prole==='hunt')return[['ตอบ Activator',`${me}`],['ส่งรายงานกลับ',`BK TU ${r5} ${r5}${st?' '+st+' '+st:''} BK`],['ปิด',`TU 73`],['ขอซ้ำ','AGN?'],['ถามเลขอุทยาน','PARK?'],['Callsign เรา',`${me}`]];
   return[['เรียก CQ POTA',`CQ POTA CQ POTA DE ${me} ${me}${pk?' '+pk:''} K`],['ส่งรายงาน',`${D} TU ${r5} ${r5}${st?' '+st+' '+st:''} BK`],['ปิด แล้วเรียกต่อ',`BK TU 73 ${me} POTA`],['ขอซ้ำ','AGN?'],['ถามใครเรียก','QRZ?'],['Callsign เรา',`${me}`]]}
  const ex=cExch();
@@ -7811,7 +7811,7 @@ vscan();})();
  const km=(a,b,c,d)=>{const R=6371,x=(c-a)*Math.PI/180,y=(d-b)*Math.PI/180,h=Math.sin(x/2)**2+Math.cos(a*Math.PI/180)*Math.cos(c*Math.PI/180)*Math.sin(y/2)**2;return 2*R*Math.asin(Math.sqrt(h))};
  const esc=t=>String(t||'').replace(/[&<>"]/g,x=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[x]));
  const st=document.createElement('style');st.textContent='#pkx{display:inline-flex;gap:8px;align-items:center;flex-wrap:wrap}#pkx .pkn{color:#86efac;font-size:13px;max-width:320px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}#pkx .pkw{color:#fbbf24;font-size:13px}#pkx .pkw:not(:empty){}#pkx:has(.pkw:not(:empty)) .pkn{display:none}';document.head.append(st);
- const setPk=p=>{S.park=p.r;if(/^TH-\d+$/.test(p.s)&&!S.pst)S.pst=p.s;save();const a=document.getElementById("mpk"),b=document.getElementById("mps");if(a)a.value=S.park;if(b)b.value=S.pst||"";try{upd()}catch(_){}};
+ const setPk=p=>{S.park=p.r;{const t=window.potaTh&&potaTh.pv(p);if(t)S.pst=t}save();const a=document.getElementById("mpk"),b=document.getElementById("mps");if(a)a.value=S.park;if(b)b.value=S.pst||"";try{upd()}catch(_){}};
  const nameOf=r=>{const p=PK&&PK.find(x=>x.r===r);return p?p.n:''};
  const paint=()=>{const el=document.getElementById('msx');if(!el||S.mset!=='pota')return;const ip=document.getElementById('mpk');if(!ip)return;
   if(!document.getElementById('pkdl')){const dl=document.createElement('datalist');dl.id='pkdl';document.body.append(dl)}
@@ -7850,7 +7850,7 @@ vscan();})();
   b=b.replace(/[-–]/g,' - ').replace(/\s+/g,' ').trim();const ws=b.split(' '),tr=ws.map(w=>w==='-'?'-':W[w.toLowerCase()]);const all=tr.every(Boolean);
   const nm=all?tr.join('').replace(/-/g,' - '):b;return(t+(all?'':' ')+nm).trim()};
  window.potaTh={pv,th,pk};
- const st=document.createElement('style');st.textContent='#pkpv{width:112px;min-width:112px;flex:none;padding-left:8px;padding-right:22px}#msx{flex-wrap:nowrap!important;gap:8px!important;overflow-x:auto}#msx #mpk{width:96px!important}#msx #mps{width:64px!important}#pkx .pkn{max-width:210px!important;cursor:pointer}#pkx{flex-wrap:nowrap!important;min-width:0}#pkx .pkw{max-width:200px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}#pkx .pkw:not(:empty)~*,#pkx .pkw:not(:empty){}#msx>*{flex-shrink:0}#msx #pkx{flex-shrink:1}#pkcnt{white-space:nowrap}#msx label.inl{white-space:nowrap}';document.head.append(st);
+ const st=document.createElement('style');st.textContent='#pkpv{width:112px;min-width:112px;flex:none;padding-left:8px;padding-right:22px}#msx{flex-wrap:nowrap!important;gap:8px!important;overflow-x:auto}#msx #mpk{width:96px!important}#msx #mps{width:110px!important}#pkx .pkn{max-width:210px!important;cursor:pointer}#pkx{flex-wrap:nowrap!important;min-width:0}#pkx .pkw{max-width:200px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}#pkx .pkw:not(:empty)~*,#pkx .pkw:not(:empty){}#msx>*{flex-shrink:0}#msx #pkx{flex-shrink:1}#pkcnt{white-space:nowrap}#msx label.inl{white-space:nowrap}';document.head.append(st);
  let GC=null,GK='';const get=()=>{try{const r=localStorage.getItem('potaTH')||'';if(r!==GK){GK=r;GC=(JSON.parse(r||'null')||{}).p||null}return GC}catch(_){return null}};
  const fill=()=>{const P=get(),dl=document.getElementById('pkdl'),sel=document.getElementById('pkpv');if(!P||!dl||!sel)return;const v=S.potapv||'';
   dl.innerHTML=P.filter(p=>!v||pk(p)===String(v)).map(p=>'<option value="'+p.r+'">'+th(p.n,p.r).replace(/[<&"]/g,'')+(pv(p)?' · '+pv(p):'')+'</option>').join('');
@@ -7862,6 +7862,67 @@ vscan();})();
    const c=document.createElement('span');c.id='pkcnt';c.className='lb';c.style.fontSize='12px';(ip.closest('label')||ip).before(s);s.after(c);fill()}
   const n=document.getElementById('pkn'),P=get();if(n&&P&&S.park){const p=P.find(x=>x.r===S.park);if(p){const t=th(p.n,p.r)+(pv(p)?' · จ.'+pv(p):'');if(n.textContent!==t){n.textContent=t;n.title=p.n+' · คลิกเพื่อแก้ชื่อภาษาไทย'}if(!n.onclick)n.onclick=()=>{const q=P.find(x=>x.r===S.park);if(!q)return;const v=prompt('ชื่อภาษาไทยของ '+q.r+' ('+q.n+')',th(q.n,q.r));if(v==null)return;if(v.trim())ow()[q.r]=v.trim();else delete ow()[q.r];save();n.textContent='';fill()}}}
   if(P&&!document.getElementById('pkdl').childElementCount)fill()},700)})();
+</script>
+<style>
+#rhy{position:fixed;right:18px;bottom:18px;width:min(620px,92vw);z-index:60;background:#111a2b;border:1px solid #2f4266;border-radius:12px;padding:12px 14px;box-shadow:0 12px 40px #000b}#rhy[hidden]{display:none}#rhb.on{background:#1e3a5f}#rhy .rh{display:flex;gap:10px;align-items:center;flex-wrap:wrap}
+#rhy canvas{width:100%;height:120px;display:block;background:#070d18;border-radius:8px;margin-top:8px}
+#rhy .rg{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:8px;margin-top:8px}
+#rhy .rg div{background:#0c1424;border:1px solid #22304a;border-radius:8px;padding:6px 8px;text-align:center}
+#rhy .rg b{display:block;font:700 18px 'IBM Plex Mono',monospace}#rhy .rg small{color:#8a99b0;font-size:11px}
+#rhy .g{color:#22c55e}#rhy .y{color:#fbbf24}#rhy .r{color:#f87171}
+#rhy .sc{font:700 26px system-ui;margin-left:auto}#rhy ul{margin:8px 0 0;padding-left:18px;font-size:13px;line-height:1.6}
+</style>
+<script>
+/* CW rhythm trainer: records real key-down/up (USB adapter, paddle keyer, audio tone, Space, on-screen key), measures dit / dah / gaps vs the 1:3 / 1:3:7 standard */
+(function(){if(typeof prKeyDown!=='function'||typeof prKeyUp!=='function')return;
+const EV=[];let down=null,own=false,idle=0;
+const oD=prKeyDown,oU=prKeyUp;
+window.prKeyDown=function(src){const was=PK.dn;oD.apply(this,arguments);if(down)return;down=performance.now();own=!PK.dn&&!was&&on();if(own)prKeySnd(true);clearTimeout(idle)};
+window.prKeyUp=function(src){oU.apply(this,arguments);if(down==null)return;const t=performance.now();if(t-down>12)EV.push([down,t]);if(own)prKeySnd(false);own=false;down=null;clearTimeout(idle);idle=setTimeout(analyze,1600)};
+const on=()=>{const p=document.getElementById('prc');return p&&!p.hidden&&p.offsetParent!==null};
+/* panel */
+const mk=()=>{if(document.getElementById('rhb'))return;const at=document.getElementById('prskip');if(!at)return;const bt=document.createElement('button');bt.id='rhb';bt.type='button';bt.textContent='🎯 จังหวะ';bt.title='วิเคราะห์จังหวะการคีย์ของคุณ (สัดส่วนจุด/ขีด/ช่องว่าง)';at.after(bt);const d=document.createElement('div');d.id='rhy';d.hidden=true;bt.onclick=()=>{d.hidden=!d.hidden;bt.classList.toggle('on',!d.hidden)};
+ d.innerHTML='<div class="rh"><b>🎯 จังหวะการคีย์</b><span class="mu">เคาะด้วยคีย์จริง / Paddle / Space แล้วหยุดมือ 1.5 วิ ระบบจะวิเคราะห์ให้</span><span class="sc" id="rhS">—</span><button class="sm" id="rhC">ล้าง</button><button class="sm" id="rhX" title="ปิด">✕</button></div>'+
+ '<canvas id="rhV" width="1200" height="240"></canvas><div class="rg" id="rhG"></div><ul id="rhT"><li class="mu">ยังไม่มีข้อมูล · ตั้งโหมดฝึกเป็น "ส่ง" แล้วลองเคาะ เช่น CQ CQ DE E25YNH</li></ul>';
+ document.body.append(d);d.querySelector('#rhX').onclick=()=>{d.hidden=true;bt.classList.remove('on')};d.querySelector('#rhC').onclick=()=>{EV.length=0;paint(null)}};
+setInterval(mk,1500);
+const med=a=>{const b=[...a].sort((x,y)=>x-y);return b.length?b[b.length>>1]:0},avg=a=>a.reduce((x,y)=>x+y,0)/(a.length||1),cv=a=>{const m=avg(a);return a.length>1?Math.sqrt(avg(a.map(x=>(x-m)**2)))/m:0};
+const split=v=>{const s=[...v].sort((a,b)=>a-b);let best=0,th=0;for(let i=1;i<s.length;i++){const g=s[i]/s[i-1];if(g>best){best=g;th=Math.sqrt(s[i]*s[i-1])}}if(best>1.6)return th;const u0=1200/(+PS().cfg.wpm||18);return med(s)<2*u0?1e9:1};
+let last=null;
+function analyze(){if(EV.length<3)return;const E=EV.slice(-120),L=E.map(e=>e[1]-e[0]);
+ const th=split(L);const dit=L.filter(x=>x<th),dah=L.filter(x=>x>=th);
+ const u=dit.length?med(dit):med(dah)/3;const G=[];for(let i=1;i<E.length;i++)G.push(E[i][0]-E[i-1][1]);
+ const gE=G.filter(g=>g<2*u),gC=G.filter(g=>g>=2*u&&g<5*u),gW=G.filter(g=>g>=5*u&&g<15*u);
+ const r={u,wpm:1200/u,dah:dah.length?med(dah)/u:null,ge:gE.length?med(gE)/u:null,gc:gC.length?med(gC)/u:null,gw:gW.length?med(gW)/u:null,cd:cv(dit),ca:cv(dah),E,th};
+ const err=(v,t)=>v==null?0:Math.abs(v-t)/t;let sc=100-120*(.35*err(r.dah,3)+.2*err(r.ge,1)+.25*err(r.gc,3)+.2*err(r.gw,7))-40*Math.min(1,(r.cd+r.ca)/2/0.35);
+ r.sc=Math.max(0,Math.round(sc));last=r;paint(r);const d=document.getElementById('rhy');if(d&&d.hidden&&on()){d.hidden=false;const b=document.getElementById('rhb');b&&b.classList.add('on')}}
+function paint(r){const S_=document.getElementById('rhS'),G=document.getElementById('rhG'),T=document.getElementById('rhT'),cv_=document.getElementById('rhV');if(!G)return;
+ const c=cv_.getContext('2d');c.clearRect(0,0,cv_.width,cv_.height);
+ if(!r){S_.textContent='—';G.innerHTML='';T.innerHTML='<li class="mu">ล้างแล้ว · เคาะใหม่ได้เลย</li>';return}
+ const cl=(v,t,tol)=>v==null?'':Math.abs(v-t)/t<=tol?'g':Math.abs(v-t)/t<=tol*2?'y':'r',f=v=>v==null?'—':v.toFixed(1);
+ const tw=+(PS().cfg.wpm||18);
+ G.innerHTML='<div><b>'+Math.round(r.wpm)+'</b><small>WPM ที่เคาะจริง (ตั้งไว้ '+tw+')</small></div>'+
+  '<div><b class="'+cl(r.dah,3,.12)+'">'+f(r.dah)+'</b><small>ขีด : จุด (ควร 3)</small></div>'+
+  '<div><b class="'+cl(r.ge,1,.2)+'">'+f(r.ge)+'</b><small>ช่องในตัวอักษร (ควร 1)</small></div>'+
+  '<div><b class="'+cl(r.gc,3,.15)+'">'+f(r.gc)+'</b><small>ช่องระหว่างตัวอักษร (ควร 3)</small></div>'+
+  '<div><b class="'+cl(r.gw,7,.15)+'">'+f(r.gw)+'</b><small>ช่องระหว่างคำ (ควร 7)</small></div>';
+ S_.textContent=r.sc+' / 100';S_.className='sc '+(r.sc>=85?'g':r.sc>=65?'y':'r');
+ const tip=[];if(r.dah!=null){if(r.dah<2.6)tip.push('ขีดสั้นไป ('+f(r.dah)+' เท่าของจุด) · กดขีดค้างนานขึ้น นับในใจ "หนึ่ง-สอง-สาม"');else if(r.dah>3.5)tip.push('ขีดยาวไป ('+f(r.dah)+' เท่า) · ปล่อยมือเร็วขึ้น');}
+ if(r.ge!=null){if(r.ge<.7)tip.push('ช่องระหว่างจุด/ขีดในตัวอักษรสั้นไป เสียงจะติดกัน');else if(r.ge>1.5)tip.push('เว้นระหว่างจุด/ขีดนานไป ตัวอักษรอาจแตกเป็นสองตัว (เช่น A กลายเป็น E T)')}
+ if(r.gc!=null){if(r.gc<2.5)tip.push('เว้นระหว่างตัวอักษรน้อยไป ตัวอักษรจะชนกัน (เช่น TA กลายเป็น K)');else if(r.gc>4)tip.push('เว้นระหว่างตัวอักษรนานไป · เว้นแค่ 3 จุด')}
+ else tip.push('ยังไม่พบช่องระหว่างตัวอักษร · ลองเคาะเป็นคำ เช่น CQ หรือ TEST');
+ if(r.gw!=null){if(r.gw<5.5)tip.push('เว้นระหว่างคำน้อยไป คำจะติดกัน');else if(r.gw>9)tip.push('เว้นระหว่างคำนานไป')}
+ if(r.cd>.2)tip.push('ความยาวจุดไม่สม่ำเสมอ (ต่างกัน '+Math.round(r.cd*100)+'%) · ลองช้าลงแล้วรักษาจังหวะ');if(r.ca>.2)tip.push('ความยาวขีดไม่สม่ำเสมอ (ต่างกัน '+Math.round(r.ca*100)+'%)');
+ if(Math.abs(r.wpm-tw)/tw>.2)tip.push('ความเร็วจริง '+Math.round(r.wpm)+' WPM ต่างจากที่ตั้งไว้ '+tw+' WPM');
+ T.innerHTML=(tip.length?tip:['จังหวะดีมาก ✓ สัดส่วนตรงมาตรฐาน']).map(t=>'<li>'+t+'</li>').join('');
+ /* timeline: your keying (top) vs ideal at your speed (bottom) */
+ const E=r.E.slice(-40),t0=E[0][0],u=r.u,W=cv_.width,H=cv_.height;
+ const ideal=[];let t=0,prev=null;for(const[a,b]of E){if(prev!=null){const g=a-prev;t+=(g<2*u?1:g<5*u?3:7)*u}const d=(b-a)<r.th?u:3*u;ideal.push([t,t+d]);t+=d;prev=b}
+ const span=Math.max(E[E.length-1][1]-t0,t)*1.02,x=v=>v/span*W;
+ c.fillStyle='#8a99b0';c.font='20px system-ui';c.fillText('ที่คุณเคาะ',8,26);c.fillText('จังหวะมาตรฐาน (ที่ความเร็วเดียวกัน)',8,146);
+ E.forEach(([a,b],i)=>{const d=b-a,ok=d<r.th?Math.abs(d/u-1)<.3:Math.abs(d/u-3)<.45;c.fillStyle=ok?'#4b8df8':'#f59e0b';c.fillRect(x(a-t0),40,Math.max(2,x(b-a)),56)});
+ c.fillStyle='#22c55e';ideal.forEach(([a,b])=>c.fillRect(x(a),160,Math.max(2,x(b-a)),56))}
+})();
 </script>
 </body>
 </html>
