@@ -773,7 +773,8 @@ import asyncio, base64, hashlib, json, os, re, struct, sys, urllib.error, urllib
 
 RBN_HOST = 'telnet.reversebeacon.net'
 RBN_PORT = 7000          # 7000 = CW/RTTY, 7001 = FT8/FT4 and other digital modes
-VERSION = '1.4'          # the page compares this with the version it expects
+VERSION = '1.5'          # the page compares this with the version it expects
+DXC = {'ve7cc': ('dxc.ve7cc.net', 23), 'w3lpl': ('w3lpl.net', 7373), 'nc7j': ('dxc.nc7j.com', 7373)}   # DX clusters the page may ask for (fixed list, nothing else)
 GUID = '258EAFA5-E914-47DA-95CA-C5AB0DC85B11'
 PORT = 7373
 VER_H = os.environ.get('RBN_VER_H', 'a92929')   # the website's own version hash; it answers error 888 (with the current hash) when it is stale
@@ -850,13 +851,17 @@ async def handle(r, w):
         await send({'t': 'v', 'v': VERSION})
         # first message from the page: {"call": "E25YNH"}
         op, d = await asyncio.wait_for(read_frame(r), 15)
-        call = str(json.loads(d.decode()).get('call', '')).upper().strip()
+        first = json.loads(d.decode())
+        call = str(first.get('call', '')).upper().strip()
         if not re.fullmatch(r'[A-Z0-9/]{3,14}', call):
             await send({'t': 'st', 'm': 'bad callsign'})
             return
-        await send({'t': 'st', 'm': 'connecting to %s:%d ...' % (RBN_HOST, RBN_PORT)})
+        host, port = RBN_HOST, RBN_PORT
+        if first.get('dxc') in DXC:          # DX cluster instead of RBN (same telnet login: just the callsign)
+            host, port = DXC[first['dxc']]
+        await send({'t': 'st', 'm': 'connecting to %s:%d ...' % (host, port)})
         try:
-            tr, tw = await asyncio.wait_for(asyncio.open_connection(RBN_HOST, RBN_PORT), 15)
+            tr, tw = await asyncio.wait_for(asyncio.open_connection(host, port), 15)
         except Exception as e:
             await send({'t': 'st', 'm': 'cannot reach RBN: %s' % e})
             return
@@ -878,7 +883,7 @@ async def handle(r, w):
                     await send({'t': 'st', 'm': 'RBN closed the connection'})
                     return
                 buf += clean(chunk)
-                if not sent and re.search(r'enter your call', buf, re.I):
+                if not sent and re.search(r'enter your call|login:|your call|callsign', buf, re.I):
                     tw.write((call + '\r\n').encode())
                     sent = True
                     await send({'t': 'st', 'm': 'logged in as ' + call})
@@ -1014,7 +1019,7 @@ const R={};for(const k in M)R[M[k]]=k;
 let S={tone:700,auto:true,ch:'mix',dev:'',my:{},ps:[],cur:'',mode:'cq',gr:'',rs:'599',tt:'CQ CQ DE HS0ABC K'};
 try{Object.assign(S,JSON.parse(localStorage.getItem('cwc')||'{}'))}catch(e){}
 if(S.my&&S.my.wx==='RAIN')S.my.wx='RAINY';
-const VER='4.6 DEMO · 2026-12-12';
+const VER='4.7 DEMO · 2026-12-12';
 const save=()=>{try{localStorage.setItem('cwc',JSON.stringify(S))}catch(e){}};
 // ---- editions (รุ่น): Standard=VOICE · Plus=+CW · Pro=+DIGITAL · Ultimate=+SATELLITE ; unlocked by a signed key bound to the callsign ----
 const ED_PUB={"kty":"EC","x":"hkg1ObxqZdpiZk-OK94gIz_Dpkas1auP51b0hriWZDI","y":"uPCAm2i8pWxZ1l1G1659VyDVwU3OmZixiiDqeWo5VqU","crv":"P-256"};
@@ -7012,13 +7017,13 @@ function draw(){keep();const s=st(),L=live(),on=(k,v,c)=>{const b=box.querySelec
 setInterval(draw,300);draw()})();
 </script><script id="monjs">(()=>{const $q=s=>document.querySelector(s),rbl=$q('#rbl'),hfc=$q('#hfc');if(!rbl||!hfc)return;
 const pn=rbl.parentNode,h2=[...pn.querySelectorAll('h2')].find(e=>/สถานีที่กำลัง CQ/.test(e.textContent));if(!h2)return;
-const tb=document.createElement('div');tb.className='mtab';tb.innerHTML='<button data-t="cq">สถานี CQ <span class="mu">RBN</span></button><button data-t="hf">HF Conditions</button>';
-const cq=document.createElement('div');cq.id='mcq';const hf=document.createElement('div');hf.id='mhf';
-h2.before(tb);tb.after(cq);cq.after(hf);
+const tb=document.createElement('div');tb.className='mtab';tb.innerHTML='<button data-t="cq">สถานี CQ <span class="mu">RBN</span></button><button data-t="dx">DX Cluster</button><button data-t="hf">HF Conditions</button>';
+const cq=document.createElement('div');cq.id='mcq';const hf=document.createElement('div');hf.id='mhf';const dx=document.createElement('div');dx.id='mdx';
+h2.before(tb);tb.after(cq);cq.after(dx);dx.after(hf);
 const items=[$q('#rbth')&&$q('#rbth').parentNode,$q('#rbfb'),$q('#rbst2'),$q('#rbal2'),rbl,$q('#rbme')].filter(Boolean);items.forEach(e=>cq.append(e));h2.remove();
 hf.append(hfc);
 let cur='cq';try{cur=localStorage.getItem('montab')||'cq'}catch(_){}
-const show=t=>{cur=t;cq.hidden=t!=='cq';hf.hidden=t!=='hf';tb.querySelectorAll('button').forEach(b=>b.classList.toggle('on',b.dataset.t===t));try{localStorage.setItem('montab',t)}catch(_){}if(t==='hf'){try{hfLoad()}catch(_){}}};
+const show=t=>{cur=t;cq.hidden=t!=='cq';hf.hidden=t!=='hf';dx.hidden=t!=='dx';if(t==='dx'&&window.dxcOpen)dxcOpen();tb.querySelectorAll('button').forEach(b=>b.classList.toggle('on',b.dataset.t===t));try{localStorage.setItem('montab',t)}catch(_){}if(t==='hf'){try{hfLoad()}catch(_){}}};
 tb.onclick=e=>{const b=e.target.closest('button');if(b)show(b.dataset.t)};show(cur)})();
 </script><script id="autojs">try{if(!localStorage.getItem('autoTone2')){S.auto=true;save();localStorage.setItem('autoTone2','1')}const a=document.querySelector('#auto');if(a)a.checked=!!S.auto}catch(_){}</script><script id="focjs">(()=>{const p1=document.querySelector('#p1'),sc=document.querySelector('#cwscr');if(!p1||!sc)return;
 const f=document.createElement('div');f.className='fbar';f.innerHTML='<span class="mu">โฟกัส DECODE</span><b id="fbf">--</b><span id="fbm" class="mu"></span><span class="sp"></span><button id="fbt" class="sm">แสดงหน้าวิทยุ ▾</button>';p1.prepend(f);
@@ -7506,6 +7511,46 @@ return{find,conv,rom,attach,value}})();
   const mv=()=>{const w=mac&&mac.querySelector('.wxq');if(w)sl.replaceChildren(w);else if(mac&&!/\bWX\b/.test(mac.textContent))sl.replaceChildren()};
   if(mac)new MutationObserver(mv).observe(mac,{childList:true,subtree:true});mv()}}
 {const bl=document.querySelector('#p1 .below');if(bl&&window.ResizeObserver){let t=0,lh=0;new ResizeObserver(()=>{const h=bl.offsetHeight;if(Math.abs(h-lh)<3)return;lh=h;clearTimeout(t);t=setTimeout(()=>{try{lcdFit()}catch(_){}},60)}).observe(bl)}setTimeout(()=>{try{lcdFit()}catch(_){}},300)}const br=document.querySelector('#p1 .txbr');if(br)br.remove();const r=document.querySelector('#p1 .below .side>.row');if(r&&!r.children.length)r.remove()}})();
+</script>
+<script>
+/* DX Cluster tab (CW page monitor): telnet DX cluster through the RBN bridge (ws://localhost:7373, bridge 1.5+); click a spot to tune */
+(function(){const box=document.getElementById('mdx');if(!box)return;
+const esc=t=>String(t==null?'':t).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const CL=[['ve7cc','VE7CC (dxc.ve7cc.net)'],['w3lpl','W3LPL (w3lpl.net)'],['nc7j','NC7J (dxc.nc7j.com)']];
+box.innerHTML='<div class="dxh"><select id="dxcs" aria-label="DX Cluster">'+CL.map(([k,l])=>'<option value="'+k+'">'+l+'</option>').join('')+'</select><button id="dxcb" class="sm pri">เชื่อมต่อ</button><span id="dxst" class="mu"></span></div>'+
+ '<div class="dxf"><div class="seg" id="dxfm"><button data-m="">ทุกโหมด</button><button data-m="CW">CW</button><button data-m="SSB">SSB</button><button data-m="DIG">DIGI</button></div><label class="inl"><input type="checkbox" id="dxcb2"> เฉพาะย่านปัจจุบัน</label><label class="inl"><input type="checkbox" id="dxth"> เฉพาะ HS/E2</label></div>'+
+ '<div id="dxl" class="dxl"></div>';
+const st=document.createElement('style');st.textContent='#mdx .dxh,#mdx .dxf{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin:6px 0}#mdx .dxh select{min-height:34px}#mdx .dxl{border:1px solid var(--ln);border-radius:10px;overflow:hidden}#mdx .dxr{display:grid;grid-template-columns:38px 34px 58px minmax(86px,1.2fr) minmax(0,1fr);gap:6px;align-items:center;padding:6px 10px;border-bottom:1px solid var(--ln);font-size:13px;cursor:pointer}#mdx .dxr:hover{background:var(--rs)}#mdx .dxr.h{cursor:default;font-size:11.5px;color:var(--mu);background:var(--rs)}#mdx .dxr span{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}#mdx .dxr .c{font-family:ui-monospace,Menlo,Consolas,monospace;font-weight:700;color:var(--ac)}#mdx .dxr .th{color:#22c55e}#mdx .dxr .md{font-size:10.5px;font-style:normal;border:1px solid var(--ln);border-radius:5px;padding:0 4px;color:var(--mu)}#mdx .dxh select{flex:1 1 160px}';document.head.append(st);
+const $=id=>document.getElementById(id);let ws=null,want=false,T=0,SP=[];
+try{SP=JSON.parse(localStorage.getItem('dxsp')||'[]').filter(x=>Date.now()-x.at<3*36e5)}catch(_){}
+$('dxcs').value=S.dxc||'ve7cc';const fm=()=>S.dxm||'';
+const say=t=>{$('dxst').textContent=t};
+const modeOf=(f,cm)=>{const c=(cm||'').toUpperCase();if(/FT8|FT4|JT65|RTTY|PSK|DIGI|FT-8/.test(c))return'DIG';if(/\bCW\b|WPM/.test(c))return'CW';if(/SSB|USB|LSB|\bPH\b/.test(c))return'SSB';
+ const k=f;const seg=[[1800,1840,'CW'],[3500,3570,'CW'],[3570,3600,'DIG'],[7000,7040,'CW'],[7040,7060,'DIG'],[10100,10130,'CW'],[10130,10150,'DIG'],[14000,14070,'CW'],[14070,14100,'DIG'],[18068,18095,'CW'],[18095,18110,'DIG'],[21000,21070,'CW'],[21070,21150,'DIG'],[24890,24915,'CW'],[24915,24930,'DIG'],[28000,28070,'CW'],[28070,28190,'DIG'],[50000,50100,'CW'],[50300,50350,'DIG']];
+ for(const[a,b,m]of seg)if(k>=a&&k<b)return m;return'SSB'};
+const RE=/^DX de\s+([A-Z0-9\/#\-]+):?\s+(\d+(?:\.\d+)?)\s+([A-Z0-9\/]+)\s+(.*?)\s*(\d{4})Z/i;
+const add=l=>{const m=RE.exec(l);if(!m)return;const f=parseFloat(m[2]),c=m[3].toUpperCase(),o={sp:m[1].replace(/-#?$/,'').toUpperCase(),f,c,cm:m[4].trim(),z:m[5].slice(0,2)+':'+m[5].slice(2),b:bandOf(f/1000)||'',md:modeOf(f,m[4]),at:Date.now()};
+ SP=SP.filter(x=>!(x.c===c&&Math.abs(x.f-f)<1.5));SP.unshift(o);SP=SP.slice(0,150);try{localStorage.setItem('dxsp',JSON.stringify(SP.slice(0,80)))}catch(_){}draw()};
+const draw=()=>{if(box.hidden&&SP.length)return;const cb=bandOf(parseFloat(curFreq()))||'',onlyB=$('dxcb2').checked,th=$('dxth').checked,md=fm();
+ document.querySelectorAll('#dxfm button').forEach(b=>b.classList.toggle('on',b.dataset.m===md));
+ const L=SP.filter(x=>(!onlyB||!cb||x.b===cb)&&(!md||x.md===md)&&(!th||/^(HS|E2)/.test(x.c))).slice(0,40);
+ $('dxl').innerHTML='<div class="dxr h"><span>UTC</span><span>ย่าน</span><span>kHz</span><span>DX</span><span>หมายเหตุ</span></div>'+(L.length?L.map((x,i)=>'<div class="dxr" data-i="'+SP.indexOf(x)+'" title="สปอตโดย '+esc(x.sp)+' · กดเพื่อตั้งความถี่ '+x.f.toFixed(1)+' kHz และใช้ '+esc(x.c)+' เป็นคู่สถานี"><span class="mu">'+esc(x.z)+'</span><span>'+esc(x.b)+'</span><span>'+x.f.toFixed(1)+'</span><span class="c'+(/^(HS|E2)/.test(x.c)?' th':'')+'">'+esc(x.c)+'</span><span><i class="md">'+x.md+'</i> '+esc(x.cm)+'</span></div>').join(''):'<div class="mu" style="padding:12px 14px">'+(ws&&ws.readyState===1?'รอสปอต … ':'ยังไม่ได้เชื่อมต่อ DX Cluster · กด เชื่อมต่อ (ใช้ตัวเชื่อม RBN ตัวเดิม ต้องรุ่น 1.5 ขึ้นไป)')+'</div>');
+ document.querySelectorAll('#dxl .dxr').forEach(r=>{if(r.dataset.i==null)return;r.onclick=()=>{const x=SP[+r.dataset.i];if(!x)return;tuneHz(Math.round(x.f*1000),(x.b||'')+' · '+x.c);S.cur=x.c;upd()}})};
+const conn=()=>{clearTimeout(T);if(ws)return;const call=((S.my&&S.my.call)||'').trim().toUpperCase();if(!call){say('ใส่ Callsign ที่ ตั้งค่า > สถานีของเรา ก่อน');return}
+ want=true;S.dxcOn=true;S.dxc=$('dxcs').value;save();$('dxcb').textContent='ตัดการเชื่อมต่อ';say('กำลังต่อตัวเชื่อม …');let v='',got=false;
+ try{ws=new WebSocket('ws://localhost:7373')}catch(_){say('เบราว์เซอร์ไม่ให้ต่อ ws://localhost');return}
+ ws.onopen=()=>{got=true;ws.send(JSON.stringify({call,dxc:S.dxc}))};
+ ws.onmessage=e=>{let m;try{m=JSON.parse(e.data)}catch(_){return}
+  if(m.t==='v'){v=String(m.v||'');const a=v.split('.').map(Number);if(a[0]<1||(a[0]===1&&(a[1]||0)<5)){say('ตัวเชื่อม RBN รุ่น '+v+' ยังไม่รองรับ DX Cluster · ดาวน์โหลดรุ่นใหม่ที่ ตั้งค่า > RBN');want=false;try{ws.close()}catch(_){}}}
+  else if(m.t==='st'){const t=m.m||'';say(/^connecting/.test(t)?'กำลังต่อ '+$('dxcs').selectedOptions[0].text+' …':/^logged in/.test(t)?'เข้าระบบแล้ว รอสปอต …':t==='connected'?'ต่อแล้ว กำลังเข้าระบบ …':/^cannot reach/.test(t)?'ต่อ DX Cluster ไม่ได้ ลองเลือกตัวอื่น':t)}
+  else if(m.t==='s'&&m.l){add(m.l);if(/รอสปอต|กำลัง/.test($('dxst').textContent))say('รับสปอตอยู่ · '+$('dxcs').selectedOptions[0].text.split(' ')[0])}};
+ ws.onclose=()=>{ws=null;if(!want){$('dxcb').textContent='เชื่อมต่อ';return}say(got?'หลุด ลองใหม่ใน 15 วินาที …':'ยังไม่ได้เปิดตัวเชื่อม RBN (ดู ตั้งค่า > RBN) · ลองใหม่ใน 15 วินาที');T=setTimeout(conn,15000)}};
+const disc=()=>{want=false;S.dxcOn=false;save();clearTimeout(T);if(ws){ws.onclose=null;ws.close();ws=null}$('dxcb').textContent='เชื่อมต่อ';say('ตัดการเชื่อมต่อแล้ว');draw()};
+$('dxcb').onclick=()=>ws||want?disc():conn();
+$('dxcs').onchange=()=>{S.dxc=$('dxcs').value;save();if(ws||want){disc();conn()}};
+$('dxfm').onclick=e=>{const b=e.target.closest('button');if(b){S.dxm=b.dataset.m;save();draw()}};
+$('dxcb2').checked=S.dxcb!==false;$('dxcb2').onchange=e=>{S.dxcb=e.target.checked;save();draw()};$('dxth').onchange=draw;
+window.dxcOpen=()=>{if(S.dxcOn&&!ws)conn();draw()};setInterval(()=>{if(!box.hidden)draw()},15000);if(S.dxcOn&&!box.hidden)conn();draw()})();
 </script>
 </body>
 </html>
