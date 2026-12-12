@@ -1,8 +1,16 @@
-# HLHf = HAM LOG HF — V5.0 DEMO
+# HLHf = HAM LOG HF — V5.1 DEMO
 
 โปรแกรมบันทึก Log และช่วยปฏิบัติการวิทยุสมัครเล่น สำหรับนักวิทยุขั้นกลาง-สูง (HF · CW · VOICE · SATELLITE) ทำงานบนเบราว์เซอร์ (Chrome / Edge) ติดตั้งเป็นแอปบน Windows และ Mac ได้ ไม่ต้องติดตั้งโปรแกรมอื่นเพิ่ม ข้อมูลทั้งหมดเก็บในเครื่องของผู้ใช้เอง ไม่ได้อยู่บน GitHub หรือเซิร์ฟเวอร์ใด ๆ
 
 **เปิดใช้งาน:** https://e25ynh.github.io/HAM-LOG-HF/ · รุ่นเสียง VHF/UHF: [HLVhf = HAM LOG VHF](https://e25ynh.github.io/HAM-LOG-Vhf/)
+
+## มีอะไรใหม่ใน V5.1 DEMO
+- แท็บใหม่ **Contest** (เมนูซ้าย ใต้ CW) หน้าสำหรับแข่งขันโดยเฉพาะ
+  - เลือกรายการแข่ง · Run / S&P · CW / SSB / RTTY (เปลี่ยนตามโหมดวิทยุให้เอง) · Band และความถี่จากวิทยุ
+  - ช่องกรอกตัวใหญ่ Callsign / RST / Exchange ส่ง-รับ · Enter บันทึก · Esc ล้าง/หยุดส่ง · Serial เดินเอง
+  - ตรวจ DUPE · ประเทศ · ★ ตัวคูณใหม่ ระหว่างพิมพ์
+  - F1–F6: CW ส่งคีย์ (แก้ข้อความได้) · SSB เล่นเสียงที่อัดไว้ + สั่ง PTT ผ่าน CAT (อัดด้วย Shift+F หรือคลิกขวา) · Auto CQ
+  - คะแนน / Rate / สรุปตาม Band / Spot จาก Cluster (คลิกเพื่อจูน) · Log ของรายการ ลบได้ · Cabrillo
 
 ## มีอะไรใหม่ใน V5.0 DEMO
 - Contest (หน้า CW · ชุดมาโคร Contest): เตือน DUPE เมื่อคู่สถานีเคยติดต่อในย่านเดียวกันแล้ว · นับ QSO / ตัวคูณ (DXCC ต่อย่าน) / คะแนนโดยประมาณ · ปุ่ม "เริ่มรายการใหม่" · ส่งออก Cabrillo (.log) · ADIF มี CONTEST_ID / STX_STRING / SRX_STRING · รายการแข่ง 12 รายการ (CQ WW, WPX, IARU, ARRL DX, WAE, All Asian, JIDX, Russian DX, Oceania, SP DX, HA DX, CQ 160) + กำหนดเอง · ปุ่ม Run / S&P และตัวเลือกรายการ อยู่แถวเดียวกับ RST
