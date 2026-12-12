@@ -7803,5 +7803,37 @@ vscan();})();
  const fix=()=>{if(S.mset==='test'){const b=document.querySelector('#mset button[data-s="qso"]');if(b)b.click();else{S.mset='qso';save();try{upd()}catch(_){}}}};
  fix();setInterval(()=>{if(document.getElementById('pc')&&document.getElementById('pc').hidden)fix()},1500)})();
 </script>
+<script>
+/* POTA park picker: list from api.pota.app (cached 7 days) + GPS nearest park */
+(function(){if(typeof msetBar!=='function')return;
+ let PK=null;try{const c=JSON.parse(localStorage.getItem('potaTH')||'null');if(c&&Date.now()-c.t<7*864e5)PK=c.p}catch(_){}
+ let ld=null;const load=()=>PK?Promise.resolve(PK):ld||(ld=fetch('https://api.pota.app/program/parks/TH').then(r=>{if(!r.ok)throw 0;return r.json()}).then(j=>{PK=j.map(p=>({r:p.reference,n:p.name,la:+p.latitude,lo:+p.longitude,s:p.locationDesc||''})).filter(p=>p.r);try{localStorage.setItem('potaTH',JSON.stringify({t:Date.now(),p:PK}))}catch(_){}return PK}).catch(()=>{ld=null;return null}));
+ const km=(a,b,c,d)=>{const R=6371,x=(c-a)*Math.PI/180,y=(d-b)*Math.PI/180,h=Math.sin(x/2)**2+Math.cos(a*Math.PI/180)*Math.cos(c*Math.PI/180)*Math.sin(y/2)**2;return 2*R*Math.asin(Math.sqrt(h))};
+ const esc=t=>String(t||'').replace(/[&<>"]/g,x=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[x]));
+ const st=document.createElement('style');st.textContent='#pkx{display:inline-flex;gap:8px;align-items:center;flex-wrap:wrap}#pkx .pkn{color:#86efac;font-size:13px;max-width:320px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}#pkx .pkw{color:#fbbf24;font-size:13px}';document.head.append(st);
+ const setPk=p=>{S.park=p.r;if(p.s&&!S.pst)S.pst=p.s;save();try{upd()}catch(_){}};
+ const nameOf=r=>{const p=PK&&PK.find(x=>x.r===r);return p?p.n:''};
+ const paint=()=>{const el=document.getElementById('msx');if(!el||S.mset!=='pota')return;const ip=document.getElementById('mpk');if(!ip)return;
+  if(!document.getElementById('pkdl')){const dl=document.createElement('datalist');dl.id='pkdl';document.body.append(dl)}
+  ip.setAttribute('list','pkdl');ip.placeholder='พิมพ์เลขหรือชื่ออุทยาน';ip.style.width='150px';
+  if(PK&&!document.getElementById('pkdl').childElementCount)document.getElementById('pkdl').innerHTML=PK.map(p=>'<option value="'+esc(p.r)+'">'+esc(p.n)+'</option>').join('');
+  ip.oninput=()=>{const v=ip.value.trim();if(PK&&!/^TH-\d+$/i.test(v)&&v.length>2){const p=PK.find(x=>x.n.toLowerCase().includes(v.toLowerCase()));if(p&&ip.value!==p.r&&document.activeElement===ip){}}};
+  ip.onchange=()=>{let v=ip.value.trim().toUpperCase();const m=/^TH-?(\d+)$/.exec(v);if(m)v='TH-'+m[1].padStart(4,'0');const p=PK&&PK.find(x=>x.r===v||x.n.toUpperCase()===v);if(p)setPk(p);else{S.park=v;save();try{upd()}catch(_){}}};
+  let bx=document.getElementById('pkx');if(!bx){bx=document.createElement('span');bx.id='pkx';(ip.closest('label')||ip).after(bx)}
+  if(!bx.dataset.on){bx.dataset.on=1;bx.innerHTML='<button class="sm" id="pkgps" title="หาอุทยานที่ใกล้ที่สุดจากตำแหน่ง GPS ของเครื่อง">📍 หาจาก GPS</button><span class="pkn" id="pkn"></span><span class="pkw" id="pkw"></span>';
+   document.getElementById('pkgps').onclick=gps}
+  const n=document.getElementById('pkn');if(n&&document.getElementById('pkw').textContent==='')n.textContent=S.park?nameOf(S.park):(PK?'':'กำลังโหลดรายชื่ออุทยาน…');if(n)n.title=n.textContent};
+ const say=t=>{const w=document.getElementById('pkw');if(w)w.textContent=t};
+ const gps=async()=>{say('กำลังหาตำแหน่ง…');const L=await load();if(!L){say('โหลดรายชื่ออุทยานจาก POTA ไม่ได้ (ต้องต่ออินเทอร์เน็ต)');return}
+  if(!navigator.geolocation){say('เครื่องนี้ไม่มี GPS / ตำแหน่ง');return}
+  navigator.geolocation.getCurrentPosition(pos=>{const{latitude:a,longitude:b}=pos.coords;const R=L.filter(p=>isFinite(p.la)&&p.la).map(p=>[p,km(a,b,p.la,p.lo)]).sort((x,y)=>x[1]-y[1]);
+   if(!R.length){say('ไม่พบอุทยาน');return}const[p,d]=R[0];
+   if(d<=5){setPk(p);say('✓ อยู่ใน/ใกล้ '+p.r+' ('+d.toFixed(1)+' กม.)');setTimeout(()=>{say('');paint()},6000)}
+   else{const w=document.getElementById('pkw');w.innerHTML='ใกล้สุด: '+R.slice(0,3).map(([q,e],i)=>'<button class="sm" data-i="'+i+'" title="'+esc(q.n)+'">'+esc(q.r)+' · '+e.toFixed(0)+' กม.</button>').join(' ')+' <span class="lb">(ห่างเกิน 5 กม. · กดเลือกเอง)</span>';
+    w.querySelectorAll('button').forEach(x=>x.onclick=()=>{setPk(R[+x.dataset.i][0]);say('');paint()})}},
+   e=>say(e.code===1?'ไม่ได้อนุญาตตำแหน่ง · อนุญาต Location ให้เบราว์เซอร์ก่อน':'หาตำแหน่งไม่ได้ ลองใหม่'),{enableHighAccuracy:true,timeout:15000,maximumAge:60000})};
+ const ob=window.msetBar;window.msetBar=function(ms){const r=ob.apply(this,arguments);if(ms==='pota')setTimeout(paint,0);return r};
+ load().then(()=>{if(S.mset==='pota')paint()});setInterval(()=>{if(S.mset==='pota'&&!document.getElementById('pkx'))paint()},1500)})();
+</script>
 </body>
 </html>
