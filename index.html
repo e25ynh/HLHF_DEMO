@@ -1019,7 +1019,7 @@ const R={};for(const k in M)R[M[k]]=k;
 let S={tone:700,auto:true,ch:'mix',dev:'',my:{},ps:[],cur:'',mode:'cq',gr:'',rs:'599',tt:'CQ CQ DE HS0ABC K'};
 try{Object.assign(S,JSON.parse(localStorage.getItem('cwc')||'{}'))}catch(e){}
 if(S.my&&S.my.wx==='RAIN')S.my.wx='RAINY';
-const VER='5.9 DEMO · 2026-12-13';
+const VER='5.9.6 DEMO · 2026-12-16';
 const save=()=>{try{localStorage.setItem('cwc',JSON.stringify(S))}catch(e){}};
 // ---- editions (รุ่น): Standard=VOICE · Plus=+CW · Pro=+DIGITAL · Ultimate=+SATELLITE ; unlocked by a signed key bound to the callsign ----
 const ED_PUB={"kty":"EC","x":"hkg1ObxqZdpiZk-OK94gIz_Dpkas1auP51b0hriWZDI","y":"uPCAm2i8pWxZ1l1G1659VyDVwU3OmZixiiDqeWo5VqU","crv":"P-256"};
@@ -9317,6 +9317,203 @@ try{renderLog()}catch(_){}
  const h=q.querySelector('.mu');if(localStorage.getItem('qedall')==='0')q.classList.add('fold');h.onclick=e=>{if(e.target.closest('button'))return;q.classList.toggle('fold');localStorage.setItem('qedall',q.classList.contains('fold')?'0':'1')};
  return true};
  if(!run()){const t=setInterval(()=>{if(run())clearInterval(t)},800)}})();
+</script>
+<style>
+@media (min-width:900px){#p1.cols.swp:not(.prm){grid-template-columns:minmax(0,1fr) minmax(320px,400px)}#p1.cols.swp:not(.prm)>.pnl{order:2}}
+</style>
+<script>
+/* CW page: swap side panel (RBN / DX / HF) and decode panel · button ⇄ */
+(function(){const P=document.getElementById('p1');if(!P)return;
+ const go=()=>{const L=[...P.children].find(e=>e.classList.contains('pn')&&!e.classList.contains('rt')&&e.querySelector('.mtab'));if(!L)return false;L.classList.add('pnl');
+  if(S.cwSwap===undefined){S.cwSwap=true;save()}P.classList.toggle('swp',!!S.cwSwap);
+  const row=L.querySelector('.row');if(row&&!document.getElementById('swpb')){const b=document.createElement('button');b.id='swpb';b.type='button';b.className='sm';b.textContent='⇄ สลับแผง';b.title='สลับแผงนี้ไปซ้าย/ขวา';b.style.marginLeft='auto';b.onclick=()=>{S.cwSwap=!S.cwSwap;save();P.classList.toggle('swp',S.cwSwap);try{fit()}catch(_){}};row.append(b)}return true};
+ if(!go()){const t=setInterval(()=>{if(go())clearInterval(t)},800)}})();
+</script>
+<style>
+#mqa{padding:6px 2px}
+#mqa .cs{font:800 30px 'IBM Plex Mono',monospace;letter-spacing:.5px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+#mqa .hd{display:flex;align-items:center;gap:6px}
+#mqa .hd a,#mqa .hd .pill{padding:3px 9px;border:1px solid var(--ln,#8885);border-radius:8px;font-size:12px;text-decoration:none;white-space:nowrap;color:inherit}
+#mqa .hd a{border-color:#3b82f6;color:#3b82f6}
+#mqa .bdg{display:flex;gap:4px;flex-wrap:wrap;margin:6px 0 8px}#mqa .bdg i{font-style:normal;font-size:11px;font-weight:700;padding:3px 9px;border-radius:10px;background:#8882}
+#mqa .bdg i.n{background:#7c2d12;color:#fdba74}#mqa .bdg i.g{background:#14532d;color:#86efac}#mqa .bdg i.b{background:#1e3a5f;color:#93c5fd}
+#mqa .g2{display:grid;grid-template-columns:1fr 1fr;gap:6px 10px}#mqa .g2 span{display:block;font-size:11px;opacity:.65}#mqa .g2 b{font-size:13px;word-break:break-word}
+#mqa .g2 input{width:100%;box-sizing:border-box;font:600 13px 'IBM Plex Mono',monospace;text-transform:uppercase}
+#mqa .g2 input.fd{border-color:#22c55e!important;box-shadow:0 0 0 1px #22c55e55}
+#mqa .tip{font-size:11px;opacity:.65;margin-top:6px}#mqa .tq{font-size:11px;margin-top:4px;color:#d97706}
+#mqa .rc{margin-top:10px;border-top:1px solid var(--ln,#8883);padding-top:6px;font:12px 'IBM Plex Mono',monospace;display:grid;grid-template-columns:1fr 1fr;gap:2px 10px}
+</style>
+<script>
+/* CW page: "ผู้ช่วย QSO" tab beside สถานี CQ / DX Cluster / HF Conditions */
+(function(){const $=s=>document.querySelector(s),esc=t=>String(t==null?'':t).replace(/[&<>"]/g,x=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[x]));
+let box=null;
+const setup=()=>{const tb=$('#p1 .mtab');if(!tb||!$('#mcq'))return false;if($('#mqa'))return true;
+ const b=document.createElement('button');b.dataset.t='qa';b.textContent='ผู้ช่วย QSO';tb.prepend(b);
+ box=document.createElement('div');box.id='mqa';tb.after(box);
+ const vis=t=>{box.hidden=t!=='qa';if(t==='qa'){tb.querySelectorAll('button').forEach(x=>x.classList.toggle('on',x.dataset.t==='qa'));['mcq','mdx','mhf'].forEach(i=>{const e=$('#'+i);if(e)e.hidden=true});try{localStorage.setItem('montab','qa')}catch(_){}key='';paint()}};
+ tb.addEventListener('click',e=>{const x=e.target.closest('button');if(x)setTimeout(()=>vis(x.dataset.t),0)});
+ let cur='cq';try{cur=localStorage.getItem('montab')||'cq'}catch(_){}vis(cur);return true};
+const O={c:'',rr:null,n:null,q:null,at:0};
+const curC=()=>{let p={};try{p=partner()}catch(_){}const d=(($('#dxin')||{}).value||'').toUpperCase().trim();return{c:(p.c||S.cur||(d&&!p.pend&&/\d/.test(d)&&d.length>=3?d:'')||'').toUpperCase().trim(),p}};
+const mh=g=>{g=String(g||'').toUpperCase();if(!/^[A-R]{2}[0-9]{2}/.test(g))return null;let lo=(g.charCodeAt(0)-65)*20-180+(+g[2])*2,la=(g.charCodeAt(1)-65)*10-90+(+g[3]);if(/^[A-R]{2}[0-9]{2}[A-X]{2}/.test(g)){lo+=(g.charCodeAt(4)-65)/12+1/24;la+=(g.charCodeAt(5)-65)/24+1/48}else{lo+=1;la+=.5}return[la,lo]};
+const dist=(a,b)=>{const r=Math.PI/180,[l1,o1]=a,[l2,o2]=b,d=Math.acos(Math.min(1,Math.sin(l1*r)*Math.sin(l2*r)+Math.cos(l1*r)*Math.cos(l2*r)*Math.cos((o2-o1)*r)))*6371,y=Math.sin((o2-o1)*r)*Math.cos(l2*r),x=Math.cos(l1*r)*Math.sin(l2*r)-Math.sin(l1*r)*Math.cos(l2*r)*Math.cos((o2-o1)*r);return[d,(Math.atan2(y,x)/r+360)%360]};
+const CONT={AS:'AS',EU:'EU',NA:'NA',SA:'SA',AF:'AF',OC:'OC',AN:'AN'};
+let key='';
+function paint(){if(!box||box.hidden)return;const{c,p}=curC();if(c!==O.c){O.c=c;O.rr=O.n=O.q=null}
+ const z=(typeof QZ!=='undefined'&&QZ[c])||null,e=window.DXC&&c?DXC.ent(c):null;let bn='';try{bn=bandOf(parseFloat(curFreq()))||''}catch(_){}
+ const eo=r=>r.dx||(window.DXC?(DXC.ent(r.c)||{}).e:''),prev=LOG.filter(r=>(r.c||'').toUpperCase()===c),ent=e&&e.e,wB=ent&&LOG.some(r=>eo(r)===ent&&r.b===bn),wA=ent&&LOG.some(r=>eo(r)===ent);
+ const rr=O.rr!=null?O.rr:(p.r||''),nm=O.n!=null?O.n:(p.n||(z&&z.n)||''),qt=O.q!=null?O.q:(p.q||(z&&z.q)||'');
+ const myg=mh(S.my&&S.my.loc),hg=mh(z&&z.g),dd=myg&&hg?dist(myg,hg):null;
+ const foc=document.activeElement&&document.activeElement.closest&&document.activeElement.closest('#mqa');
+ const k=[c,rr,nm,qt,S.rs,bn,prev.length,!!z,LOG.length].join('|');if(foc||k===key)return;key=k;
+ const rc=LOG.slice(-6).reverse().map(r=>'<span>'+esc((r.t||'').slice(0,5))+' <b>'+esc(r.c)+'</b> '+esc(r.b||'')+'</span>').join('');
+ if(!c){box.innerHTML='<div class="mu" style="padding:16px 2px">ยังไม่มีคู่สถานี · กด Callsign ที่พบ หรือพิมพ์ในช่อง "คู่สถานี"</div>'+(rc?'<div class="mu" style="font-size:11px;margin-top:8px">QSO ล่าสุด</div><div class="rc">'+rc+'</div>':'');return}
+ const bd=[];if(ent&&!wA)bd.push('<i class="n">DXCC ใหม่!</i>');else if(ent&&bn&&!wB)bd.push('<i class="n">ใหม่บน '+esc(bn)+'</i>');
+ bd.push(prev.length?'<i class="b">เคยทำ '+prev.length+' ครั้ง</i>':'<i>QSO ครั้งแรก</i>');if(ent&&wA)bd.push('<i class="g">DXCC ✓</i>');if(prev.some(r=>r.eqr==='Y'||r.lwr==='Y'||r.pc==='r'))bd.push('<i class="g">ยืนยันแล้ว</i>');
+ const fd=(v,src)=>v&&src?' fd':'',ct=(z&&z.cont)||(e&&e.c)||'';
+ box.innerHTML='<div class="hd"><span class="cs">'+esc(c)+'</span><span style="flex:1"></span><a href="https://www.qrz.com/db/'+encodeURIComponent(c)+'" target="_blank" rel="noopener">QRZ.com ↗</a>'+(e?'<span class="pill" title="'+esc(e.n)+'">'+(e.f||'')+' '+esc(CONT[ct]||e.n.split(' ')[0])+'</span>':'')+'</div>'+
+  '<div class="bdg">'+bd.join('')+'</div>'+
+  '<div class="g2"><div><span>ชื่อ</span><b>'+esc((z&&z.n)||'—')+'</b></div><div><span>QTH</span><b>'+esc((z&&(z.q||z.co))||(e&&e.n)||'—')+'</b></div>'+
+  '<div><span>Locator</span><b>'+esc((z&&z.g)||'—')+'</b></div><div><span>ระยะ · ทิศ</span><b>'+(dd?'≈ '+Math.round(dd[0]).toLocaleString()+' km · '+Math.round(dd[1])+'°':'—')+'</b></div>'+
+  '<div><span>RST ส่ง</span><input id="qars" value="'+esc(S.rs||'599')+'"></div><div><span>RST รับ</span><input id="qarr" class="'+fd(rr,p.r&&O.rr==null)+'" value="'+esc(rr)+'" placeholder="599"></div>'+
+  '<div><span>ชื่อ</span><input id="qanm" class="'+fd(nm,p.n&&O.n==null)+'" value="'+esc(nm)+'"></div><div><span>QTH</span><input id="qaqt" class="'+fd(qt,p.q&&O.q==null)+'" value="'+esc(qt)+'"></div></div>'+
+  '<div class="tip">กรอบเขียว = ดึงมาจากข้อความที่ถอดได้ · แก้ได้ก่อนกด "บันทึก QSO"</div>'+(!z?'<div class="tq">QRZ.com: ค้นชื่อ / Grid อัตโนมัติ (ตั้งค่า › QRZ)</div>':'')+
+  (rc?'<div class="rc">'+rc+'</div>':'');
+ const bind=(id,f)=>{const i=$('#'+id);i.oninput=()=>{i.value=i.value.toUpperCase();f(i.value.trim());O.at=Date.now();i.classList.remove('fd')};i.onblur=()=>{key='';setTimeout(paint,0)}};
+ bind('qars',v=>{S.rs=v||'599';save();try{upd()}catch(_){}});bind('qarr',v=>O.rr=v);bind('qanm',v=>O.n=v);bind('qaqt',v=>O.q=v)}
+/* apply edited RST / name / QTH to the QSO just logged */
+let lastLen=null;setInterval(()=>{if(typeof LOG==='undefined')return;if(lastLen==null){lastLen=LOG.length;return}if(LOG.length>lastLen){const r=LOG[LOG.length-1];if(r&&(r.c||'').toUpperCase()===O.c&&(O.rr||O.n||O.q)){if(O.rr)r.rr=O.rr;if(O.n)r.n=O.n;if(O.q)r.q=O.q;saveLog();try{renderLog()}catch(_){}O.rr=O.n=O.q=null;key=''}}lastLen=LOG.length},300);
+if(!setup()){const t=setInterval(()=>{if(setup())clearInterval(t)},800)}
+setInterval(paint,700)})();
+</script>
+<style>
+#p1 .mtab{display:flex!important;gap:3px;padding:3px;border:1px solid var(--ln,#8884);border-radius:10px;background:var(--bg2,transparent)}
+#p1 .mtab button{flex:1 1 0;min-width:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;font-size:12.5px;font-weight:600;padding:6px 4px;line-height:1.2;border:0!important;border-radius:7px;box-shadow:none!important;outline:0}
+#p1 .mtab button+button{border-left:0!important}
+#p1 .mtab button .mu{display:none}
+#p1 .mtab button.on{background:var(--ac,#3b82f6);color:var(--onac,#fff)}
+#p1 .mtab button:not(.on):hover{background:#8882}
+</style>
+<script>
+/* CW side-panel tabs: one compact row */
+(function(){const f=()=>{const t=document.querySelector('#p1 .mtab');if(!t||!t.querySelector('[data-t=qa]'))return false;const L={qa:['ผู้ช่วย QSO','ผู้ช่วยบันทึก QSO'],cq:['RBN','สถานี CQ จาก RBN (Reverse Beacon Network)'],dx:['DX Cluster','DX Cluster'],hf:['HF','สภาพการกระจายคลื่น HF (HF Conditions)']};
+ t.querySelectorAll('button').forEach(b=>{const l=L[b.dataset.t];if(l){b.textContent=l[0];b.title=l[1]}});return true};if(!f()){const i=setInterval(()=>{if(f())clearInterval(i)},800)}})();
+</script>
+<style>
+/* QSO form: align every field on one baseline · green save button */
+#p4 .qfp,#p4 .qfp .qf1,#p4 .qfp .qf2{align-items:flex-start!important}
+#p4 .qfp .qf1>label,#p4 .qfp .qf2>label{position:relative}
+#p4 .qfp .qcall>input,#p4 .qfp .qf2>label>input{height:42px;box-sizing:border-box}
+#p4 .qfp .tqh{position:absolute;left:0;right:0;top:100%;z-index:5}
+#p4 .qfp .qcall .dxccw{position:absolute;right:34px;top:calc(1.2em + 15px);margin:0}
+#p4 .qfp .qcall .dxccw:empty{display:none}
+#p4 #qadd{align-self:end!important;margin-top:0!important;height:42px;background:#16a34a!important;border-color:#16a34a!important;color:#fff!important}
+#p4 #qadd:hover{background:#15803d!important}
+@media(min-width:1000px){#p4.vx .qfp{grid-template-columns:minmax(120px,.75fr) minmax(100px,1fr) minmax(110px,1.25fr) minmax(80px,.6fr) minmax(56px,.4fr) minmax(56px,.4fr) minmax(140px,1.5fr) auto}#p4.vx .qfp>.qcmw{order:1;margin:0!important;align-self:stretch;display:flex;flex-direction:column;justify-content:space-between}#p4.vx .qfp>.qcmw input{height:42px;box-sizing:border-box}#p4.vx .qfp #qadd{order:2}#p4.vx .qfp>*:not(.qf1):not(.qf2):not(.qcmw){order:3}}
+</style>
+<style>
+#rpx{display:flex;flex-direction:column;gap:10px;margin-bottom:12px}
+#rpx .rc{border:1px solid var(--ln,#8884);border-radius:12px;padding:10px 14px;background:var(--pn2,transparent)}
+#rpx .rl{font-size:11px;letter-spacing:.08em;opacity:.65;text-transform:uppercase}
+#rpx .vfo{cursor:text}#rpx .vfo .vdig{font:600 40px/1.1 'IBM Plex Mono',monospace;letter-spacing:.5px;white-space:nowrap}
+#rpx .vfo .vdig .z{opacity:.18;display:inline!important}#rpx .vfo .vdig small{display:inline!important}#rpx #rprig[hidden]{display:none!important}#rpx .vfo .vdig{font-size:clamp(26px,2.6vw,40px)}#rpx .vfo .vdig small{font-size:14px;opacity:.6;margin-left:6px}
+#rpx .vfo #fq{font:600 30px 'IBM Plex Mono',monospace!important;width:100%!important;box-sizing:border-box;height:auto!important;padding:2px 8px!important;margin:2px 0}
+#rpx .vfo .rig{display:flex;gap:6px;align-items:center}#rpx .vfo .rig>#fq{flex:1}
+#rpx .vrow{display:flex;gap:6px;align-items:center;flex-wrap:wrap;margin-top:6px;font-size:12px}#rpx .vrow #rigst{flex-basis:100%;font-size:11px}
+#rpx .bpills{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:5px;margin-top:6px}#rpx #rpbb,#rpx #rpbn{display:none!important}#rpx .bpills button{padding:3px 0;border-radius:999px;font:700 11.5px 'IBM Plex Mono',monospace;text-align:center;white-space:nowrap;min-width:0;background:transparent;border:1.5px solid var(--bc,#888);color:var(--bc,inherit);opacity:.95;min-height:0;line-height:1.5}#rpx .bpills button:hover{background:color-mix(in srgb,var(--bc) 18%,transparent)}#rpx .bpills button.on{background:var(--bc);color:#111;border-color:var(--bc)}
+#rpx .bbar{position:relative;height:7px;border-radius:4px;background:#8883;margin-top:10px;overflow:visible}
+#rpx .bbar i{position:absolute;top:0;height:7px;border-radius:4px;background:#3b82f6}
+#rpx .bbar b{position:absolute;top:-4px;width:3px;height:15px;border-radius:2px;background:currentColor;transform:translateX(-1px)}
+#rpx .bnote{font-size:12px;opacity:.7;margin-top:6px}#rpx .bnote.out{color:#d97706;opacity:1}
+#rpx .stg{display:grid;grid-template-columns:repeat(3,minmax(0,1fr)) auto;padding:0;overflow:hidden}
+#rpx .stg>div{padding:8px 12px;border-right:1px solid var(--ln,#8884);border-bottom:1px solid var(--ln,#8884)}#rpx .stg>div:last-child{border-right:0}#rpx #rpk{text-align:center}.rpsh{display:grid!important;grid-template-columns:repeat(3,auto) auto;margin-left:auto;padding:0!important;border:1px solid var(--ln,#8884);border-radius:10px;overflow:hidden}.rpsh>div{padding:3px 12px;border-right:1px solid var(--ln,#8884);display:flex;align-items:baseline;gap:6px}.rpsh>div:last-child{border-right:0;align-items:center}.rpsh span{font-size:11px;opacity:.65}.rpsh b{font:700 16px 'IBM Plex Mono',monospace;white-space:nowrap}.rpsh b small{font-size:10px;opacity:.6;margin-left:3px}.rpsh b.dim{opacity:.45}.rpsh #led{width:12px;height:12px;margin:0}.rpsh #rpl{display:flex;align-items:center}#rpx #rpl{display:flex;justify-content:center;align-items:center;height:30px}#rpx #rpl #led{width:14px;height:14px;margin:0}#rpx .stg>div{border-bottom:0!important}
+#rpx .stg span{display:block;font-size:12px;opacity:.65}#rpx .stg b{display:block;font:700 22px 'IBM Plex Mono',monospace;white-space:nowrap}
+#rpx .stg b small{font-size:12px;opacity:.6;margin-left:4px;font-weight:600}#rpx .stg b.dim{opacity:.45}#rpx .stg b.on{color:#16a34a}
+#rpx .bch2{display:flex;flex-wrap:wrap;gap:4px;margin-top:8px}#rpx .bch2 #bch{display:contents}
+#rpx .bch2 #bch button{padding:2px 7px;font-size:11px}
+#p1 .wxq select{min-width:96px!important;padding-right:24px!important}#p1 .wxq select:first-child{min-width:118px!important}
+#p1 #vstrip.rpxm #vc1,#p1 #vstrip.rpxm #vc2,#p1 #vstrip.rpxm .vsep{display:none!important}#p1 #vstrip.rpxm{min-height:0!important;padding-top:6px!important;padding-bottom:6px!important;justify-content:flex-end}#p1 #vstrip.rpxm .vclk{display:flex!important;align-items:baseline;gap:12px;flex-direction:row!important}#p1 #vstrip.rpxm .vclk .vt{font-size:24px!important;line-height:1.1}#p1 #vstrip.rpxm .vclk .vu,#p1 #vstrip.rpxm .vclk .vd{font-size:12px}
+</style>
+<script>
+/* CW page right panel: VFO / Band / status cards on top · frequency + band controls moved here from the top bar */
+(function(){const $=s=>document.querySelector(s);
+const BANDS=[['160m',1800,2000,1800,1840],['80m',3500,3900,3500,3540],['60m',5351.5,5366.5,5351.5,5354],['40m',7000,7200,7000,7040],['30m',10100,10150,10100,10130],['20m',14000,14350,14000,14070],['17m',18068,18168,18068,18095],['15m',21000,21450,21000,21070],['12m',24890,24990,24890,24915],['10m',28000,29700,28000,28070],['6m',50000,54000,50000,50100],['2m',144000,148000,144000,144100],['70cm',430000,440000,432000,432100],['23cm',1240000,1300000,1296000,1296150]];
+let box=null,edit=false;
+const setup=()=>{const L=$('#p1 .pnl')||[...$('#p1').children].find(e=>e.classList.contains('pn')&&!e.classList.contains('rt')&&e.querySelector('.mtab'));if(!L||!$('#fq'))return false;if($('#rpx'))return true;
+ box=document.createElement('div');box.id='rpx';
+ box.innerHTML='<div class="rc vfo"><div class="rl" id="rpvl">VFO · RX</div><div class="vdig" id="rpdg" title="คลิกเพื่อพิมพ์ความถี่"></div><div class="rig" id="rprig" hidden></div><div class="vrow" id="rpvr"></div></div>'+
+  '<div class="rc bandc"><div class="rl">Band</div><div id="rpbs" class="bpills">'+BANDS.filter(b=>b[0]!=='23cm').map(b=>'<button type="button" data-b="'+b[0]+'">'+b[0]+'</button>').join('')+'</div><div class="bbar" id="rpbb"><i></i><b></b></div><div class="bnote" id="rpbn"></div><div class="bch2" id="rpbc" hidden></div></div>'+
+  '<div class="rc stg" id="rpst"></div>';
+ L.prepend(box);
+ /* move frequency input + connect button + band buttons from the top bar */
+ const fq=$('#fq'),rig=fq.closest('.rig'),row=$('#vc1 .row'),st=$('#rigst'),bd=$('#bd'),bch=$('#bch');
+ $('#rprig').append(fq);if(rig){const mhz=rig.querySelector('.mu');if(mhz)$('#rprig').append(mhz)}
+ if(row)[...row.children].forEach(c=>$('#rpvr').append(c));if(st)$('#rpvr').append(st);if(bd)bd.hidden=true;
+ if(bch)$('#rpbc').append(bch);
+ const vs=$('#vstrip');if(vs)vs.classList.add('rpxm');
+ const dg=$('#rpdg');dg.onclick=()=>{edit=true;dg.hidden=true;$('#rprig').hidden=false;fq.focus();fq.select()};
+ fq.addEventListener('blur',()=>setTimeout(()=>{edit=false;$('#rprig').hidden=true;dg.hidden=false;paint()},150));
+ fq.addEventListener('keydown',e=>{if(e.key==='Enter')fq.blur()});
+ document.querySelectorAll('#rpbs button').forEach(x=>{const c=(typeof BCOL!=='undefined'&&BCOL[x.dataset.b])||null;if(c)x.style.setProperty('--bc',c[0])});$('#rpbs').onclick=e=>{const x=e.target.closest('button');if(!x)return;const v=x.dataset.b;const b=[...document.querySelectorAll('#bch button')].find(x=>x.textContent.trim()===v);if(b)b.click();setTimeout(paint,200)};
+ return true};
+const fmt=khz=>{const hz=Math.round(khz*1000),s=String(hz).padStart(9,'0'),g=s.replace(/\B(?=(\d{3})+(?!\d))/g,'.');const i=g.search(/[1-9]/);return i<0?'<span class="z">'+g+'</span>':'<span class="z">'+g.slice(0,i)+'</span>'+g.slice(i)};
+function paint(){if(!box||$('#p1').hidden)return;let mhz=NaN;try{mhz=parseFloat(curFreq())}catch(_){}if(!isFinite(mhz))mhz=parseFloat(($('#fq')||{}).value);
+ const khz=mhz*1000,ok=isFinite(khz)&&khz>0;
+ if(!edit)$('#rpdg').innerHTML=ok?fmt(khz)+'<small>Hz</small>':'<span class="z">---.---.---</span><small>Hz</small>';
+ let txo=false;try{txo=typeof tx!=='undefined'&&!!tx.on}catch(_){}$('#rpvl').textContent=(()=>{try{return rigOK()?'VFO · '+(txo?'TX':'RX')+' · CAT':'VFO · ตั้งเอง'}catch(_){return'VFO'}})();
+ const b=ok&&BANDS.find(x=>khz>=x[1]&&khz<=x[2]);document.querySelectorAll('#rpbs button').forEach(x=>x.classList.toggle('on',!!b&&x.dataset.b===b[0]));
+ const bar=$('#rpbb'),n=$('#rpbn');if(b){const w=b[2]-b[1],p=v=>Math.max(0,Math.min(100,(v-b[1])/w*100));bar.hidden=false;bar.firstChild.style.left=p(b[3])+'%';bar.firstChild.style.width=(p(b[4])-p(b[3]))+'%';bar.lastChild.style.left=p(khz)+'%';
+  const inCw=khz>=b[3]&&khz<=b[4],f=v=>(v/1000).toFixed(3);n.textContent=inCw?'อยู่ในช่วง CW ('+f(b[3])+'–'+f(b[4])+')':'นอกช่วง CW · CW อยู่ที่ '+f(b[3])+'–'+f(b[4]);n.classList.toggle('out',!inCw)}
+ else{bar.hidden=true;n.textContent=ok?'นอกย่านสมัครเล่น':'ยังไม่มีความถี่ · คลิกตัวเลขเพื่อพิมพ์ หรือเลือกย่าน';n.classList.toggle('out',ok)}
+ /* status */
+ let wpm=null,rat=null,sn=null;try{if(MK&&MK.length>=6&&dot){wpm=Math.round(1200/dot);const d=MK.filter(x=>x>dot*2).sort((a,b)=>a-b),t=MK.filter(x=>x<=dot*2).sort((a,b)=>a-b);if(d.length>=2&&t.length>=2)rat=d[d.length>>1]/t[t.length>>1]}}catch(_){}
+ try{if(an&&ac&&FD&&ac.state==='running'){const bw=ac.sampleRate/an.fftSize,ti=Math.round(S.tone/bw);let pk=-200;for(let j=ti-2;j<=ti+2;j++)pk=Math.max(pk,FD[j]);const a=[];for(let j=Math.round(300/bw);j<Math.round(1500/bw);j+=3)a.push(FD[j]);a.sort((x,y)=>x-y);const nf=a[a.length>>1];if(isFinite(pk)&&isFinite(nf))sn=Math.max(0,Math.round(pk-nf))}}catch(_){}
+ let cat=false,key=false;try{cat=rigOK()}catch(_){}try{key=!!(RC.CW&&RC.CW.port)}catch(_){}
+ let md='CW';try{if(cat&&rig&&rig.mode)md=String(rig.mode).replace(/-R$/,'')}catch(_){}
+ const c=(l,v,u,cl)=>'<div><span>'+l+'</span><b class="'+(cl||'')+'">'+v+(u?'<small>'+u+'</small>':'')+'</b></div>';
+ {const st=$('#rpst');if(!st.querySelector('#rpk')){st.innerHTML='<div><span>ความเร็ว</span><b id="rpw"></b></div><div><span>S/N</span><b id="rpn"></b></div><div><span>Pitch</span><b id="rpp" class="dim"></b></div><div id="rpk"><span>สัญญาณ</span><b id="rpl"></b></div>'}
+ const set=(id,v,u,dim)=>{const e=$('#'+id);e.innerHTML=v+(u?'<small>'+u+'</small>':'');e.classList.toggle('dim',!!dim)};set('rpw',wpm||'—','WPM',!wpm);set('rpn',sn==null?'—':sn,'dB',sn==null);set('rpp',S.tone||600,'Hz',true);
+ {const w0=$('#wr'),hr=w0&&w0.parentElement;if(hr&&st.parentElement!==hr){hr.append(st);st.classList.add('rpsh')}}const led=$('#led'),k=$('#rpl');if(led&&k&&led.parentElement!==k){k.append(led)}const w=$('#wr');if(w)w.style.display='none'}}
+/* band buttons toggle */
+if(!setup()){const t=setInterval(()=>{if(setup())clearInterval(t)},800)}
+setInterval(paint,500)})();
+</script>
+<style>
+#p1.ctm .pn.rt .below{display:none!important}
+#p1.ctm #pc{grid-column:auto;padding:0;max-width:none;margin-top:12px}
+#p1.ctm #pc .grd{grid-template-columns:1fr}#p1.ctm #pc .grd>div:last-child{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px;align-items:start}#p1.ctm #pc .grd>div:last-child>.cc{margin-top:0!important}
+@media(max-width:1100px){#p1.ctm #pc .grd>div:last-child{grid-template-columns:1fr}}
+#p1.ctm .cmrow{display:none!important}#p1.ctm{height:auto!important;max-height:none!important}#p1.ctm>#cwscr{min-height:min-content!important}#p1.ctm #pc #pcB,#p1.ctm #pc #pcF,#p1.ctm #pc .lb:has(+#pcB){display:none!important}#p1.ctm #pc>.cc:first-child>.row{flex-wrap:nowrap}#p1.ctm #pc>.cc:first-child .mx{white-space:nowrap}#p1.ctm #pc>.cc:first-child select{max-width:170px}#p1.ctm #pc>.cc:first-child .mx input{width:52px}#p1.ctm #pc>.cc:first-child>.row{gap:8px}#p1.ctm #pc>.cc:first-child>.row>.lb:first-child{display:none}#p1.ctm #pc>.cc:first-child .seg button{padding-left:10px;padding-right:10px}#p1.ctm .pn.rt{display:flex!important;flex-direction:column;height:var(--cth,auto)!important;max-height:none!important;overflow:hidden!important}#p1.ctm .pnl{height:var(--cth,auto)!important;max-height:none!important;overflow:auto!important}#p1.ctm .pn.rt>*{flex:none}#p1.ctm .pn.rt>.lcdw{flex:1 1 auto!important;min-height:110px;display:flex;flex-direction:column}#p1.ctm .pn.rt>.lcdw .lcd2,#p1.ctm .pn.rt>.lcdw .lcp{flex:1 1 auto;min-height:0;height:auto!important;max-height:none!important}#p1.ctm .pn.rt>.lcdw #lcd{height:100%!important;max-height:none!important;overflow:auto}#p1.ctm .pnl #pcside{display:flex;flex-direction:column;gap:10px;margin-bottom:12px}#p1.ctm .pnl #pcside>.cc{margin-top:0!important}#p1:not(.ctm) .pnl #pcside{display:none}#pcside .cc{background:var(--rs,#111a2b);border:1px solid var(--ln,#22304a);border-radius:12px;padding:10px 12px}#pcside .st{display:grid;grid-template-columns:1fr 1fr 1fr;text-align:center}#pcside .big{font:700 28px system-ui;line-height:1.1}#pcside .lb{color:#8a99b0;font-size:12px}#pcside .row{display:flex;gap:8px;align-items:center;flex-wrap:wrap}#pcside table{width:100%;border-collapse:collapse;font-size:13px;margin-top:6px}#pcside td,#pcside th{padding:4px 6px;border-bottom:1px solid #8883;text-align:center}#pcside th{color:#8a99b0;font-weight:500}#pcside tr.sp{cursor:pointer}#pcside tr.sp:hover{background:#8882}#pcside .bd{padding:2px 8px;border-radius:7px;font-weight:700;font-size:12px}#pcside .nw{background:#7c2d12;color:#fdba74}#pcside .row.lb{justify-content:space-around!important;font-size:12px;margin-top:6px}#p1.ctm #pc{margin-top:10px}#p1.ctm #pc .grd>div:first-child{display:grid;grid-template-columns:minmax(0,2fr) minmax(250px,1fr);grid-template-areas:'ent help' 'chk fk' 'log fk' 'log tip';gap:8px 12px;align-items:start}#p1.ctm #pc .grd>div:first-child>.cc:first-child{display:contents}#p1.ctm #pc .grd>div:first-child>.cc:nth-child(2){grid-area:log;margin-top:0!important;align-self:stretch}#p1.ctm #pc .ent{grid-area:ent}#p1.ctm #pc #pcChk{grid-area:chk;margin-top:0;min-height:0}#p1.ctm #pc .grd>div:first-child>.cc:first-child>.row.lb{grid-area:help;margin-top:0!important;font-size:11px;align-self:end}#p1.ctm #pc .fk{grid-area:fk;grid-template-columns:repeat(2,minmax(0,1fr));margin-top:0}#p1.ctm #pc .tip{grid-area:tip;margin-top:0;flex-wrap:wrap;font-size:11.5px}#p1.ctm #pc .ent input{font-size:22px;padding:6px 10px}#p1.ctm #pc .lgw{max-height:none}#p1.ctm #pc .grd{margin-top:10px}
+</style>
+<script>
+/* Contest = the CW real-mode page, with the contest entry / F-keys / log in place of the CW macro panel */
+(function(){const $=s=>document.querySelector(s),P=$('#p1');if(!P||!$('#pc'))return;
+ const sec=$('#pc'),home=document.createComment('pc-home');sec.before(home);let on=false;
+ const prev=window.tab;
+ function ctOn(){const bl=P.querySelector('.pn.rt .below');if(!bl)return;bl.after(sec);{const sd=sec.querySelector('.grd>div:last-child')||document.getElementById('pcside'),pl=P.querySelector('.pnl'),rp=document.getElementById('rpx');if(sd&&pl){sd.id='pcside';sec._sdh=sec._sdh||sd.parentElement;(rp||pl.firstChild).after?((rp&&rp.parentElement===pl)?rp.after(sd):pl.prepend(sd)):pl.prepend(sd)}}P.classList.add('ctm');P.hidden=false;sec.hidden=false;on=true;
+  try{if(P.classList.contains('prm'))prMode('real')}catch(_){}setTimeout(()=>{try{fit()}catch(_){}sz();const c=$('#pcC');c&&c.focus()},60)}
+ function ctOff(){if(!on)return;on=false;P.classList.remove('ctm');{const sd=document.getElementById('pcside');if(sd&&sec._sdh)sec._sdh.append(sd)}P.style.removeProperty('--cth');home.after(sec);sec.hidden=true;setTimeout(()=>{try{fit()}catch(_){}},60)}
+ const sz=()=>{if(!on)return;const r=P.querySelector('.pn.rt');if(!r)return;r.style.removeProperty('--cth');P.style.removeProperty('--cth');const t=r.getBoundingClientRect().top+window.scrollY;P.style.setProperty('--cth',Math.max(760,window.innerHeight-Math.max(0,t-window.scrollY)-14)+'px')};
+ window.addEventListener('resize',sz);setInterval(sz,1500);
+ window.tab=function(id){if(id==='pc'){const r=prev.call(this,'pc');ctOn();return r}ctOff();return prev.apply(this,arguments)};
+})();
+</script>
+<style>
+#p1 .lsnbar{display:inline-flex!important;gap:8px;align-items:center;flex-wrap:nowrap;margin:0 10px 0 auto!important;padding:0!important;border:0!important;background:none!important}
+#p1 .lsnbar #swpb{margin-left:4px!important}
+#p1 .lsnbar>span:not([id]){max-width:260px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font-size:12px}
+#p1 .fbar .lsnbar{margin-left:auto!important}#p1 .fbar #txc{margin:0 4px 0 6px}#p1 .fbar #fbm{margin-left:4px}#p1 .fbar>.sp{display:none}
+#cwscr>.lsnbar{position:absolute;top:8px;right:150px;z-index:3}#cwscr>#txc{position:absolute;top:10px;right:560px;z-index:3}#rpx .rc.vfo{display:none!important}#p1 .pnl>h2:has(+.rig),#p1 .pnl>.rig,#p1 .pnl>.rig+.row:empty,#p1 .pnl>#rigst{display:none!important}#pcside .cc:has(#pcSp){display:none!important}
+</style>
+<script>
+/* CW / Contest: เริ่มฟัง · หยุด · สถานะ · สลับแผง sit on the top bar (folded bar or radio panel) */
+(function(){const $=s=>document.querySelector(s),P=$('#p1');if(!P)return;let row=null;
+ const place=()=>{if(!row){const g=$('#go');row=g&&g.closest('.row');if(!row)return;row.classList.add('lsnbar')}
+  const fb=P.querySelector('.fbar'),cw=$('#cwscr'),fold=P.classList.contains('foc');
+  if(fold&&fb){const t=fb.querySelector('#fbt');if(row.parentElement!==fb)t?t.before(row):fb.append(row)}
+  else if(cw){if(row.parentElement!==cw){if(getComputedStyle(cw).position==='static')cw.style.position='relative';cw.append(row)}}
+  const tc=$('#txc'),vr=$('#rpvr');if(tc){if(fold&&fb){const f=fb.querySelector('#fbf');if(f&&tc.previousElementSibling!==f)f.after(tc)}else if(cw&&row&&tc.nextElementSibling!==row){row.before(tc);tc.classList.add('lsntc')}}};
+ setInterval(place,500);place()})();
 </script>
 </body>
 </html>
