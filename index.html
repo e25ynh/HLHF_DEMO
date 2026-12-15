@@ -9512,7 +9512,7 @@ setInterval(paint,500)})();
 </script>
 <style>
 #p1 .lsnbar{display:inline-flex!important;gap:8px;align-items:center;flex-wrap:nowrap;margin:0 10px 0 auto!important;padding:0!important;border:0!important;background:none!important}
-#p1 .lsnbar #swpb{margin-left:4px!important}
+#p1 .lsnbar #swpb{margin-left:4px!important}#p1.ctm .row:has(>#wr){flex-wrap:nowrap!important;align-items:center}#p1.ctm .row:has(>#wr)>h2{white-space:nowrap;flex:none;margin:0}#p1.ctm .rpsh{flex:none}#p1 .mstnc{display:inline-flex!important;flex-shrink:1!important;margin:0 10px!important;flex:1 1 auto;min-width:0;max-width:none!important;overflow:hidden;white-space:nowrap;text-overflow:ellipsis}
 #p1 .lsnbar>span:not([id]){max-width:260px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font-size:12px}
 #p1 .fbar .lsnbar{margin-left:auto!important}#p1 .fbar #txc{margin:0 4px 0 6px}#p1 .fbar #fbm{margin-left:4px}#p1 .fbar>.sp{display:none}
 #cwscr>.lsnbar{position:absolute;top:8px;right:150px;z-index:3}#cwscr>#txc{position:absolute;top:10px;right:560px;z-index:3}#p1.ctm #rpx .rc.vfo{display:none!important}#p1.ctm .pnl>h2:has(+.rig),#p1.ctm .pnl>.rig,#p1.ctm .pnl>.rig+.row:empty,#p1.ctm .pnl>#rigst{display:none!important}#pcside .cc:has(#pcSp){display:none!important}
@@ -9520,7 +9520,9 @@ setInterval(paint,500)})();
 <script>
 /* CW / Contest: เริ่มฟัง · หยุด · สถานะ · สลับแผง sit on the top bar (folded bar or radio panel) */
 (function(){const $=s=>document.querySelector(s),P=$('#p1');if(!P)return;let row=null;
- let rowHome=null,tcHome=null;
+ let rowHome=null,tcHome=null,msHome=null;
+ const mst=()=>{const m=$('#mstn');if(!m)return;if(!msHome){msHome=document.createComment('mstn-home');m.before(msHome)}const ct=P.classList.contains('ctm'),w=$('#wr'),hr=w&&w.parentElement;if(ct&&hr){const h=hr.querySelector('h2');if(m.parentElement!==hr){(h||hr.firstChild).after(m);m.classList.add('mstnc')}}else if(m.previousSibling!==msHome){msHome.after(m);m.classList.remove('mstnc')}};
+ setInterval(mst,500);
  const place=()=>{if(!row){const g=$('#go');row=g&&g.closest('.row');if(!row)return;rowHome=document.createComment('lsn-home');row.before(rowHome)}
   const tc=$('#txc');if(tc&&!tcHome){tcHome=document.createComment('txc-home');tc.before(tcHome)}
   const ct=P.classList.contains('ctm');
