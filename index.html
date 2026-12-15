@@ -1249,7 +1249,7 @@ function partner(){
 // ---- POTA / Contest macro sets ----
 const CTS={CQWW:['CQ WW DX','zone','CQ-WW'],WPX:['CQ WPX','nr','CQ-WPX'],IARU:['IARU HF Championship','itu','IARU-HF'],ARRLDX:['ARRL International DX','pwr','ARRL-DX'],WAE:['WAE DX (DARC)','nr','DARC-WAEDC'],AAC:['All Asian DX (JARL)','age','AADX'],JIDX:['JIDX','zone','JIDX'],RDXC:['Russian DX','nr','RDXC'],OCDX:['Oceania DX','nr','OCEANIA-DX'],SPDX:['SP DX','nr','SPDX'],HADX:['HA DX','nr','HA-DX'],CQ160:['CQ 160m','cust','CQ-160'],CUST:['กำหนดเอง','cust','']};
 const cutN=t=>S.ccut===false?t:String(t).replace(/9/g,'N').replace(/0/g,'T'),
- serial=()=>String(S.cser||1).padStart(3,'0'),
+ serial=()=>S.cpad===true?(S.cpad===true?String(S.cser||1).padStart(3,'0'):String(S.cser||1)):String(S.cser||1),
  cExch=()=>{const k=S.cnt||'CQWW',ty=(CTS[k]||CTS.CQWW)[1];return ty==='zone'?(S.czone||'26'):ty==='itu'?(S.citu||'49'):ty==='nr'?cutN(serial()):ty==='pwr'?(S.cpwr||'100'):ty==='age'?(S.cage||'50'):(S.cx||'')},
  potaToday=()=>{const d=utcNow().slice(0,10),pk=(S.park||'').toUpperCase();return LOG.filter(r=>r.d===d&&/\bPOTA ACTIVATOR\b/.test(r.cm||'')&&(!pk||(r.cm||'').includes(pk))).length},
  testRate=()=>{const t=Date.now()-36e5;return LOG.filter(r=>/\bCONTEST\b/.test(r.cm||'')&&Date.parse(r.d+'T'+(r.t||'00:00:00')+'Z')>t).length};
@@ -8971,7 +8971,7 @@ const DEF={run:['CQ TEST {MY} {MY}','{CALL} {RST} {EXCH}','TU {MY} TEST','{MY}',
 const NM={run:['CQ','Exch','TU','My call','His call','AGN?'],sp:['ตอบ','Exch','My call x2','AGN?','NR?','Exch x2']};
 const role=()=>S.crole==='sp'?'sp':'run';
 const mac=i=>((S.ctmac&&S.ctmac[role()])||DEF[role()])[i]||'';
-const fill=t=>{const me=((S.my&&S.my.call)||'').toUpperCase(),c=($$('#pcC')||{}).value||'';return t.replace(/\{MY\}/g,me).replace(/\{CALL\}/g,c.toUpperCase()).replace(/\{RST\}/g,'5NN').replace(/\{EXCH\}/g,cExch()).replace(/\s+/g,' ').trim()};
+const fill=t=>{const me=((S.my&&S.my.call)||'').toUpperCase(),c=($$('#pcC')||{}).value||'';return t.replace(/\{MY\}/g,me).replace(/\{CALL\}/g,c.toUpperCase()).replace(/\{RST\}/g,S.ccut!==false?'5NN':'599').replace(/\{EXCH\}/g,cExch()).replace(/\s+/g,' ').trim()};
 /* voice keyer: IndexedDB clips + CI-V PTT */
 let db=null;const idb=()=>db||(db=new Promise((ok,no)=>{const q=indexedDB.open('hlvk',1);q.onupgradeneeded=()=>q.result.createObjectStore('c');q.onsuccess=()=>ok(q.result);q.onerror=()=>no(q.error)}));
 const vget=async k=>{const d=await idb();return new Promise(ok=>{const q=d.transaction('c').objectStore('c').get(k);q.onsuccess=()=>ok(q.result||null);q.onerror=()=>ok(null)})};
@@ -9000,7 +9000,7 @@ const logIt=()=>{const ci=$$('#pcC'),c=(ci.value||'').toUpperCase().trim();if(!/
  if(role()==='run'&&!isV()&&S.ctesm!==false){const t=fill(mac(2));if(t)sendCW(t,2,false,dummy)}
  const r={d:i.slice(0,10),t:i.slice(11,19),c,f,b,m:md(),n:'',co:e?e.n:'',q:'',rs:rst(),rr,g:'',dx:e?e.e:'',cm:'CONTEST '+((CTS[key()]||CTS.CQWW)[0])+' S:'+sendEx()+(rx?' R:'+rx:''),ct:key(),cs:ses(),stx:sendEx(),srx:rx,srs:String(S.cser||1)};
  LOG.push(r);saveLog();S.cser=(S.cser||1)+1;save();try{renderLog();upd()}catch(_){}
- ci.value='';$$('#pcR').value='';$$('#pcS').value=rst();msg('บันทึก '+c+' แล้ว · Serial ถัดไป '+String(S.cser).padStart(3,'0'));chk();paintR();ci.focus();if(role()==='run')acArm()};
+ ci.value='';$$('#pcR').value='';$$('#pcS').value=rst();msg('บันทึก '+c+' แล้ว · Serial ถัดไป '+(S.cpad===true?String(S.cser).padStart(3,'0'):String(S.cser)));chk();paintR();ci.focus();if(role()==='run')acArm()};
 let mT=0;const msg=t=>{const e=$$('#pcmsg');if(!e)return;e.textContent=t;clearTimeout(mT);mT=setTimeout(()=>e.textContent='',6000)};
 /* draw */
 function draw(){const k=key(),t=ty();
@@ -9008,14 +9008,14 @@ function draw(){const k=key(),t=ty();
  '<span class="seg" id="pcRo"><button data-r="run" class="'+(role()==='run'?'pri':'')+'" title="เราเรียก CQ">Run</button><button data-r="sp" class="'+(role()==='sp'?'pri':'')+'" title="เราหมุนหาแล้วตอบ CQ">S&amp;P</button></span>'+
  '<span class="seg" id="pcMd">'+['CW','SSB','RTTY'].map(m=>'<button data-m="'+m+'" class="'+(md()===m?'pri':'')+'">'+m+'</button>').join('')+'</span>'+
  '<span class="lb">Band</span><b id="pcB">—</b><span class="fq" id="pcF">—</span>'+
- '<span class="mx lb">'+esc(exLb[t])+' ที่เราส่ง <input id="pcX" value="'+esc(t==='nr'?String(S.cser||1).padStart(3,'0'):sendEx())+'"></span>'+
+ '<span class="mx lb">'+esc(exLb[t])+' ที่เราส่ง <input id="pcX" value="'+esc(t==='nr'?(S.cpad===true?String(S.cser||1).padStart(3,'0'):String(S.cser||1)):sendEx())+'"></span>'+
  '<span style="margin-left:auto"></span><button class="sm" id="pcN" title="เริ่มนับรายการแข่งใหม่ · Log เดิมยังอยู่">เริ่มรายการใหม่</button><button class="sm" id="pcCab">Cabrillo</button></div></div>'+
  '<div class="grd"><div><div class="cc"><div class="ent"><label>Callsign<input id="pcC" spellcheck="false" autocomplete="off"></label><label>RST รับ<input id="pcS" value="'+rst()+'"></label><label>ส่ง ('+esc(exLb[t])+')<input id="pcXs" disabled></label><label>รับ ('+esc(exLb[t])+')<input id="pcR" spellcheck="false" autocomplete="off"></label></div>'+
  '<div class="chk" id="pcChk"></div><div class="row lb" style="margin-top:4px"><span id="pcmsg" style="color:#fbbf24"></span><span style="margin-left:auto">Enter = บันทึก · Esc = ล้าง · Tab = ช่องถัดไป · Serial ถัดไป <b id="pcSer"></b></span></div>'+
  '<div class="fk" id="pcFk"></div>'+
  '<div class="tip row"><span id="pcTip"></span><label class="inl"><input type="checkbox" id="pcAc"'+(S.ctac?' checked':'')+'> Auto CQ ทุก</label><input id="pcAcs" type="number" min="2" max="60" value="'+(S.ctacs||6)+'" style="width:56px"> วิ'+
  (isV()?'<select id="pcOut" title="ส่งเสียงออกการ์ดเสียงไหน (เลือก USB Audio CODEC ของ IC-7300)"><option value="">เสียงออก: ค่าเริ่มต้น</option></select>':'<label class="inl"><input type="checkbox" id="pcEsm"'+(S.ctesm!==false?' checked':'')+'> Run: Enter ส่ง TU ให้เอง</label>')+
- '<button class="sm" id="pcEd">แก้ข้อความ F1–F6</button></div></div>'+
+ '<label class="inl"><input type="checkbox" id="pcPad"'+(S.cpad===true?' checked':'')+'> เติม 0 หน้า Serial (026)</label><label class="inl"><input type="checkbox" id="pcCut"'+(S.ccut!==false?' checked':'')+'> ย่อเลข CW (0→T 9→N)</label><button class="sm" id="pcEd">แก้ข้อความ F1–F6</button></div></div>'+
  '<div class="cc" style="margin-top:12px"><div class="row"><b>Log รายการนี้</b><span class="lb" id="pcLq"></span></div><div class="lgw"><table class="pclg"><thead><tr><th>#</th><th>เวลา</th><th>Band</th><th>โหมด</th><th>Callsign</th><th>ส่ง</th><th>รับ</th><th>ตัวคูณ</th><th></th></tr></thead><tbody id="pcL"></tbody></table></div></div></div>'+
  '<div><div class="cc"><div class="st"><div><div class="big" id="pcQ" style="color:#60a5fa">0</div><span class="lb">QSO</span></div><div><div class="big" id="pcM" style="color:#60a5fa">0</div><span class="lb">ตัวคูณ</span></div><div><div class="big" id="pcP" style="color:#fbbf24">0</div><span class="lb">คะแนน ~</span></div></div><div class="row lb" style="justify-content:space-around;margin-top:10px"><span>Rate <b id="pcR60" style="color:#e6edf6">0</b>/ชม.</span><span>10 นาทีล่าสุด <b id="pcR10" style="color:#e6edf6">0</b></span><span>เวลาแข่ง <b id="pcT" style="color:#e6edf6">0:00</b></span></div></div>'+
  '<div class="cc" style="margin-top:12px"><b>แยกตาม Band</b><table><thead><tr><th>Band</th><th>QSO</th><th>DXCC</th></tr></thead><tbody id="pcBb"></tbody></table></div>'+
@@ -9030,7 +9030,7 @@ function draw(){const k=key(),t=ty();
  on('#pcAc','onchange',e=>{S.ctac=e.target.checked;save();if(S.ctac)fire(0);else clearTimeout(acT)});
  on('#pcAcs','onchange',e=>{S.ctacs=Math.min(60,Math.max(2,+e.target.value||6));save()});
  on('#pcEsm','onchange',e=>{S.ctesm=e.target.checked;save()});
- on('#pcEd','onclick',edit);
+ on('#pcEd','onclick',edit);on('#pcPad','onchange',e=>{S.cpad=e.target.checked;save();draw()});on('#pcCut','onchange',e=>{S.ccut=e.target.checked;save();draw()});
  const o=$$('#pcOut');if(o&&navigator.mediaDevices&&navigator.mediaDevices.enumerateDevices)navigator.mediaDevices.enumerateDevices().then(L=>{L.filter(d=>d.kind==='audiooutput'&&d.deviceId!=='default').forEach(d=>o.append(new Option(d.label||('เสียงออก '+d.deviceId.slice(0,6)),d.deviceId,false,d.deviceId===S.ctout)));o.onchange=()=>{S.ctout=o.value;save()}});
  const ci=$$('#pcC');ci.oninput=()=>{ci.value=ci.value.toUpperCase();clearTimeout(acT);chk()};
  sec.querySelectorAll('.ent input').forEach(x=>x.onkeydown=e=>{if(e.key==='Enter'){e.preventDefault();logIt()}else if(e.key==='Escape'){e.preventDefault();if(typeof tx!=='undefined'&&tx.on){tx.abort=true;return}if(playing>=0){stopPlay();return}ci.value='';$$('#pcR').value='';chk();ci.focus()}});
@@ -9048,7 +9048,7 @@ function paintR(){if(!$$('#pcL'))return;const s=stats(),now=Date.now(),ts=r=>Dat
  $$('#pcQ').textContent=s.q;$$('#pcM').textContent=s.m;$$('#pcP').textContent=s.s.toLocaleString();$$('#pcLq').textContent=s.q+' QSO';
  $$('#pcR60').textContent=s.Q.filter(r=>now-ts(r)<36e5).length;$$('#pcR10').textContent=s.Q.filter(r=>now-ts(r)<6e5).length*6;
  const t0=s.Q.length?ts(s.Q[0]):0,mn=t0?Math.floor((now-t0)/6e4):0;$$('#pcT').textContent=Math.floor(mn/60)+':'+String(mn%60).padStart(2,'0');
- $$('#pcSer').textContent=String(S.cser||1).padStart(3,'0');const xs=$$('#pcXs');if(xs)xs.value=rst().replace('599','5NN')+' '+cExch();
+ $$('#pcSer').textContent=(S.cpad===true?String(S.cser||1).padStart(3,'0'):String(S.cser||1));const xs=$$('#pcXs');if(xs)xs.value=(S.ccut!==false&&!isV()?rst().replace('599','5NN'):rst())+' '+cExch();
  const seen=new Set(),rows=s.Q.map((r,i)=>{const k=mk(r),nw=k&&!seen.has(k);if(k)seen.add(k);return[r,i,nw]}).reverse().slice(0,200);
  const bs={};for(const[r]of rows.length?s.Q.map(r=>[r]):[]){}
  for(const r of s.Q){const b=r.b||'?';(bs[b]=bs[b]||{q:0,e:new Set()}).q++;const e=r.dx||(ent(r.c)||{}).e;if(e)bs[b].e.add(e)}
