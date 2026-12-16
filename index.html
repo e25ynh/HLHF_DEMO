@@ -9525,7 +9525,7 @@ setInterval(paint,500)})();
  setInterval(mst,500);
  const place=()=>{if(!row){const g=$('#go');row=g&&g.closest('.row');if(!row)return;rowHome=document.createComment('lsn-home');row.before(rowHome)}
   const tc=$('#txc');if(tc&&!tcHome){tcHome=document.createComment('txc-home');tc.before(tcHome)}
-  const ct=true;
+  const ct=!$('#p1').hidden;
   if(!ct){if(row.previousSibling!==rowHome){rowHome.after(row)}row.classList.remove('lsnbar');if(tc&&tcHome&&tc.previousSibling!==tcHome){tcHome.after(tc)}if(tc)tc.classList.remove('lsntc');return}
   row.classList.add('lsnbar');
   const fb=P.querySelector('.fbar'),cw=$('#cwscr'),fold=P.classList.contains('foc');
@@ -9546,5 +9546,16 @@ document.addEventListener('click',e=>{const b=e.target.closest('#fbf');if(!b||b.
 const d=Object.getOwnPropertyDescriptor(Node.prototype,'textContent');
 Object.defineProperty(Node.prototype,'textContent',{get:d.get,set(v){if(this.id==='fbf'&&this.classList.contains('ed'))return;d.set.call(this,v)},configurable:true});
 })();</script>
+<script>/* vtop: VOICE top panel = frequency box · MHz · connect button only */
+(()=>{const css=document.createElement('style');css.textContent='#p4 #vstrip:not(.rpxm) .vsep,#p4 #vc2>h2,#p4 #vc1>h2,#p4 #vc1 #bd,#p4 #vc1 #rigst,#p4 #vc1 #md{display:none!important}#p4 #vstrip.vtp #vc1,#p4 #vstrip.vtp #vc1 .rig,#p4 #vstrip.vtp #vc1 .row{display:flex!important}#p4 #vstrip.vtp #vc1{flex-direction:column;gap:10px;align-items:flex-start}#p4 #vstrip.vtp .vsep{display:none!important}#p4 #vstrip.vtp #vc2{display:flex!important;align-items:center;flex:1;min-width:0;margin-right:300px!important}#p4 #vstrip.vtp #vc2 #bch{display:flex!important;flex-wrap:wrap;gap:6px}#p4 #vstrip.vtp #bch button{font:700 14px "IBM Plex Mono",monospace!important;padding:4px 8px!important;border-radius:999px!important;border:1.5px solid #2b2b2b!important;min-width:46px}#p4 #vstrip.vtp #bch button.cur{outline:3px solid #0f172a;outline-offset:2px}#p4 #vc1 .rig{align-items:center;gap:10px}#p4 #vc1 #fq{font:600 30px "IBM Plex Mono",monospace;min-width:420px;text-align:right;padding:6px 14px;border-radius:12px}';document.head.appendChild(css);
+const go=()=>{const fq=$('#fq');if(!fq)return;const v=!$('#p4').hidden,vr=$('#vc1 .rig'),pr=$('#rprig'),vs=$('#vstrip');if(!vr||!pr)return;
+ const mhz=fq.nextElementSibling&&fq.nextElementSibling.classList.contains('mu')?fq.nextElementSibling:null;
+ if(v&&fq.parentNode!==vr){vr.prepend(fq);if(mhz)fq.after(mhz)}
+ else if(!v&&fq.parentNode!==pr&&!$('#p1').hidden){pr.prepend(fq);if(mhz)fq.after(mhz)}
+ if(vs)vs.classList.toggle('vtp',v);if(vs&&v)vs.classList.remove('rpxm');else if(vs&&!$('#p1').hidden)vs.classList.add('rpxm');try{fqFit(fq)}catch(e){}};
+setInterval(go,300);})();</script>
+<script>/* txc-color: green = connect, red = disconnect */
+(()=>{const css=document.createElement('style');css.textContent='#txc{background:#16a34a!important;color:#fff!important;border-color:#15803d!important;font-weight:600}#txc:hover{background:#15803d!important}#txc.txon{background:#dc2626!important;border-color:#b91c1c!important}#txc.txon:hover{background:#b91c1c!important}';document.head.appendChild(css);
+setInterval(()=>{const b=$('#txc');if(b){const on=!!txPort;b.classList.toggle('txon',on);const t=on?'ตัดการเชื่อมต่อวิทยุ':'เชื่อมต่อวิทยุ (คีย์ / CAT)';if(b.textContent!==t)b.textContent=t}},300)})();</script>
 </body>
 </html>
