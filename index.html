@@ -9471,7 +9471,7 @@ function paint(){if(!box||$('#p1').hidden)return;let mhz=NaN;try{mhz=parseFloat(
  let cat=false,key=false;try{cat=rigOK()}catch(_){}try{key=!!(RC.CW&&RC.CW.port)}catch(_){}
  let md='CW';try{if(cat&&rig&&rig.mode)md=String(rig.mode).replace(/-R$/,'')}catch(_){}
  const c=(l,v,u,cl)=>'<div><span>'+l+'</span><b class="'+(cl||'')+'">'+v+(u?'<small>'+u+'</small>':'')+'</b></div>';
- {const st=$('#rpst'),ct=$('#p1').classList.contains('ctm'),led=$('#led'),w=$('#wr');
+ {const st=$('#rpst'),ct=true,led=$('#led'),w=$('#wr');
  if(!window._ledHome&&led){window._ledHome=document.createComment('led-home');led.before(window._ledHome)}
  if(ct){if(!st.querySelector('#rpk')){st.innerHTML='<div><span>ความเร็ว</span><b id="rpw"></b></div><div><span>S/N</span><b id="rpn"></b></div><div><span>Pitch</span><b id="rpp" class="dim"></b></div><div id="rpk"><span>สัญญาณ</span><b id="rpl"></b></div>'}
   const set=(id,v,u,dim)=>{const e=$('#'+id);e.innerHTML=v+(u?'<small>'+u+'</small>':'');e.classList.toggle('dim',!!dim)};set('rpw',wpm||'—','WPM',!wpm);set('rpn',sn==null?'—':sn,'dB',sn==null);set('rpp',S.tone||600,'Hz',true);
@@ -9512,10 +9512,10 @@ setInterval(paint,500)})();
 </script>
 <style>
 #p1 .lsnbar{display:inline-flex!important;gap:8px;align-items:center;flex-wrap:nowrap;margin:0 10px 0 auto!important;padding:0!important;border:0!important;background:none!important}
-#p1 .lsnbar #swpb{margin-left:4px!important}#p1.ctm .row:has(>#wr){flex-wrap:nowrap!important;align-items:center}#p1.ctm .row:has(>#wr)>h2{white-space:nowrap;flex:none;margin:0}#p1.ctm .rpsh{flex:none}#p1 .mstnc{display:inline-flex!important;flex-shrink:1!important;margin:0 10px!important;flex:1 1 auto;min-width:0;max-width:none!important;overflow:hidden;white-space:nowrap;text-overflow:ellipsis}
+#p1 .lsnbar #swpb{margin-left:4px!important}#p1 .row:has(>#wr){flex-wrap:nowrap!important;align-items:center}#p1 .row:has(>#wr)>h2{white-space:nowrap;flex:none;margin:0}#p1 .rpsh{flex:none}#p1 .mstnc{display:inline-flex!important;flex-shrink:1!important;margin:0 10px!important;flex:1 1 auto;min-width:0;max-width:none!important;overflow:hidden;white-space:nowrap;text-overflow:ellipsis}
 #p1 .lsnbar>span:not([id]){max-width:260px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font-size:12px}
 #p1 .fbar .lsnbar{margin-left:auto!important}#p1 .fbar #txc{margin:0 4px 0 6px}#p1 .fbar #fbm{margin-left:4px}#p1 .fbar>.sp{display:none}
-#cwscr>.lsnbar{position:absolute;top:8px;right:150px;z-index:3}#cwscr>#txc{position:absolute;top:10px;right:560px;z-index:3}#p1.ctm #rpx .rc.vfo{display:none!important}#p1.ctm .pnl>h2:has(+.rig),#p1.ctm .pnl>.rig,#p1.ctm .pnl>.rig+.row:empty,#p1.ctm .pnl>#rigst{display:none!important}#pcside .cc:has(#pcSp){display:none!important}
+#cwscr>.lsnbar{position:absolute;top:8px;right:150px;z-index:3}#cwscr>#txc{position:absolute;top:10px;right:560px;z-index:3}#rpx .rc.vfo{display:none!important}#p1 .pnl>h2:has(+.rig),#p1 .pnl>.rig,#p1 .pnl>.rig+.row:empty,#p1 .pnl>#rigst{display:none!important}#pcside .cc:has(#pcSp){display:none!important}
 </style>
 <script>
 /* CW / Contest: เริ่มฟัง · หยุด · สถานะ · สลับแผง sit on the top bar (folded bar or radio panel) */
@@ -9525,7 +9525,7 @@ setInterval(paint,500)})();
  setInterval(mst,500);
  const place=()=>{if(!row){const g=$('#go');row=g&&g.closest('.row');if(!row)return;rowHome=document.createComment('lsn-home');row.before(rowHome)}
   const tc=$('#txc');if(tc&&!tcHome){tcHome=document.createComment('txc-home');tc.before(tcHome)}
-  const ct=P.classList.contains('ctm');
+  const ct=true;
   if(!ct){if(row.previousSibling!==rowHome){rowHome.after(row)}row.classList.remove('lsnbar');if(tc&&tcHome&&tc.previousSibling!==tcHome){tcHome.after(tc)}if(tc)tc.classList.remove('lsntc');return}
   row.classList.add('lsnbar');
   const fb=P.querySelector('.fbar'),cw=$('#cwscr'),fold=P.classList.contains('foc');
@@ -9534,5 +9534,17 @@ setInterval(paint,500)})();
   if(tc){if(fold&&fb){const f=fb.querySelector('#fbf');if(f&&tc.previousElementSibling!==f)f.after(tc)}else if(cw&&tc.nextElementSibling!==row){row.before(tc);tc.classList.add('lsntc')}}};
  setInterval(place,500);place()})();
 </script>
+<script>/* fbf-edit: type the frequency in the folded bar */
+(()=>{const css=document.createElement('style');css.textContent='#fbf{cursor:text;border-bottom:1px dashed transparent}#fbf:hover{border-bottom-color:var(--mu,#94a3b8)}#fbf.ed{border:0}.fbfi{font:inherit;font-weight:700;width:9.5em;padding:2px 6px;border:1px solid var(--ac,#2563eb);border-radius:6px;background:var(--bg,#fff);color:inherit}';document.head.appendChild(css);
+document.addEventListener('click',e=>{const b=e.target.closest('#fbf');if(!b||b.classList.contains('ed'))return;
+ b.classList.add('ed');const i=document.createElement('input');i.className='fbfi';i.value=curFreq()||'';i.placeholder='MHz เช่น 14.025';i.inputMode='decimal';i.title='พิมพ์ MHz หรือ kHz แล้วกด Enter';
+ b.replaceChildren(i);i.focus();i.select();
+ const end=()=>{b.classList.remove('ed');const v=curFreq();b.textContent=v?parseFloat(v).toFixed(5)+' MHz':'--'};
+ i.onkeydown=k=>{if(k.key==='Escape'){k.preventDefault();i.blur()}else if(k.key==='Enter'){k.preventDefault();if(fqCommit(i.value)!==false)i.blur()}};
+ i.onblur=()=>setTimeout(end,0)});
+// keep the periodic refresh from overwriting the input
+const d=Object.getOwnPropertyDescriptor(Node.prototype,'textContent');
+Object.defineProperty(Node.prototype,'textContent',{get:d.get,set(v){if(this.id==='fbf'&&this.classList.contains('ed'))return;d.set.call(this,v)},configurable:true});
+})();</script>
 </body>
 </html>
