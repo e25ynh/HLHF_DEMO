@@ -5,7 +5,7 @@
 **เปิดใช้งาน:** https://e25ynh.github.io/HAM-LOG-HF/ · รุ่นเสียง VHF/UHF: [HLVhf = HAM LOG VHF](https://e25ynh.github.io/HAM-LOG-Vhf/)
 
 ## มีอะไรใหม่ใน V6.1 DEMO
-- **ดึงผลยืนยัน LoTW** (ตั้งค่า > LoTW): ใส่ Username / Password ของเว็บ LoTW แล้วกด "ดึงผลยืนยัน LoTW" · QSO ที่ตรงกันขึ้น L สีเขียวในสมุดบันทึก · ต้องใช้ตัวเชื่อม HLHf รุ่น 2.9 · ช่อง Username / Password / ปุ่มอยู่แถวที่สองใต้ปุ่มส่ง QSO
+- หน้าตั้งค่า: เหลือแค่ QRZ.com และ HamQTH (ค้นชื่อ / QTH / Grid) · เอา QRZ Logbook, LoTW และ eQSL ออก
 - **ส่ง RTTY ในหน้า Contest**: เลือกโหมด RTTY แล้ว F1–F6 ส่งเสียง AFSK 45.45 Bd (Mark 2125 / Shift 170 Hz) ออกช่องเสียงวิทยุ + สั่ง PTT ผ่าน CAT · ตั้งวิทยุเป็น LSB หรือ USB-D
 - **แถบสรุปคะแนน Contest**: QSO · ตัวคูณ · คะแนน · Rate ใต้แถบบนของหน้า Contest
 - ตัวเชื่อม (Bridge) รุ่น 2.9: เพิ่มการดึงผลยืนยัน LoTW
