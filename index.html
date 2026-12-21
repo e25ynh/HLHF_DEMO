@@ -9557,225 +9557,28 @@ setInterval(go,300);})();</script>
 <script>/* txc-color: green = connect, red = disconnect */
 (()=>{const css=document.createElement('style');css.textContent='#txc{background:#16a34a!important;color:#fff!important;border-color:#15803d!important;font-weight:600}#txc:hover{background:#15803d!important}#txc.txon{background:#dc2626!important;border-color:#b91c1c!important}#txc.txon:hover{background:#b91c1c!important}';document.head.appendChild(css);
 setInterval(()=>{const b=$('#txc');if(b){const on=!!txPort;b.classList.toggle('txon',on);const t=on?'ตัดการเชื่อมต่อวิทยุ':'เชื่อมต่อวิทยุ (คีย์ / CAT)';if(b.textContent!==t)b.textContent=t}},300)})();</script>
-<style>/* dash-nobands */#p0 .pn.dh .bch{display:none!important}</style><script>/* panadapter: RF scope (IC-7300 CI-V) + audio waterfall + DSP filters */
+<style>/* dash-nobands */#p0 .pn.dh .bch{display:none!important}</style>
+<script>/* bluetooth: SPP serial ports for CAT + quick connect IC-7300 / IC-9700 / IC-705 (BT) */
 (()=>{
-const css=`
-#ppa .pa{display:grid;grid-template-columns:minmax(0,1fr) 300px;gap:14px;background:#06101f;border:1px solid #1e3a5f;border-radius:16px;padding:14px;color:#cfe6ff;font-family:"IBM Plex Mono",monospace}
-#ppa .pam{display:flex;flex-direction:column;gap:8px;min-width:0}
-#ppa .pah{display:flex;align-items:baseline;gap:14px;flex-wrap:wrap}
-#ppa .pah b{font-size:13px;letter-spacing:2px;color:#7dd3fc}
-#ppa .paf{font-size:34px;font-weight:600;color:#e8f6ff;text-shadow:0 0 16px #38bdf8aa;cursor:text}
-#ppa .pas{font-size:12px;color:#8fb3d9}
-#ppa .pab{position:relative;border:1px solid #1e3a5f;border-radius:10px;overflow:hidden;background:#020814}
-#ppa canvas{display:block;width:100%;cursor:crosshair}
-#ppa .pal{position:absolute;left:10px;top:6px;font-size:11px;color:#8fb3d9;pointer-events:none;background:#020814aa;padding:1px 6px;border-radius:4px}
-#ppa .pal.dm{color:#fbbf24}
-#ppa .pax{display:flex;gap:6px;align-items:center;flex-wrap:wrap}
-#ppa button.pk{background:#0f2440;color:#cfe6ff;border:1px solid #2b4c74;border-radius:7px;padding:5px 10px;font:600 13px "IBM Plex Mono",monospace;cursor:pointer}
-#ppa button.pk:hover{background:#163257}
-#ppa button.pk.on{background:#0ea5e9;color:#02101f;border-color:#38bdf8}
-#ppa button.pk.go{background:#16a34a;border-color:#15803d;color:#fff}
-#ppa button.pk.st{background:#dc2626;border-color:#b91c1c;color:#fff}
-#ppa .pad{display:flex;flex-direction:column;gap:12px;background:#0a1830;border:1px solid #1e3a5f;border-radius:12px;padding:12px}
-#ppa .pad h4{margin:0;font-size:11px;letter-spacing:1.5px;color:#7dd3fc;font-weight:600}
-#ppa .pg{display:grid;grid-template-columns:repeat(3,1fr);gap:5px}
-#ppa .pg2{display:grid;grid-template-columns:repeat(2,1fr);gap:5px}
-#ppa .ptz{width:100%;height:70px;background:#020814;border:1px solid #1e3a5f;border-radius:8px}
-#ppa .prt{display:grid;grid-template-columns:44px 1fr 30px 30px;gap:5px;align-items:center;font-size:12px}
-#ppa .prt input{width:100%;background:#020814;color:#e8f6ff;border:1px solid #2b4c74;border-radius:6px;padding:4px 6px;font:13px "IBM Plex Mono",monospace;text-align:right}
-#ppa .pmtr{height:12px;background:#020814;border:1px solid #1e3a5f;border-radius:4px;overflow:hidden}
-#ppa .pmtr i{display:block;height:100%;width:0;background:linear-gradient(90deg,#22c55e,#eab308 70%,#ef4444)}
-#ppa .psc{display:flex;justify-content:space-between;font-size:10px;color:#8fb3d9}
-#ppa .pnote{font-size:11px;color:#8fb3d9;line-height:1.5}
-#ppa label.pck{display:flex;gap:6px;align-items:center;font-size:12px;cursor:pointer}
-`;
-const st=document.createElement('style');st.textContent=css;document.head.appendChild(st);
-const SSBW=[1800,2100,2400,2700,2900,3300],CWW=[50,100,250,500,1000];
-const P=Object.assign({fm:'SSB',w:2700,cw:500,nb:false,nr:false,anf:false,rit:0,xit:0,mon:false,zoom:1},(()=>{try{return JSON.parse(localStorage.getItem('hlpa')||'{}')}catch(e){return{}}})());
-const sv=()=>{try{localStorage.setItem('hlpa',JSON.stringify(P))}catch(e){}};
-// ---- page ----
-const sec=document.createElement('section');sec.id='ppa';sec.className='tab';sec.hidden=true;
-sec.innerHTML=`<div class="pa"><div class="pam">
- <div class="pah"><b>PANADAPTER</b><span class="paf" id="paF" title="คลิกเพื่อพิมพ์ความถี่">--</span><span class="pas">MHz</span><span class="pas" id="paMd"></span><span class="pas" id="paSrc"></span></div>
- <div class="pab"><span class="pal" id="paRl">RF</span><canvas id="paSp" height="170"></canvas><canvas id="paWf" height="190"></canvas></div>
- <div class="pax"><button class="pk" id="paZo" title="ซูมออก">−</button><button class="pk" id="paZi" title="ซูมเข้า">+</button><span class="pas" id="paSpan"></span><span style="flex:1"></span><span class="pas">คลิกที่สัญญาณบน RF เพื่อเปลี่ยนความถี่ · คลิกบน AUDIO เพื่อเลือกโทน CW</span></div>
- <div class="pah"><b>AUDIO</b><span class="pas">เสียงจากวิทยุ 0–3000 Hz · ช่วงสีฟ้า = ช่วงที่ผ่านฟิลเตอร์</span><span style="flex:1"></span><button class="pk go" id="paGo">เริ่มฟังเสียง</button><label class="pck"><input type="checkbox" id="paMon"> ฟังเสียงผ่านฟิลเตอร์ที่ลำโพง</label></div>
- <div class="pab"><span class="pal" id="paAl">AUDIO</span><canvas id="paAs" height="110"></canvas><canvas id="paAw" height="150"></canvas></div>
-</div>
-<aside class="pad">
- <div><h4>ฟิลเตอร์</h4><div class="pg2" style="margin-top:6px"><button class="pk" data-fm="SSB">SSB</button><button class="pk" data-fm="CW">CW</button></div></div>
- <div class="pg" id="paW"></div>
- <svg class="ptz" id="paTz" viewBox="0 0 270 70"></svg>
- <div><h4>ลดสัญญาณรบกวน</h4><div class="pg" style="margin-top:6px"><button class="pk" data-dsp="nb" title="ตัดเสียงกระแทก (Noise Blanker)">NB</button><button class="pk" data-dsp="nr" title="ลดเสียงซ่า (Noise Reduction)">NR</button><button class="pk" data-dsp="anf" title="ตัดเสียงหวีดคงที่ (Auto Notch)">ANF</button></div></div>
- <div><h4>RIT / XIT (Hz)</h4>
-  <div class="prt" style="margin-top:6px"><span>RIT</span><input id="paRit" inputmode="numeric"><button class="pk" data-ri="-10">◀</button><button class="pk" data-ri="10">▶</button></div>
-  <div class="prt" style="margin-top:5px"><span>XIT</span><input id="paXit" inputmode="numeric"><button class="pk" data-xi="-10">◀</button><button class="pk" data-xi="10">▶</button></div></div>
- <div><h4>S-METER</h4><div class="pmtr" style="margin-top:6px"><i id="paSm"></i></div><div class="psc"><span>1</span><span>3</span><span>5</span><span>7</span><span>9</span><span>+20</span><span>+40</span><span>+60</span></div></div>
- <div class="pnote" id="paNote"></div>
-</aside></div>`;
-const host=document.getElementById('p0').parentNode;host.appendChild(sec);
-const $p=s=>sec.querySelector(s);
-// nav button after Contest (or after CW)
-const nav=document.getElementById('nav'),ref=nav.querySelector('[data-t="pc"]')||nav.querySelector('[data-t="p1"]');
-const nb=document.createElement('button');nb.dataset.t='ppa';nb.innerHTML='<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 17l3-6 3 4 3-9 3 7 3-3 3 7"/><path d="M3 20h18"/></svg><span>Panadapter</span>';
-if(ref)ref.after(nb);else nav.prepend(nb);
-const otab=window.tab;
-window.tab=function(id){if(id==='ppa'){otab('p0');for(const t of document.querySelectorAll('main>section.tab'))t.hidden=t!==sec;document.querySelectorAll('#nav button').forEach(b=>b.classList.toggle('pri',b===nb));sec.hidden=false;paShow();return}sec.hidden=true;paHide();return otab.apply(this,arguments)};
-nb.addEventListener('click',e=>{e.preventDefault();e.stopImmediatePropagation();tab('ppa')},true);
-// ---- colours ----
-const PAL=(()=>{const a=[],k=[[0,[2,8,40]],[.25,[10,40,180]],[.45,[20,120,230]],[.6,[30,210,120]],[.75,[230,230,40]],[.9,[250,120,20]],[1,[255,30,30]]];for(let i=0;i<256;i++){const t=i/255;let j=0;while(j<k.length-2&&t>k[j+1][0])j++;const[t0,c0]=k[j],[t1,c1]=k[j+1],u=(t-t0)/(t1-t0);a.push(c0.map((c,n)=>Math.round(c+(c1[n]-c)*u)))}return a})();
-const dpr=()=>Math.min(2,window.devicePixelRatio||1);
-function fit(c){const w=Math.round(c.clientWidth*dpr()),h=Math.round(+c.getAttribute('height')*dpr());if(c.width!==w||c.height!==h){c.width=w;c.height=h;c.style.height=c.getAttribute('height')+'px';return true}return false}
-function wfRow(c,vals){ // vals: Float32Array 0..1 over full width
- const x=c.getContext('2d'),W=c.width,H=c.height;if(!W)return;x.drawImage(c,0,0,W,H-1,0,1,W,H-1);
- const im=x.createImageData(W,1),d=im.data;for(let i=0;i<W;i++){const v=vals[Math.min(vals.length-1,Math.floor(i*vals.length/W))],p=PAL[Math.max(0,Math.min(255,Math.round(v*255)))];d[i*4]=p[0];d[i*4+1]=p[1];d[i*4+2]=p[2];d[i*4+3]=255}x.putImageData(im,0,0)}
-function spDraw(c,vals,band,marks,label){
- const x=c.getContext('2d'),W=c.width,H=c.height,k=dpr();x.clearRect(0,0,W,H);
- x.fillStyle='#020814';x.fillRect(0,0,W,H);
- x.strokeStyle='#12304f';x.lineWidth=1;for(let i=1;i<8;i++){const X=Math.round(i*W/8)+.5;x.beginPath();x.moveTo(X,0);x.lineTo(X,H);x.stroke()}for(let i=1;i<5;i++){const Y=Math.round(i*H/5)+.5;x.beginPath();x.moveTo(0,Y);x.lineTo(W,Y);x.stroke()}
- if(band){x.fillStyle='rgba(56,189,248,.18)';x.fillRect(band[0]*W,0,(band[1]-band[0])*W,H)}
- if(vals){const bt=H-16*k;x.beginPath();for(let i=0;i<W;i++){const v=vals[Math.min(vals.length-1,Math.floor(i*vals.length/W))],Y=bt-v*(bt-6*k);i?x.lineTo(i,Y):x.moveTo(i,Y)}
-  x.strokeStyle='#e6f3ff';x.lineWidth=1.2*k;x.stroke();x.lineTo(W,bt);x.lineTo(0,bt);x.closePath();x.fillStyle='rgba(90,209,255,.12)';x.fill()}
- if(marks){x.fillStyle='#8fb3d9';x.font=(10*k)+'px "IBM Plex Mono",monospace';x.textAlign='center';x.textBaseline='bottom';for(const[p,t,cur]of marks){const X=p*W;if(cur){x.strokeStyle='#fde047';x.lineWidth=1.4*k;x.beginPath();x.moveTo(X,0);x.lineTo(X,H);x.stroke();x.fillStyle='#fde047';x.beginPath();x.moveTo(X-6*k,0);x.lineTo(X+6*k,0);x.lineTo(X,9*k);x.fill();x.fillStyle='#8fb3d9'}else if(t)x.fillText(t,Math.min(W-24*k,Math.max(24*k,X)),H-2*k)}}
- if(label){x.fillStyle='#8fb3d9';x.textAlign='center';x.textBaseline='middle';x.font=(13*k)+'px system-ui,sans-serif';x.fillText(label,W/2,H/2)}}
-// ---- frequency / passband ----
-const fHz=()=>{const v=parseFloat(curFreq()||'0');return v>0?Math.round(v*1e6):0};
-const modeNow=()=>{try{const m=(typeof rig!=='undefined'&&rig.mode)||'';return m}catch(e){return''}};
-function sideband(){const m=modeNow();if(/LSB/.test(m))return'L';if(/USB|DATA-U/.test(m))return'U';const f=fHz();return f&&f<10e6?'L':'U'}
-function passRF(){const f=fHz()+P.rit;if(P.fm==='CW')return[f-P.cw/2,f+P.cw/2];const w=P.w;return sideband()==='L'?[f-w-100,f-100]:[f+100,f+w+100]}
-function passAF(){if(P.fm==='CW'){const c=+S.tone||700;return[Math.max(0,c-P.cw/2),Math.min(3000,c+P.cw/2)]}return[100,Math.min(3000,P.w+100)]}
-// ---- RF ----
-let demoT=0,lastLine=null;
-function rfData(){ // -> {vals, a, b, demo}
- try{if(typeof SC!=='undefined'&&scRecv(SC)&&SC.line&&SC.b>SC.a){if(SC.line!==lastLine)lastLine=SC.line;const L=SC.line,v=new Float32Array(L.length);for(let i=0;i<L.length;i++)v[i]=Math.min(1,L[i]/160);return{vals:v,a:SC.a,b:SC.b,demo:false,fresh:true}}}catch(e){}
- // simulated preview around the current frequency
- const f=fHz()||14074000,span=50000/P.zoom,a=f-span/2,b=f+span/2,n=475,v=new Float32Array(n);demoT++;
- const sig=[[f-17000,500,.55,'cw'],[f-9000,80,.4,'ft'],[f-8600,80,.35,'ft'],[f+1400,2400,.5,'ssb'],[f+12000,300,.45,'cw']];
- for(let i=0;i<n;i++){const hz=a+(b-a)*i/n;let s=.12+Math.random()*.06;for(const[c,w,amp,t]of sig){const d=Math.abs(hz-c);if(d<w){let on=1;if(t==='cw')on=((demoT>>2)%5)<3?1:.15;if(t==='ssb')on=.5+.5*Math.abs(Math.sin(demoT*.3+hz*.002));s=Math.max(s,amp*on*(1-d/w*.6))}}v[i]=s}
- return{vals:v,a,b,demo:true,fresh:true}}
-let RF={a:0,b:1};
-function rfTick(){
- const sp=$p('#paSp'),wf=$p('#paWf');const r1=fit(sp);if(fit(wf)||r1){const x=wf.getContext('2d');x.fillStyle='#020814';x.fillRect(0,0,wf.width,wf.height)}
- const d=rfData();RF=d;const pos=hz=>(hz-d.a)/(d.b-d.a),pb=passRF(),f=fHz();
- const marks=[];const step=(()=>{const sp=d.b-d.a;for(const s of[1e3,2e3,5e3,1e4,2e4,5e4,1e5,2e5])if(sp/s<=6)return s;return 5e5})();
- for(let h=Math.ceil(d.a/step)*step;h<d.b;h+=step)marks.push([pos(h),(h/1e6).toFixed(step<1e4?3:2)]);if(f)marks.push([pos(f+P.rit),'',true]);
- spDraw(sp,d.vals,[pos(pb[0]),pos(pb[1])],marks,null);wfRow(wf,d.vals);
- const rl=$p('#paRl');rl.textContent=d.demo?'RF · ตัวอย่างจำลอง (ยังไม่ได้รับ Scope จากวิทยุ)':'RF · Scope จาก IC-7300';rl.classList.toggle('dm',d.demo);
- $p('#paSpan').textContent='ช่วงที่เห็น '+((d.b-d.a)/1000).toFixed(1)+' kHz';
-}
-function rfClick(e){const c=e.currentTarget,r=c.getBoundingClientRect(),hz=RF.a+(RF.b-RF.a)*(e.clientX-r.left)/r.width;let t=Math.round(hz/10)*10;if(P.fm!=='CW'){const pb=passRF(),f=fHz();t-=Math.round((pb[0]+pb[1])/2-f)} fqCommit((t/1e6).toFixed(6))}
-// ---- scope request (IC-7300 CI-V) ----
-let scC=null;
-function scopeWant(on){
- const C=['VOICE','CW'].map(m=>RC[m]).find(c=>c&&c.port&&c.cat&&c.cat.alive&&rigPr(c.m)==='civ');
- if(on&&C&&scC!==C){try{C.cat.send([0x27,0x10,1]);C.cat.send([0x27,0x11,1]);scC=C}catch(e){}}
- if(!on&&scC){try{if(scC.cat&&scC.cat.alive&&!scC.cat.sc)scC.cat.send([0x27,0x11,0])}catch(e){}scC=null}
- const n=$p('#paNote');if(!C)n.innerHTML='ยังไม่ได้ต่อวิทยุ Icom (CI-V) · แผง RF แสดงภาพจำลอง<br>ต่อ IC-7300 ที่ความเร็ว <b>115200</b> (CI-V USB Baud Rate) เพื่อดู Scope จริง';
- else n.innerHTML='ต่อ '+(rigProf(C.m).n||'วิทยุ')+' แล้ว · ถ้า RF ยังเป็นภาพจำลอง ให้ตั้ง CI-V USB Baud Rate = 115200 และ Scope ON ในวิทยุ'}
-// ---- audio ----
-const A={ac:null,stream:null,raw:null,flt:null,sp:null,hp:null,lp:null,nt:null,g:null,floor:1e-3,avg:1e-3};
-async function aStart(){
- aStop();try{A.stream=await getUM(audDev('VOICE'))}catch(e){$p('#paNote').textContent='เปิดเสียงเข้าไม่ได้ ('+e.name+')';return}
- const ac=A.ac=new AudioContext(),src=ac.createMediaStreamSource(A.stream);
- A.raw=ac.createAnalyser();A.raw.fftSize=8192;A.raw.smoothingTimeConstant=.3;src.connect(A.raw);
- A.sp=ac.createScriptProcessor(1024,1,1);A.sp.onaudioprocess=dsp;
- A.hp=ac.createBiquadFilter();A.hp.type='highpass';A.hp.Q.value=.9;A.lp=ac.createBiquadFilter();A.lp.type='lowpass';A.lp.Q.value=.9;
- A.hp2=ac.createBiquadFilter();A.hp2.type='highpass';A.hp2.Q.value=.9;A.lp2=ac.createBiquadFilter();A.lp2.type='lowpass';A.lp2.Q.value=.9;
- A.nt=ac.createBiquadFilter();A.nt.type='notch';A.nt.Q.value=25;A.nt.frequency.value=20000;
- A.flt=ac.createAnalyser();A.flt.fftSize=8192;A.flt.smoothingTimeConstant=.3;A.g=ac.createGain();
- src.connect(A.sp);A.sp.connect(A.hp);A.hp.connect(A.hp2);A.hp2.connect(A.lp);A.lp.connect(A.lp2);A.lp2.connect(A.nt);A.nt.connect(A.flt);A.nt.connect(A.g);A.g.connect(ac.destination);
- aApply();aUI()}
-function aStop(){if(A.stream)A.stream.getTracks().forEach(t=>t.stop());if(A.ac)A.ac.close().catch(()=>{});Object.assign(A,{ac:null,stream:null,raw:null,flt:null});aUI()}
-function dsp(e){const i=e.inputBuffer.getChannelData(0),o=e.outputBuffer.getChannelData(0);let s=0,ab=0;
- for(let n=0;n<i.length;n++){let x=i[n];const a=Math.abs(x);if(P.nb&&a>8*A.avg+.02)x=0;else A.avg+=(a-A.avg)*.002;o[n]=x;s+=x*x}
- if(P.nr){const r=Math.sqrt(s/i.length);A.floor=r<A.floor?A.floor*.7+r*.3:A.floor*1.0015+1e-7;const g=Math.max(.08,Math.min(1,(r-A.floor*1.4)/(A.floor*1.6+1e-6)));A.gs=(A.gs||1)*.6+g*.4;for(let n=0;n<o.length;n++)o[n]*=A.gs}}
-function aApply(){if(!A.ac)return;const[lo,hi]=passAF(),t=A.ac.currentTime;
- for(const f of[A.hp,A.hp2])f.frequency.setTargetAtTime(Math.max(20,lo),t,.02);for(const f of[A.lp,A.lp2])f.frequency.setTargetAtTime(Math.max(lo+40,hi),t,.02);
- if(!P.anf||P.fm==='CW')A.nt.frequency.setTargetAtTime(20000,t,.02);A.g.gain.setTargetAtTime(P.mon?1:0,t,.03)}
-let anfF=0,anfN=0;
-function afTickP(){
- const as=$p('#paAs'),aw=$p('#paAw');const r1=fit(as);if(fit(aw)||r1){const x=aw.getContext('2d');x.fillStyle='#020814';x.fillRect(0,0,aw.width,aw.height)}
- const[lo,hi]=passAF(),marks=[];for(let h=0;h<=3000;h+=500)marks.push([h/3000,h?h+'':'0 Hz']);if(P.fm==='CW')marks.push([(+S.tone||700)/3000,'',true]);
- if(!A.ac){spDraw(as,null,[lo/3000,hi/3000],marks,'กด "เริ่มฟังเสียง" เพื่อดู Waterfall เสียงจากวิทยุ');$p('#paAl').textContent='AUDIO';return}
- const q=new Float32Array(A.raw.frequencyBinCount);A.raw.getFloatFrequencyData(q);const bw=A.ac.sampleRate/A.raw.fftSize,n=Math.floor(3000/bw),v=new Float32Array(n);
- for(let i=0;i<n;i++)v[i]=Math.max(0,Math.min(1,(q[i]+110)/80));
- spDraw(as,v,[lo/3000,hi/3000],marks,null);wfRow(aw,v);$p('#paAl').textContent='AUDIO · กำลังฟัง'+(P.mon?' · ลำโพงเปิด':'');
- if(P.anf&&P.fm!=='CW'){const f=new Float32Array(A.flt.frequencyBinCount);A.flt.getFloatFrequencyData(f);let bi=0,bv=-999,sum=0,c=0;const i0=Math.floor(lo/bw),i1=Math.min(n,Math.floor(hi/bw));for(let i=i0;i<i1;i++){sum+=f[i];c++;if(f[i]>bv){bv=f[i];bi=i}}
-  const mean=c?sum/c:0;if(bv-mean>25){const hz=bi*bw;if(Math.abs(hz-anfF)<30)anfN++;else{anfF=hz;anfN=0}if(anfN>4)A.nt.frequency.setTargetAtTime(hz,A.ac.currentTime,.05)}}}
-function afClick(e){if(P.fm!=='CW')return;const r=e.currentTarget.getBoundingClientRect(),hz=Math.round(3000*(e.clientX-r.left)/r.width/10)*10;S.tone=Math.min(1000,Math.max(400,hz));try{save()}catch(x){}aApply();uiSide()}
-// ---- side panel ----
-function uiSide(){
- sec.querySelectorAll('[data-fm]').forEach(b=>b.classList.toggle('on',b.dataset.fm===P.fm));
- const ws=P.fm==='CW'?CWW:SSBW,cur=P.fm==='CW'?P.cw:P.w;
- $p('#paW').innerHTML=ws.map(w=>`<button class="pk${w===cur?' on':''}" data-w="${w}">${w>=1000?(w/1000).toFixed(1)+'k':w}</button>`).join('');
- sec.querySelectorAll('[data-dsp]').forEach(b=>b.classList.toggle('on',!!P[b.dataset.dsp]));
- const anf=sec.querySelector('[data-dsp="anf"]');anf.disabled=P.fm==='CW';anf.style.opacity=P.fm==='CW'?.4:1;
- const[lo,hi]=passAF(),X=h=>10+h/3000*250;
- $p('#paTz').innerHTML=`<line x1="10" y1="58" x2="260" y2="58" stroke="#2b4c74"/><polyline fill="rgba(56,189,248,.18)" stroke="#e6f3ff" stroke-width="1.5" points="${X(lo)-8},58 ${X(lo)+6},12 ${X(hi)-6},12 ${X(hi)+8},58"/><text x="${(X(lo)+X(hi))/2}" y="38" fill="#e6f3ff" font-size="11" text-anchor="middle" font-family="IBM Plex Mono">${P.fm==='CW'?P.cw+' Hz':(P.w/1000).toFixed(1)+'k'}</text><text x="${X(lo)}" y="69" fill="#8fb3d9" font-size="9" text-anchor="middle" font-family="IBM Plex Mono">${Math.round(lo)}</text><text x="${X(hi)}" y="69" fill="#8fb3d9" font-size="9" text-anchor="middle" font-family="IBM Plex Mono">${Math.round(hi)}</text>`;
- $p('#paRit').value=P.rit;$p('#paXit').value=P.xit;$p('#paMon').checked=P.mon}
-function aUI(){const b=$p('#paGo');b.textContent=A.ac?'หยุดฟัง':'เริ่มฟังเสียง';b.classList.toggle('go',!A.ac);b.classList.toggle('st',!!A.ac)}
-sec.addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;
- if(b.dataset.fm){P.fm=b.dataset.fm}else if(b.dataset.w){if(P.fm==='CW')P.cw=+b.dataset.w;else P.w=+b.dataset.w}
- else if(b.dataset.dsp){P[b.dataset.dsp]=!P[b.dataset.dsp]}else if(b.dataset.ri){P.rit=Math.max(-9990,Math.min(9990,P.rit+ +b.dataset.ri))}else if(b.dataset.xi){P.xit=Math.max(-9990,Math.min(9990,P.xit+ +b.dataset.xi))}
- else if(b.id==='paGo'){A.ac?aStop():aStart();return}else if(b.id==='paZi'){P.zoom=Math.min(8,P.zoom*2)}else if(b.id==='paZo'){P.zoom=Math.max(.25,P.zoom/2)}else return;
- sv();aApply();uiSide()});
-$p('#paMon').onchange=e=>{P.mon=e.target.checked;sv();aApply();aTick=0};
-for(const[id,k]of[['#paRit','rit'],['#paXit','xit']])$p(id).onchange=e=>{const v=parseInt(e.target.value,10);P[k]=isFinite(v)?Math.max(-9990,Math.min(9990,v)):0;sv();uiSide()};
-$p('#paSp').addEventListener('click',rfClick);$p('#paWf').addEventListener('click',rfClick);$p('#paAs').addEventListener('click',afClick);$p('#paAw').addEventListener('click',afClick);
-$p('#paF').addEventListener('click',()=>{const v=prompt('ความถี่ (MHz หรือ kHz)',curFreq()||'');if(v)fqCommit(v)});
-// ---- loop ----
-let iv=null,aTick=0;
-function head(){const f=fHz();$p('#paF').textContent=f?(f/1e6).toFixed(6).replace(/(\d)(\d{3})$/,'$1.$2').replace(/\.(\d{3})\./,'.$1.'):'--';
- const m=modeNow();$p('#paMd').textContent=[m,P.fm==='CW'?'CW '+P.cw+' Hz':(sideband()==='L'?'LSB ':'USB ')+(P.w/1000).toFixed(1)+'k',P.rit?'RIT '+(P.rit>0?'+':'')+P.rit:''].filter(Boolean).join(' · ');
- let sm=0;try{if(typeof rig!=='undefined'&&rig.smt&&Date.now()-rig.smt<3000)sm=Math.min(1,rig.sm/241)}catch(e){}$p('#paSm').style.width=(sm*100)+'%';
- $p('#paSrc').textContent=''}
-function paShow(){uiSide();aUI();scopeWant(true);clearInterval(iv);iv=setInterval(()=>{if(sec.hidden)return;rfTick();afTickP();head();if(++aTick%10===0)scopeWant(true)},100)}
-function paHide(){clearInterval(iv);iv=null;scopeWant(false);if(A.ac&&!P.mon)aStop()}
-window.paHide=paHide;
-})();</script>
-<script>/* bluetooth: SPP serial ports for CAT + BLE (Nordic UART) for ESP32 paddle / decoder */
-(()=>{
-// 1) Classic Bluetooth serial (SPP) ports show in the port picker (Chrome/Edge 117+ desktop)
 const SPP='00001101-0000-1000-8000-00805f9b34fb';
 if(navigator.serial&&navigator.serial.requestPort){const o=navigator.serial.requestPort.bind(navigator.serial);
- navigator.serial.requestPort=function(opt){opt=Object.assign({},opt||{});const a=opt.allowedBluetoothServiceClassIds||[];if(!a.includes(SPP))opt.allowedBluetoothServiceClassIds=a.concat(SPP);return o(opt).catch(e=>{if(e&&e.name==='TypeError')return o(arguments[0]);throw e})}}
-// 2) BLE Nordic UART Service
-const NUS='6e400001-b5a3-f393-e0a9-e50e24dcca9e',RX='6e400002-b5a3-f393-e0a9-e50e24dcca9e',TX='6e400003-b5a3-f393-e0a9-e50e24dcca9e';
-const B={dev:null,rx:null,buf:'',n:0};
-const css=document.createElement('style');css.textContent='#btc{margin-top:14px}#btc h3{margin:0 0 4px;font-size:16px}#btc .btr{display:flex;gap:10px;align-items:center;flex-wrap:wrap;margin:10px 0}#btgo{background:#16a34a;color:#fff;border:1px solid #15803d;border-radius:8px;padding:8px 14px;font-weight:600;cursor:pointer}#btgo.on{background:#dc2626;border-color:#b91c1c}#btst{font-size:13px}#btc code{font-size:12px}#btc ul{margin:6px 0 0 18px;padding:0;font-size:13px;line-height:1.6}';document.head.appendChild(css);
-const card=document.createElement('div');card.id='btc';card.className='pn';
-card.innerHTML=`<h3>บลูทูธ</h3><div class="mu">ต่ออุปกรณ์ไร้สายกับ HLHf · ใช้ได้บน Chrome / Edge (คอมและ Android) · iPhone / iPad ยังใช้ไม่ได้</div>
-<div class="btr"><button id="btgo" type="button">เชื่อมต่ออุปกรณ์ BLE (ESP32 / พายเดิล)</button><span id="btst" class="mu">ยังไม่เชื่อมต่อ</span></div>
-<ul>
-<li><b>วิทยุผ่านบลูทูธ (CAT / CI-V):</b> จับคู่วิทยุหรือตัวแปลงบลูทูธกับเครื่องก่อน (เช่น IC-705 หรือตัวแปลง CI-V) แล้วกด “เชื่อมต่อวิทยุ” ตามปกติ พอร์ตบลูทูธจะอยู่ในรายการให้เลือก</li>
-<li><b>หูฟัง / ลำโพงบลูทูธ:</b> จับคู่กับเครื่อง แล้วเลือกเป็นช่องเสียงในหน้าตั้งค่าได้เลย</li>
-<li><b>อุปกรณ์ BLE ที่ทำเอง (ESP32):</b> ใช้บริการ Nordic UART (<code>6E400001-…</code>) ส่งข้อความทีละบรรทัด:
- <code>L1</code>/<code>L0</code> = กด/ปล่อยจุด · <code>R1</code>/<code>R0</code> = กด/ปล่อยขีด · <code>T:ข้อความ</code> = ข้อความที่ถอดได้ ใส่ในแผงถอดรหัส CW</li>
-</ul>`;
-const p2=document.getElementById('p2');if(p2)p2.appendChild(card);
-const stx=t=>{const e=document.getElementById('btst');if(e)e.textContent=t};
-const ui=()=>{const b=document.getElementById('btgo');const on=!!(B.dev&&B.dev.gatt&&B.dev.gatt.connected);b.textContent=on?'ตัดการเชื่อมต่อ BLE':'เชื่อมต่ออุปกรณ์ BLE (ESP32 / พายเดิล)';b.classList.toggle('on',on)};
-const KEYS={L:'ControlLeft',R:'ControlRight'};
-function key(code,down){const k=new KeyboardEvent(down?'keydown':'keyup',{code,key:'Control',ctrlKey:down,bubbles:true,cancelable:true});document.dispatchEvent(k)}
-function addText(t){try{if(typeof txt!=='string')return;txt+=t;if(typeof paint==='function')paint();if(typeof upd==='function')upd()}catch(e){}}
-function line(l){l=l.replace(/\r/g,'');if(!l)return;B.n++;
- const m=/^([LR])([01])$/.exec(l);if(m){key(KEYS[m[1]],m[2]==='1');return}
- if(l.startsWith('T:')){addText(l.slice(2));return}
- stx('ได้รับ: '+l.slice(0,40))}
-function onData(e){B.buf+=new TextDecoder().decode(e.target.value);let i;while((i=B.buf.search(/[\n;]/))>=0){line(B.buf.slice(0,i).trim());B.buf=B.buf.slice(i+1)}if(B.buf.length>200)B.buf=B.buf.slice(-50);
- if(/^[LR][01]$/.test(B.buf)){line(B.buf);B.buf=''}}
-async function go(){
- if(B.dev&&B.dev.gatt&&B.dev.gatt.connected){B.dev.gatt.disconnect();return}
- if(!navigator.bluetooth){stx('เบราว์เซอร์นี้ไม่รองรับ Web Bluetooth · ใช้ Chrome หรือ Edge');return}
- try{B.dev=await navigator.bluetooth.requestDevice({filters:[{services:[NUS]}],optionalServices:[NUS]});
-  B.dev.addEventListener('gattserverdisconnected',()=>{stx('ตัดการเชื่อมต่อแล้ว');ui()});
-  stx('กำลังเชื่อมต่อ '+(B.dev.name||'')+' …');const sv=await(await B.dev.gatt.connect()).getPrimaryService(NUS);
-  const tx=await sv.getCharacteristic(TX);await tx.startNotifications();tx.addEventListener('characteristicvaluechanged',onData);
-  try{B.rx=await sv.getCharacteristic(RX)}catch(e){B.rx=null}
-  stx('เชื่อมต่อ '+(B.dev.name||'อุปกรณ์ BLE')+' แล้ว');ui()}
- catch(e){stx(e&&e.name==='NotFoundError'?'ยกเลิกการเลือกอุปกรณ์':'เชื่อมต่อไม่ได้ ('+(e&&e.message||e)+')');ui()}}
-document.getElementById('btgo').onclick=go;
-window.btSend=t=>{if(B.rx)return B.rx.writeValue(new TextEncoder().encode(t))};
+ navigator.serial.requestPort=function(opt){const a0=opt;opt=Object.assign({},opt||{});const a=opt.allowedBluetoothServiceClassIds||[];if(!a.includes(SPP))opt.allowedBluetoothServiceClassIds=a.concat(SPP);return o(opt).catch(e=>{if(e&&e.name==='TypeError')return o(a0);throw e})}}
+const css=document.createElement('style');css.textContent='#qrc{border:1px solid var(--bd,#dbe3ef);border-radius:12px;padding:10px 12px;margin:6px 0 12px;display:grid;gap:8px}#qrc .qrb{display:flex;gap:8px;flex-wrap:wrap}#qrc .qrb button{background:#16a34a;color:#fff;border:1px solid #15803d;border-radius:9px;padding:8px 14px;font-weight:600;cursor:pointer;display:flex;flex-direction:column;align-items:flex-start;line-height:1.25}#qrc .qrb button small{font-weight:400;opacity:.9;font-size:11px}#qrc .qrb button.on{background:#dc2626;border-color:#b91c1c}#qrc .qrb button:disabled{opacity:.45;cursor:not-allowed}#qrc ul{margin:0 0 0 18px;padding:0;font-size:12.5px;line-height:1.6}';document.head.appendChild(css);
+const M=[['IC-7300','USB'],['IC-9700','USB'],['IC-705','บลูทูธ']];
+const box=document.createElement('div');box.id='qrc';
+box.innerHTML=`<div><b>เชื่อมต่อวิทยุด่วน</b> <span class="mu">ตั้งรุ่นให้โปรไฟล์ที่เลือกอยู่ แล้วเชื่อมต่อทันที (Chrome / Edge บนคอม)</span></div>
+<div class="qrb">${M.map(([n,v])=>`<button type="button" data-m="${n}">${n}<small>${v==='USB'?'สาย USB':'บลูทูธ'}</small></button>`).join('')}</div><span id="qrst" class="mu"></span>
+<ul><li><b>IC-7300 / IC-9700 (USB):</b> ตั้งในวิทยุ CI-V USB Baud Rate = 115200 · CI-V USB Echo Back = OFF</li>
+<li><b>IC-705 (บลูทูธ):</b> ในวิทยุ MENU › SET › Bluetooth Set › Bluetooth = ON แล้วจับคู่กับคอม (Data Device) จากนั้นกดปุ่ม IC-705 และเลือกพอร์ตบลูทูธในรายการ</li></ul>`;
+const h=[...document.querySelectorAll('#p2 .pn>h2')].find(x=>x.textContent.trim()==='ข้อมูลวิทยุ');if(h)h.after(box);
+const st=t=>{$('#qrst').textContent=t};
+function ui(){const m=S.rsm,C=RC[m],P=rigProf(m),on=!!C.port;box.querySelectorAll('[data-m]').forEach(b=>{const me=on&&(P.n===b.dataset.m||(rigM(b.dataset.m)||[])[2]===P.civ);b.classList.toggle('on',me);b.disabled=on&&!me;b.firstChild.textContent=me?'ตัดการเชื่อมต่อ '+b.dataset.m:b.dataset.m})}
+box.addEventListener('click',async e=>{const b=e.target.closest('[data-m]');if(!b)return;const m=S.rsm,C=RC[m];
+ if(C.port){if(typeof discon==='function')await discon(m);st('ตัดการเชื่อมต่อแล้ว');ui();return}
+ const x=rigM(b.dataset.m);if(!x)return;const r=rigCur();r.p=x[1];r.civ=x[2];r.baud=x[3];r.n=b.dataset.m;if(b.dataset.m==='IC-705')r.bt=true;else delete r.bt;save();rigsUI();connUI();
+ st('เลือกพอร์ต'+(b.dataset.m==='IC-705'?'บลูทูธของ IC-705':'ของ '+b.dataset.m)+' …');await rigConnect(m);st(C.port?'เชื่อมต่อ '+b.dataset.m+' (โหมด '+m+') แล้ว':(C.note||'ยังไม่ได้เชื่อมต่อ'));ui()});
+setInterval(()=>{if(!$('#p2').hidden)ui()},500);
 })();</script>
+
 </body>
 </html>
