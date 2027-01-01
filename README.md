@@ -5,6 +5,7 @@
 **เปิดใช้งาน:** https://e25ynh.github.io/HAM-LOG-HF/ · รุ่นเสียง VHF/UHF: [HLVhf = HAM LOG VHF](https://e25ynh.github.io/HAM-LOG-Vhf/)
 
 ## มีอะไรใหม่ใน V6.1 DEMO
+- Contest: เพิ่มรายการ **World Wide Award (WWA)** (hamaward.cloud/wwa) · แลกแค่ RST · คะแนน CW 10 / SSB 5 / RTTY 5 ต่อ QSO · สถานีเดิมนับได้วันละครั้งต่อย่านต่อโหมด · นับเฉพาะ 80/40/20/15/10m · รวม QSO ทั้งช่วงงาน (ม.ค. 1–31 และ 28 มิ.ย.–4 ก.ค. 2027) · ขั้นต่ำ 100 คะแนน
 - หน้าตั้งค่า: เหลือแค่ QRZ.com และ HamQTH (ค้นชื่อ / QTH / Grid) · เอา QRZ Logbook, LoTW และ eQSL ออก
 - **ส่ง RTTY ในหน้า Contest**: เลือกโหมด RTTY แล้ว F1–F6 ส่งเสียง AFSK 45.45 Bd (Mark 2125 / Shift 170 Hz) ออกช่องเสียงวิทยุ + สั่ง PTT ผ่าน CAT · ตั้งวิทยุเป็น LSB หรือ USB-D
 - **แถบสรุปคะแนน Contest**: QSO · ตัวคูณ · คะแนน · Rate ใต้แถบบนของหน้า Contest

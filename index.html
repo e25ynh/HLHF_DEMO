@@ -1247,10 +1247,10 @@ function partner(){
  g=r=>{const a=[...qso.matchAll(r)];return a.length?a[a.length-1][1]:''};
  return{c,all,pend:!c&&sk.cand&&!sk.full?sk.cand:'',n:g(/\bNAME\s+([A-Z]{2,})/g),q:g(/\bQTH\s+([A-Z0-9]{2,})/g),r:g(/\bRST\s+([0-9][0-9N][0-9N])\b/g)||g(/\bUR\s+([0-9][0-9N][0-9N])\b/g)}}
 // ---- POTA / Contest macro sets ----
-const CTS={CQWW:['CQ WW DX','zone','CQ-WW'],WPX:['CQ WPX','nr','CQ-WPX'],IARU:['IARU HF Championship','itu','IARU-HF'],ARRLDX:['ARRL International DX','pwr','ARRL-DX'],WAE:['WAE DX (DARC)','nr','DARC-WAEDC'],AAC:['All Asian DX (JARL)','age','AADX'],JIDX:['JIDX','zone','JIDX'],RDXC:['Russian DX','nr','RDXC'],OCDX:['Oceania DX','nr','OCEANIA-DX'],SPDX:['SP DX','nr','SPDX'],HADX:['HA DX','nr','HA-DX'],CQ160:['CQ 160m','cust','CQ-160'],CUST:['กำหนดเอง','cust','']};
+const CTS={CQWW:['CQ WW DX','zone','CQ-WW'],WPX:['CQ WPX','nr','CQ-WPX'],IARU:['IARU HF Championship','itu','IARU-HF'],ARRLDX:['ARRL International DX','pwr','ARRL-DX'],WAE:['WAE DX (DARC)','nr','DARC-WAEDC'],AAC:['All Asian DX (JARL)','age','AADX'],JIDX:['JIDX','zone','JIDX'],RDXC:['Russian DX','nr','RDXC'],OCDX:['Oceania DX','nr','OCEANIA-DX'],SPDX:['SP DX','nr','SPDX'],HADX:['HA DX','nr','HA-DX'],CQ160:['CQ 160m','cust','CQ-160'],WWA:['World Wide Award (WWA)','rst','WWA'],CUST:['กำหนดเอง','cust','']};
 const cutN=t=>S.ccut===false?t:String(t).replace(/9/g,'N').replace(/0/g,'T'),
  serial=()=>S.cpad===true?(S.cpad===true?String(S.cser||1).padStart(3,'0'):String(S.cser||1)):String(S.cser||1),
- cExch=()=>{const k=S.cnt||'CQWW',ty=(CTS[k]||CTS.CQWW)[1];return ty==='zone'?(S.czone||'26'):ty==='itu'?(S.citu||'49'):ty==='nr'?cutN(serial()):ty==='pwr'?(S.cpwr||'100'):ty==='age'?(S.cage||'50'):(S.cx||'')},
+ cExch=()=>{const k=S.cnt||'CQWW',ty=(CTS[k]||CTS.CQWW)[1];return ty==='rst'?'':ty==='zone'?(S.czone||'26'):ty==='itu'?(S.citu||'49'):ty==='nr'?cutN(serial()):ty==='pwr'?(S.cpwr||'100'):ty==='age'?(S.cage||'50'):(S.cx||'')},
  potaToday=()=>{const d=utcNow().slice(0,10),pk=(S.park||'').toUpperCase();return LOG.filter(r=>r.d===d&&/\bPOTA ACTIVATOR\b/.test(r.cm||'')&&(!pk||(r.cm||'').includes(pk))).length},
  testRate=()=>{const t=Date.now()-36e5;return LOG.filter(r=>/\bCONTEST\b/.test(r.cm||'')&&Date.parse(r.d+'T'+(r.t||'00:00:00')+'Z')>t).length};
 function msetMac(ms,me,dx){const D=dx||'DXCALL',st=(S.pst||'').toUpperCase().replace(/[^\x20-\x7E]/g,'').trim(),pk=(S.park||'').toUpperCase(),r5='5NN';
@@ -8883,12 +8883,14 @@ var Q=R("index"),L=R("QRErrorCorrectLevel");return function(t,lv){var q=new Q(-1
 /* Contest extras (CW page · Contest macro set): session, dupe check, QSO / mult / score, ADIF contest fields, Cabrillo export */
 (function(){if(typeof msetLogged!=='function'||typeof msetBar!=='function')return;
  const key=()=>S.cnt||'CQWW',nm=()=>((CTS[key()]||CTS.CQWW)[0]),ses=()=>{if(!S.cses){S.cses=Date.now();save()}return S.cses};
- const inSes=r=>r.ct===key()&&r.cs===ses();
+ const WWAW=[['2027-01-01','2027-01-31'],['2027-06-28','2027-07-04']],isW=()=>key()==='WWA',wwaWin=d=>{for(const w of WWAW)if(d>=w[0]&&d<=w[1])return w;return null};
+const wwaMc=m=>{m=String(m||'').toUpperCase();return m==='CW'?'CW':/SSB|USB|LSB|AM|FM/.test(m)?'PH':/FT8|FT4|FT2/.test(m)?'FT':'DG'},wwaPt=m=>({CW:10,PH:5,FT:2,DG:5})[wwaMc(m)],WWAB=['80m','40m','20m','15m','10m'];
+const inSes=r=>{if(r.ct!==key())return false;if(!isW())return r.cs===ses();const w=wwaWin(utcNow().slice(0,10));return w?(r.d>=w[0]&&r.d<=w[1]):(r.d||'').slice(0,7)===utcNow().slice(0,7)};
  const mcl=m=>window.DXC?DXC.mcl(m):String(m||'').toUpperCase();
  const cur=()=>{try{return(partner().c||S.cur||'').toUpperCase()}catch(_){return(S.cur||'').toUpperCase()}};
  const band=()=>{try{return bandOf(parseFloat(curFreq()))||''}catch(_){return''}};
- const dupe=(c,b)=>c&&LOG.some(r=>inSes(r)&&(r.c||'').toUpperCase()===c&&(!b||r.b===b));
- const stats=()=>{const Q=LOG.filter(inSes),M=new Set();for(const r of Q){const e=r.dx||(window.DXC&&(DXC.ent(r.c)||{}).e)||'';if(e)M.add(e+'|'+r.b)}return{q:Q.length,m:M.size,s:Q.length*M.size,Q}};
+ const dupe=(c,b)=>{if(!c)return false;if(isW()){const d=utcNow().slice(0,10),m=wwaMc(md());return LOG.some(r=>inSes(r)&&(r.c||'').toUpperCase()===c&&r.d===d&&(!b||r.b===b)&&wwaMc(r.m)===m)}return LOG.some(r=>inSes(r)&&(r.c||'').toUpperCase()===c&&(!b||r.b===b))};
+ const stats=()=>{if(isW()){const Q=LOG.filter(inSes),seen=new Set(),M=new Set();let p=0;for(const r of Q){const c=(r.c||'').toUpperCase(),k=c+'|'+r.d+'|'+r.b+'|'+wwaMc(r.m);if(seen.has(k)||!WWAB.includes(r.b))continue;seen.add(k);M.add(c);p+=wwaPt(r.m)}return{q:Q.length,m:M.size,s:p,Q,M}}const Q=LOG.filter(inSes),M=new Set();for(const r of Q){const e=r.dx||(window.DXC&&(DXC.ent(r.c)||{}).e)||'';if(e)M.add(e+'|'+r.b)}return{q:Q.length,m:M.size,s:Q.length*M.size,Q}};
  const ob=msetBar;window.msetBar=function(ms){ob.apply(this,arguments);const el=document.getElementById('msx');if(ms!=='test'||!el||el.querySelector('#cxs'))return;
   el.insertAdjacentHTML('beforeend','<span id="cxs" class="msn"></span><span id="cdup"></span><button id="cxn" class="sm" title="เริ่มนับรายการแข่งใหม่ (QSO / ตัวคูณ / Serial เริ่มใหม่ · Log เดิมยังอยู่)">เริ่มรายการใหม่</button><button id="cxc" class="sm" title="ส่งออกไฟล์ Cabrillo (.log) สำหรับส่งผลการแข่ง">Cabrillo</button>');
   document.getElementById('cxn').onclick=()=>{S.cses=Date.now();S.cser=1;save();upd()};
@@ -8956,15 +8958,17 @@ const sec=document.createElement('section');sec.id='pc';sec.className='tab';sec.
 const cwb=document.querySelector('#nav button[data-t="p1"]');if(cwb){const b=document.createElement('button');b.dataset.t='pc';b.title='Contest · หน้าสำหรับแข่งขัน';b.innerHTML='<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M8 21h8M12 17v4M7 4h10v5a5 5 0 0 1-10 0z"/><path d="M17 5h3v2a3 3 0 0 1-3 3M7 5H4v2a3 3 0 0 0 3 3"/></svg><span>Contest</span>';cwb.after(b);b.onclick=e=>{e.stopImmediatePropagation();tab('pc')}}
 const ot=tab;window.tab=function(id){const r=ot.apply(this,arguments);sec.hidden=id!=='pc';if(id==='pc'){draw();setTimeout(()=>{const c=$$('#pcC');c&&c.focus()},50)}return r};
 const key=()=>S.cnt||'CQWW',ty=()=>(CTS[key()]||CTS.CQWW)[1],ses=()=>{if(!S.cses){S.cses=Date.now();save()}return S.cses};
-const inSes=r=>r.ct===key()&&r.cs===ses();
+const WWAW=[['2027-01-01','2027-01-31'],['2027-06-28','2027-07-04']],isW=()=>key()==='WWA',wwaWin=d=>{for(const w of WWAW)if(d>=w[0]&&d<=w[1])return w;return null};
+const wwaMc=m=>{m=String(m||'').toUpperCase();return m==='CW'?'CW':/SSB|USB|LSB|AM|FM/.test(m)?'PH':/FT8|FT4|FT2/.test(m)?'FT':'DG'},wwaPt=m=>({CW:10,PH:5,FT:2,DG:5})[wwaMc(m)],WWAB=['80m','40m','20m','15m','10m'];
+const inSes=r=>{if(r.ct!==key())return false;if(!isW())return r.cs===ses();const w=wwaWin(utcNow().slice(0,10));return w?(r.d>=w[0]&&r.d<=w[1]):(r.d||'').slice(0,7)===utcNow().slice(0,7)};
 const md=()=>S.ctmd||'CW',isV=()=>md()==='SSB';
 const rst=()=>isV()?'59':'599';
 const freq=()=>{try{return curFreq()}catch(_){return''}},band=()=>{try{return bandOf(parseFloat(freq()))||''}catch(_){return''}};
 const ent=c=>window.DXC&&c?DXC.ent(c):null;
-const dupe=(c,b)=>c&&LOG.some(r=>inSes(r)&&(r.c||'').toUpperCase()===c&&(!b||r.b===b));
+const dupe=(c,b)=>{if(!c)return false;if(isW()){const d=utcNow().slice(0,10),m=wwaMc(md());return LOG.some(r=>inSes(r)&&(r.c||'').toUpperCase()===c&&r.d===d&&(!b||r.b===b)&&wwaMc(r.m)===m)}return LOG.some(r=>inSes(r)&&(r.c||'').toUpperCase()===c&&(!b||r.b===b))};
 const mk=r=>{const e=r.dx||(ent(r.c)||{}).e||'';return e?e+'|'+r.b:''};
-const stats=()=>{const Q=LOG.filter(inSes),M=new Set();for(const r of Q){const k=mk(r);if(k)M.add(k)}return{q:Q.length,m:M.size,s:Q.length*M.size,Q,M}};
-const exLb={zone:'CQ Zone',itu:'ITU Zone',nr:'Serial',pwr:'กำลังส่ง',age:'อายุ',cust:'Exchange'};
+const stats=()=>{if(isW()){const Q=LOG.filter(inSes),seen=new Set(),M=new Set();let p=0;for(const r of Q){const c=(r.c||'').toUpperCase(),k=c+'|'+r.d+'|'+r.b+'|'+wwaMc(r.m);if(seen.has(k)||!WWAB.includes(r.b))continue;seen.add(k);M.add(c);p+=wwaPt(r.m)}return{q:Q.length,m:M.size,s:p,Q,M}}const Q=LOG.filter(inSes),M=new Set();for(const r of Q){const k=mk(r);if(k)M.add(k)}return{q:Q.length,m:M.size,s:Q.length*M.size,Q,M}};
+const exLb={rst:'RST อย่างเดียว',zone:'CQ Zone',itu:'ITU Zone',nr:'Serial',pwr:'กำลังส่ง',age:'อายุ',cust:'Exchange'};
 const sendEx=()=>String(cExch()).replace(/T/g,'0').replace(/N/g,'9');
 /* macros */
 const DEF={run:['CQ TEST {MY} {MY}','{CALL} {RST} {EXCH}','TU {MY} TEST','{MY}','{CALL}','AGN?'],sp:['{MY}','TU {RST} {EXCH}','{MY} {MY}','AGN?','NR?','{RST} {EXCH} {EXCH}']};
@@ -9053,10 +9057,10 @@ function paintF(){const w=$$('#pcFk');if(!w)return;const v=isV();
  const tp=$$('#pcTip');if(tp)tp.textContent=v?'🎙 SSB: F1–F6 เล่นเสียงที่อัดไว้ + สั่ง PTT ผ่าน CAT · อัดใหม่ด้วย Shift+F หรือคลิกขวา':md()==='RTTY'?'RTTY: F1–F6 ส่งเสียง AFSK 45.45 Bd · Mark 2125 / Shift 170 Hz ออกช่องเสียงวิทยุ + สั่ง PTT ผ่าน CAT · ตั้งวิทยุเป็น LSB / USB-D (Data) · Esc หยุดส่ง':'CW: F1–F6 ส่งคีย์ตามข้อความ · Esc หยุดส่ง'}
 function chk(){const w=$$('#pcChk');if(!w)return;const c=($$('#pcC').value||'').toUpperCase().trim(),b=band();if(c.length<3){w.innerHTML='';return}
  const e=ent(c),d=dupe(c,b),s=stats();let h=d?'<span class="bd dp">DUPE '+esc(c)+(b?' '+b:'')+'</span>':'<span class="bd ok">✓ ไม่ซ้ำ</span>';
- if(e)h+='<span class="bd inf">'+(e.f||'')+' '+esc(e.n)+'</span>';if(e&&b&&!s.M.has(e.e+'|'+b)&&!d)h+='<span class="bd nw">★ ตัวคูณใหม่ ('+b+')</span>';
+ if(e)h+='<span class="bd inf">'+(e.f||'')+' '+esc(e.n)+'</span>';if(isW()){if(b&&!WWAB.includes(b))h+='<span class="bd dp">WWA ไม่นับย่าน '+b+' (นับ 80/40/20/15/10m)</span>';else if(!d)h+='<span class="bd nw">+'+wwaPt(md())+' คะแนน'+(s.M.has(c)?'':' · สถานีพิเศษใหม่')+'</span>'}else if(isW()){if(b&&!WWAB.includes(b))h+='<span class="bd dp">WWA ไม่นับย่าน '+b+' (นับ 80/40/20/15/10m)</span>';else if(!d)h+='<span class="bd nw">+'+wwaPt(md())+' คะแนน'+(s.M.has(c)?'':' · สถานีพิเศษใหม่')+'</span>'}else if(e&&b&&!s.M.has(e.e+'|'+b)&&!d)h+='<span class="bd nw">★ ตัวคูณใหม่ ('+b+')</span>';
  const pr=[...new Set(LOG.filter(r=>inSes(r)&&(r.c||'').toUpperCase()===c).map(r=>r.b))];if(pr.length&&!d)h+='<span class="lb">เคยทำแล้วที่ '+pr.join(', ')+'</span>';w.innerHTML=h}
 function paintR(){if(!$$('#pcL'))return;const s=stats(),now=Date.now(),ts=r=>Date.parse(r.d+'T'+(r.t||'00:00:00')+'Z');
- $$('#pcQ').textContent=s.q;$$('#pcM').textContent=s.m;$$('#pcP').textContent=s.s.toLocaleString();$$('#pcLq').textContent=s.q+' QSO';
+ $$('#pcQ').textContent=s.q;$$('#pcM').textContent=s.m;{const l=$$('#pcM')&&$$('#pcM').nextElementSibling;if(l)l.textContent=S.cnt==='WWA'?'สถานีพิเศษ':'ตัวคูณ';const pl=$$('#pcP')&&$$('#pcP').nextElementSibling;if(pl)pl.textContent=S.cnt==='WWA'?'คะแนน (ขั้นต่ำ 100)':'คะแนน ~'}$$('#pcP').textContent=s.s.toLocaleString();$$('#pcLq').textContent=s.q+' QSO';
  $$('#pcR60').textContent=s.Q.filter(r=>now-ts(r)<36e5).length;$$('#pcR10').textContent=s.Q.filter(r=>now-ts(r)<6e5).length*6;
  const t0=s.Q.length?ts(s.Q[0]):0,mn=t0?Math.floor((now-t0)/6e4):0;$$('#pcT').textContent=Math.floor(mn/60)+':'+String(mn%60).padStart(2,'0');
  $$('#pcSer').textContent=(S.cpad===true?String(S.cser||1).padStart(3,'0'):String(S.cser||1));const xs=$$('#pcXs');if(xs)xs.value=(S.ccut!==false&&!isV()?rst().replace('599','5NN'):rst())+' '+cExch();
@@ -9630,7 +9634,7 @@ $('lwin').onclick=async()=>{if(!S.lwU||!S.lwP){say('ใส่ Username / Passwor
 const g=id=>{const e=document.getElementById(id);return e?e.textContent.trim():'0'};
 setInterval(()=>{const n=document.getElementById('pcN');if(!n||document.getElementById('pc').hidden)return;let s=document.getElementById('pcsum');
  const bar=n.parentElement;if(!s||s.previousElementSibling!==bar){s&&s.remove();s=document.createElement('div');s.id='pcsum';bar.after(s)}
- const h='<span>QSO</span><b>'+g('pcQ')+'</b><span>ตัวคูณ</span><b>'+g('pcM')+'</b><span>คะแนน</span><b class="sc">'+g('pcP')+'</b><span>Rate</span><b>'+g('pcR60')+'</b><span>/ชม.</span>';if(s.innerHTML!==h)s.innerHTML=h},700);})();</script>
+ const h='<span>QSO</span><b>'+g('pcQ')+'</b><span>'+(S.cnt==='WWA'?'สถานีพิเศษ':'ตัวคูณ')+'</span><b>'+g('pcM')+'</b><span>คะแนน</span><b class="sc">'+g('pcP')+'</b><span>Rate</span><b>'+g('pcR60')+'</b><span>/ชม.</span>';if(s.innerHTML!==h)s.innerHTML=h},700);})();</script>
 <style>/* mobile-fix V6.1 */
 @media (max-width:760px){#nav{overflow-x:auto;scrollbar-width:none;justify-content:flex-start!important}#nav::-webkit-scrollbar{display:none}#nav>button,#nav>a{flex:none!important;width:auto!important;min-width:58px;padding-left:6px!important;padding-right:6px!important}#nav button span{white-space:nowrap}}
 @media (max-width:900px){
